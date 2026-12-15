@@ -1,11 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FREE_AUTH_PROVIDERS } from './firebaseConfig';
 import {
+  FREE_AUTH_PROVIDERS,
+  getSyncBackendStatus,
+  isFirebaseConfigured,
+} from './firebaseConfig';
+import {
+  ADMIN_EMAIL,
+  getCurrentSession,
   getEnabledAuthProviders,
+  isAdminEmail,
   loginAccount,
   loginWithFreeProvider,
+  registerAccount,
+  resolveAccountRole,
 } from './authService';
+import { DEFAULT_CREATOR_LINKS } from './backupAndPrefsService';
 import {
   UNIT_CATEGORIES,
   compileMathFunction,
@@ -53,7 +63,12 @@ function createMemoryStorage(): Storage {
   };
 }
 
-test('Free auth providers exclude Apple and allow Google, GitHub, Email, Guest', () => {
+test('Firebase real project kinetia-7544a is configured with free providers only (no Apple)', () => {
+  assert.equal(isFirebaseConfigured(), true);
+  const status = getSyncBackendStatus();
+  assert.equal(status.mode, 'firebase');
+  assert.equal(status.projectId, 'kinetia-7544a');
+
   const providers = getEnabledAuthProviders();
   assert.deepEqual([...providers], ['google', 'github', 'email', 'guest']);
   assert.equal(FREE_AUTH_PROVIDERS.includes('apple' as never), false);
@@ -69,24 +84,70 @@ test('Free auth providers exclude Apple and allow Google, GitHub, Email, Guest',
   assert.equal(ghRes.account.provider, 'github');
 });
 
-test('Admin login accepts admin@admin.com or admin with Admin2026! and rejects invalid password', () => {
+test('Admin role is granted exclusively to deltavlabs.dev@gmail.com with zero hardcoded passwords', () => {
+  assert.equal(ADMIN_EMAIL, 'deltavlabs.dev@gmail.com');
+  assert.equal(isAdminEmail('deltavlabs.dev@gmail.com'), true);
+  assert.equal(isAdminEmail('  DeltaVLabs.Dev@gmail.com '), true);
+  assert.equal(isAdminEmail('admin@admin.com'), false);
+  assert.equal(resolveAccountRole('deltavlabs.dev@gmail.com', false), 'admin');
+  assert.equal(resolveAccountRole('deltavlabs.dev@gmail.com', true), 'user');
+  assert.equal(resolveAccountRole('student@example.com', false), 'user');
+
   const mem = createMemoryStorage();
 
-  const bad = loginAccount({ identifier: 'admin@admin.com', password: 'wrong' }, mem);
-  assert.equal(bad.ok, false);
+  // Legacy hardcoded admin credentials must be rejected
+  const legacyAttempt = loginAccount({ identifier: 'admin@admin.com', password: 'wrong_or_legacy' }, mem);
+  assert.equal(legacyAttempt.ok, false);
 
-  const okEmail = loginAccount({ identifier: 'admin@admin.com', password: 'Admin2026!' }, mem);
-  assert.equal(okEmail.ok, true);
-  if (okEmail.ok) {
-    assert.equal(okEmail.account.role, 'admin');
-    assert.equal(okEmail.account.username, 'admin');
+  // Regular user gets 'user' role
+  const studentReg = registerAccount(
+    {
+      username: 'ada_student',
+      email: 'ada@example.com',
+      password: 'Password123',
+      academicLevel: 'bachillerato',
+    },
+    mem
+  );
+  assert.equal(studentReg.ok, true);
+  if (studentReg.ok) {
+    assert.equal(studentReg.account.role, 'user');
   }
 
-  const okUser = loginAccount({ identifier: 'admin', password: 'Admin2026!' }, mem);
-  assert.equal(okUser.ok, true);
-  if (okUser.ok) {
-    assert.equal(okUser.account.role, 'admin');
+  // Tampering role:'admin' in localStorage for a non-admin email is stripped
+  mem.setItem(
+    'kinetia_session_v1',
+    JSON.stringify({
+      id: 'spoofed',
+      username: 'spoof',
+      displayName: 'Spoof',
+      email: 'attacker@example.com',
+      isGuest: false,
+      role: 'admin',
+      provider: 'email',
+    })
+  );
+  const restored = getCurrentSession(mem);
+  assert.equal(restored.role, 'user');
+
+  // Official DeltaV Labs email receives admin role automatically
+  const ownerReg = registerAccount(
+    {
+      username: 'deltavlabs',
+      email: 'deltavlabs.dev@gmail.com',
+      password: 'UserChosenSecret99',
+      academicLevel: 'universidad',
+    },
+    mem
+  );
+  assert.equal(ownerReg.ok, true);
+  if (ownerReg.ok) {
+    assert.equal(ownerReg.account.role, 'admin');
   }
+
+  // DeltaV Labs creator defaults
+  assert.equal(DEFAULT_CREATOR_LINKS.creatorName, 'DeltaV Labs');
+  assert.equal(DEFAULT_CREATOR_LINKS.contactEmail, 'deltavlabs.dev@gmail.com');
 });
 
 test('Safe recursive-descent function grapher compiles and evaluates math expressions', () => {

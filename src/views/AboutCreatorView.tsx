@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Globe,
   GraduationCap,
+  Mail,
   Pencil,
   Save,
 } from 'lucide-react';
@@ -78,7 +79,7 @@ export function AboutCreatorView({ onBack }: AboutCreatorViewProps) {
         </button>
 
         <p className="text-xs font-mono font-bold text-sky-700 dark:text-sky-400">
-          {t('creator.eyebrow')}
+          {t('creator.eyebrow')} · DeltaV Labs
         </p>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">
           {t('creator.title')}
@@ -114,17 +115,20 @@ export function AboutCreatorView({ onBack }: AboutCreatorViewProps) {
         </div>
       </div>
 
-      {/* Creator Profile & Editable LinkedIn / GitHub Cards */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-6 shadow-xs">
+      {/* DeltaV Labs Creator Profile & Contact / LinkedIn / GitHub Cards */}
+      <div
+        data-testid="creator-brand-card"
+        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-6 shadow-xs"
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
               {t('creator.creatorSectionTitle')}
             </h2>
-            <p className="text-sm font-semibold text-slate-700 dark:text-slate-200 mt-1">
+            <p className="text-sm font-bold text-sky-700 dark:text-sky-400 mt-1">
               {links.creatorName}
               <span className="text-slate-400 mx-2">·</span>
-              <span className="text-slate-500 dark:text-slate-400 font-normal">
+              <span className="text-slate-600 dark:text-slate-300 font-normal">
                 {links.role}
               </span>
             </p>
@@ -187,6 +191,24 @@ export function AboutCreatorView({ onBack }: AboutCreatorViewProps) {
               />
             </div>
 
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="creator-email"
+                className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1"
+              >
+                {t('creator.emailLabel')}
+              </label>
+              <input
+                id="creator-email"
+                data-testid="creator-email-input"
+                type="email"
+                value={draft.contactEmail}
+                onChange={(e) => setDraft({ ...draft, contactEmail: e.target.value })}
+                placeholder="deltavlabs.dev@gmail.com"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+              />
+            </div>
+
             <div>
               <label
                 htmlFor="creator-linkedin"
@@ -200,7 +222,7 @@ export function AboutCreatorView({ onBack }: AboutCreatorViewProps) {
                 type="url"
                 value={draft.linkedinUrl}
                 onChange={(e) => setDraft({ ...draft, linkedinUrl: e.target.value })}
-                placeholder="https://www.linkedin.com/in/..."
+                placeholder="https://www.linkedin.com/company/deltav-labs"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
             </div>
@@ -218,7 +240,7 @@ export function AboutCreatorView({ onBack }: AboutCreatorViewProps) {
                 type="url"
                 value={draft.githubUrl}
                 onChange={(e) => setDraft({ ...draft, githubUrl: e.target.value })}
-                placeholder="https://github.com/..."
+                placeholder="https://github.com/deltavlabs"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
             </div>
@@ -235,7 +257,34 @@ export function AboutCreatorView({ onBack }: AboutCreatorViewProps) {
             </div>
           </form>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Direct Contact Email Card */}
+            <a
+              href={`mailto:${links.contactEmail}`}
+              data-testid="creator-email-card"
+              className="group rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-sky-500 bg-slate-50/70 dark:bg-slate-950/60 p-5 flex flex-col justify-between gap-4 transition-colors"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-base font-extrabold text-sky-700 dark:text-sky-400">
+                    DeltaV Labs
+                  </span>
+                  <Mail className="w-4 h-4 text-slate-400 group-hover:text-sky-600 dark:group-hover:text-sky-400" aria-hidden="true" />
+                </div>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {t('creator.emailCardDesc')}
+                </p>
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-200/70 dark:border-slate-800">
+                <span className="font-mono text-xs text-slate-600 dark:text-slate-300 truncate">
+                  {links.contactEmail}
+                </span>
+                <span className="text-xs font-bold text-sky-700 dark:text-sky-400 shrink-0">
+                  {t('creator.sendEmail')}
+                </span>
+              </div>
+            </a>
+
             {/* LinkedIn Card */}
             <a
               href={links.linkedinUrl}

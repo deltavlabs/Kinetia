@@ -12,6 +12,7 @@ export interface AccessibilityPrefs {
 export interface CreatorProfileLinks {
   creatorName: string;
   role: string;
+  contactEmail: string;
   linkedinUrl: string;
   githubUrl: string;
 }
@@ -25,11 +26,22 @@ export const DEFAULT_A11Y_PREFS: AccessibilityPrefs = {
 };
 
 export const DEFAULT_CREATOR_LINKS: CreatorProfileLinks = {
-  creatorName: 'Equipo & Creador de Kinetia',
+  creatorName: 'DeltaV Labs',
   role: 'Ingeniería Full-Stack · Educación STEM Interactiva',
-  linkedinUrl: 'https://www.linkedin.com/in/tu-perfil-stem',
-  githubUrl: 'https://github.com/tu-usuario/kinetia-stem',
+  contactEmail: 'deltavlabs.dev@gmail.com',
+  linkedinUrl: 'https://www.linkedin.com/company/deltav-labs',
+  githubUrl: 'https://github.com/deltavlabs',
 };
+
+const LEGACY_CREATOR_NAME = 'Equipo & Creador de Kinetia';
+
+function sanitizeContactEmail(raw: string, fallback: string): string {
+  const trimmed = raw.trim().toLowerCase();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+    return trimmed.slice(0, 120);
+  }
+  return fallback;
+}
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -89,15 +101,21 @@ export function loadCreatorLinks(): CreatorProfileLinks {
     if (!raw) return { ...DEFAULT_CREATOR_LINKS };
     const parsed = JSON.parse(raw);
     if (!isPlainObject(parsed)) return { ...DEFAULT_CREATOR_LINKS };
+    const rawName = typeof parsed.creatorName === 'string' ? parsed.creatorName.trim() : '';
+    const creatorName =
+      !rawName || rawName === LEGACY_CREATOR_NAME
+        ? DEFAULT_CREATOR_LINKS.creatorName
+        : rawName.slice(0, 80);
     return {
-      creatorName:
-        typeof parsed.creatorName === 'string' && parsed.creatorName.trim()
-          ? parsed.creatorName.trim().slice(0, 80)
-          : DEFAULT_CREATOR_LINKS.creatorName,
+      creatorName,
       role:
         typeof parsed.role === 'string' && parsed.role.trim()
           ? parsed.role.trim().slice(0, 100)
           : DEFAULT_CREATOR_LINKS.role,
+      contactEmail: sanitizeContactEmail(
+        typeof parsed.contactEmail === 'string' ? parsed.contactEmail : '',
+        DEFAULT_CREATOR_LINKS.contactEmail
+      ),
       linkedinUrl: sanitizeExternalUrl(
         typeof parsed.linkedinUrl === 'string' ? parsed.linkedinUrl : '',
         DEFAULT_CREATOR_LINKS.linkedinUrl
@@ -116,6 +134,7 @@ export function saveCreatorLinks(links: CreatorProfileLinks): CreatorProfileLink
   const sanitized: CreatorProfileLinks = {
     creatorName: links.creatorName.trim().slice(0, 80) || DEFAULT_CREATOR_LINKS.creatorName,
     role: links.role.trim().slice(0, 100) || DEFAULT_CREATOR_LINKS.role,
+    contactEmail: sanitizeContactEmail(links.contactEmail, DEFAULT_CREATOR_LINKS.contactEmail),
     linkedinUrl: sanitizeExternalUrl(links.linkedinUrl, DEFAULT_CREATOR_LINKS.linkedinUrl),
     githubUrl: sanitizeExternalUrl(links.githubUrl, DEFAULT_CREATOR_LINKS.githubUrl),
   };

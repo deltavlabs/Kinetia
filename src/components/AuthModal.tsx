@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import { ACADEMIC_LEVELS } from '../data/academicLevels';
 import type { AcademicLevelId, AvatarConfig, UserAccount } from '../types';
 import { AVATAR_COLORS, AVATAR_ICONS, UserAvatar } from './UserAvatar';
 import { KinetiaLogo } from './KinetiaLogo';
 import { useLanguage } from '../context/LanguageContext';
+
+type AuthResult = { ok: true; account: UserAccount } | { ok: false; error: string };
 
 interface AuthModalProps {
   open: boolean;
@@ -16,12 +18,15 @@ interface AuthModalProps {
     password: string;
     avatar: AvatarConfig;
     academicLevel: AcademicLevelId;
-  }) => { ok: true; account: UserAccount } | { ok: false; error: string };
+  }) => Promise<AuthResult> | AuthResult;
   onLogin: (params: {
     identifier: string;
     password: string;
-  }) => { ok: true; account: UserAccount } | { ok: false; error: string };
-  onProviderLogin?: (provider: 'google' | 'github', academicLevel: AcademicLevelId) => void;
+  }) => Promise<AuthResult> | AuthResult;
+  onProviderLogin?: (
+    provider: 'google' | 'github',
+    academicLevel: AcademicLevelId
+  ) => Promise<AuthResult> | AuthResult | void;
   onContinueGuest: () => void;
 }
 
@@ -74,26 +79,43 @@ export function AuthModal({
   const [avatar, setAvatar] = useState<AvatarConfig>({ color: 'sky', icon: 'orbit' });
   const [academicLevel, setAcademicLevel] = useState<AcademicLevelId>(initialAcademicLevel);
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   if (!open) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setError(null);
-    if (mode === 'register') {
-      const res = onRegister({ username, email, password, avatar, academicLevel });
+    setSubmitting(true);
+    try {
+      const res =
+        mode === 'register'
+          ? await onRegister({ username, email, password, avatar, academicLevel })
+          : await onLogin({ identifier, password });
       if (!res.ok) {
         setError(res.error);
         return;
       }
       onClose();
-    } else {
-      const res = onLogin({ identifier, password });
-      if (!res.ok) {
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleOAuthClick = async (provider: 'google' | 'github') => {
+    if (!onProviderLogin || submitting) return;
+    setError(null);
+    setSubmitting(true);
+    try {
+      const res = await onProviderLogin(provider, academicLevel);
+      if (res && !res.ok) {
         setError(res.error);
         return;
       }
       onClose();
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -110,8 +132,9 @@ export function AuthModal({
           <button
             type="button"
             onClick={onClose}
+            disabled={submitting}
             aria-label={t('common.close')}
-            className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50"
           >
             <X className="w-4 h-4" />
           </button>
@@ -121,6 +144,7 @@ export function AuthModal({
           <button
             type="button"
             data-testid="auth-tab-login"
+            disabled={submitting}
             onClick={() => {
               setMode('login');
               setError(null);
@@ -136,6 +160,7 @@ export function AuthModal({
           <button
             type="button"
             data-testid="auth-tab-register"
+            disabled={submitting}
             onClick={() => {
               setMode('register');
               setError(null);
@@ -154,18 +179,16 @@ export function AuthModal({
           {mode === 'register' ? t('auth.titleRegister') : t('auth.titleLogin')}
         </h2>
 
-        {/* 100% Free OAuth Providers: Google & GitHub only (no Apple) */}
+        {/* 100% Free Firebase OAuth Providers: Google & GitHub only */}
         {onProviderLogin && (
           <div className="space-y-2.5">
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 data-testid="auth-google-btn"
-                onClick={() => {
-                  onProviderLogin('google', academicLevel);
-                  onClose();
-                }}
-                className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                disabled={submitting}
+                onClick={() => handleOAuthClick('google')}
+                className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-bold transition-colors cursor-pointer disabled:opacity-60"
               >
                 <GoogleIcon />
                 <span>{t('auth.googleBtn')}</span>
@@ -173,11 +196,9 @@ export function AuthModal({
               <button
                 type="button"
                 data-testid="auth-github-btn"
-                onClick={() => {
-                  onProviderLogin('github', academicLevel);
-                  onClose();
-                }}
-                className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                disabled={submitting}
+                onClick={() => handleOAuthClick('github')}
+                className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer disabled:opacity-60"
               >
                 <GitHubIcon />
                 <span>{t('auth.githubBtn')}</span>
@@ -292,12 +313,12 @@ export function AuthModal({
           ) : (
             <div>
               <label htmlFor="login-id" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                {t('auth.identifier')}
+                {t('auth.email')}
               </label>
               <input
                 id="login-id"
                 data-testid="auth-login-identifier"
-                type="text"
+                type="email"
                 required
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
@@ -332,16 +353,19 @@ export function AuthModal({
 
           <button
             type="submit"
+            disabled={submitting}
             data-testid="auth-submit-btn"
-            className="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm transition-colors cursor-pointer"
+            className="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm transition-colors cursor-pointer disabled:opacity-60 inline-flex items-center justify-center gap-2"
           >
-            {mode === 'register' ? t('auth.submitRegister') : t('auth.submitLogin')}
+            {submitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+            <span>{mode === 'register' ? t('auth.submitRegister') : t('auth.submitLogin')}</span>
           </button>
         </form>
 
         <div className="pt-2 border-t border-slate-200 dark:border-slate-800 text-center space-y-1.5">
           <button
             type="button"
+            disabled={submitting}
             data-testid="auth-guest-btn"
             onClick={() => {
               onContinueGuest();

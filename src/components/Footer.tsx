@@ -21,6 +21,21 @@ export function Footer({ onNavigate, onOpenSubject, onOpenCookieConfig }: Footer
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
             {t('footer.tagline')}
           </p>
+          <div className="pt-1 space-y-1 text-xs text-slate-600 dark:text-slate-400">
+            <p className="font-bold text-slate-800 dark:text-slate-200">
+              {t('footer.developedBy')} <span className="text-sky-700 dark:text-sky-400">DeltaV Labs</span>
+            </p>
+            <p>
+              {t('footer.contactLabel')}:{' '}
+              <a
+                href="mailto:deltavlabs.dev@gmail.com"
+                data-testid="footer-contact-email"
+                className="font-mono font-semibold text-sky-700 dark:text-sky-400 hover:underline"
+              >
+                deltavlabs.dev@gmail.com
+              </a>
+            </p>
+          </div>
         </div>
 
         <div className="space-y-2.5">

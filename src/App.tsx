@@ -12,13 +12,20 @@ import {
   saveProgress,
 } from './engine/progress';
 import {
-  continueAsGuest,
   getCurrentSession,
-  loginAccount,
-  loginWithFreeProvider,
-  registerAccount,
+  loginWithFirebaseEmail,
+  loginWithFirebaseProvider,
+  logoutAccount,
+  registerWithFirebaseEmail,
+  subscribeToFirebaseAuth,
   updateAccountProfile,
 } from './services/authService';
+import {
+  loadCloudAnnouncement,
+  loadUserCloudData,
+  saveCloudAnnouncement,
+  saveUserCloudData,
+} from './services/cloudSyncService';
 import {
   acceptFriendRequest,
   addFriendByQuery,
@@ -293,6 +300,98 @@ export default function App() {
   useEffect(() => {
     saveManagedRankingPlayers(managedPlayers);
   }, [managedPlayers]);
+
+  // Hydrate authenticated user state from Cloud Firestore
+  const cloudHydratedUidRef = useRef<string | null>(null);
+  const hydrateFromCloud = useCallback(async (uid: string) => {
+    if (!uid || uid === 'guest_local' || cloudHydratedUidRef.current === uid) return;
+    cloudHydratedUidRef.current = uid;
+    const snap = await loadUserCloudData(uid);
+    if (!snap) return;
+    if (snap.progress && typeof snap.progress === 'object') {
+      setProgress((prev) => {
+        const cloudXp = typeof snap.progress?.xp === 'number' ? snap.progress.xp : 0;
+        const mergedLessons = { ...prev.completedLessons, ...(snap.progress?.completedLessons ?? {}) };
+        const mergedLevels = { ...prev.completedLevels, ...(snap.progress?.completedLevels ?? {}) };
+        const base = cloudXp >= prev.xp ? { ...prev, ...snap.progress } : prev;
+        return {
+          ...base,
+          completedLessons: mergedLessons,
+          completedLevels: mergedLevels,
+        };
+      });
+    }
+    if (snap.studyTools && typeof snap.studyTools === 'object') {
+      setStudyTools((prev) => ({
+        favorites: { ...prev.favorites, ...(snap.studyTools?.favorites ?? {}) },
+        notes: { ...prev.notes, ...(snap.studyTools?.notes ?? {}) },
+        plannedExams:
+          Array.isArray(snap.studyTools?.plannedExams) && snap.studyTools.plannedExams.length > 0
+            ? snap.studyTools.plannedExams
+            : prev.plannedExams,
+      }));
+    }
+    if (Array.isArray(snap.certificates) && snap.certificates.length > 0) {
+      setIssuedCertificates((prev) => {
+        const byId = new Map<string, IssuedCertificate>();
+        for (const c of prev) byId.set(c.id, c);
+        for (const c of snap.certificates ?? []) {
+          if (c && typeof c.id === 'string') byId.set(c.id, c);
+        }
+        return Array.from(byId.values());
+      });
+    }
+    if (Array.isArray(snap.failedQuestions)) {
+      setFailedQuestions((prev) => (prev.length === 0 ? snap.failedQuestions! : prev));
+    }
+    const cloudMissions = snap.missionsState;
+    if (cloudMissions && typeof cloudMissions === 'object') {
+      setMissionsState((prev) =>
+        cloudMissions.dateIso === prev.dateIso ? cloudMissions : prev
+      );
+    }
+  }, []);
+
+  // Subscribe to Firebase Auth state & load platform announcement from Cloud Firestore
+  useEffect(() => {
+    const unsub = subscribeToFirebaseAuth((fbAccount) => {
+      if (fbAccount) {
+        setAccount(fbAccount);
+        void hydrateFromCloud(fbAccount.id);
+      }
+    });
+    void loadCloudAnnouncement().then((cloudAnn) => {
+      if (cloudAnn) {
+        const saved = saveGlobalAnnouncement(cloudAnn);
+        setAnnouncement(saved);
+      }
+    });
+    return () => unsub();
+  }, [hydrateFromCloud]);
+
+  // Debounced auto-sync to Cloud Firestore for authenticated non-guest accounts
+  useEffect(() => {
+    if (account.isGuest || !account.id || account.id === 'guest_local') return;
+    const timer = window.setTimeout(() => {
+      void saveUserCloudData(account.id, {
+        profile: {
+          displayName: account.displayName,
+          username: account.username,
+          email: account.email,
+          friendCode: account.friendCode,
+          academicLevel: account.academicLevel,
+          avatar: account.avatar,
+          provider: account.provider,
+        },
+        progress,
+        studyTools,
+        certificates: issuedCertificates,
+        failedQuestions,
+        missionsState,
+      });
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [account, progress, studyTools, issuedCertificates, failedQuestions, missionsState]);
 
   // Global Ctrl+K / Cmd+K shortcut for Search
   useEffect(() => {
@@ -635,19 +734,33 @@ export default function App() {
     [missionsState, showToast, t]
   );
 
-  // Auth handlers
+  // Auth handlers (Real Firebase Auth: Google, GitHub, Email/Password + Guest fallback)
   const handleRegister = useCallback(
-    (params: {
+    async (params: {
       username: string;
       email: string;
       password: string;
       avatar: AvatarConfig;
       academicLevel: AcademicLevelId;
     }) => {
-      const res = registerAccount(params);
+      const res = await registerWithFirebaseEmail(params);
       if (res.ok) {
+        cloudHydratedUidRef.current = null;
         setAccount(res.account);
+        setStudentPreviewMode(false);
         setProgress((prev) => ({ ...prev, academicLevel: params.academicLevel }));
+        void saveUserCloudData(res.account.id, {
+          profile: {
+            displayName: res.account.displayName,
+            username: res.account.username,
+            email: res.account.email,
+            friendCode: res.account.friendCode,
+            academicLevel: params.academicLevel,
+            avatar: res.account.avatar,
+            provider: res.account.provider,
+          },
+          progress: { ...progressRef.current, academicLevel: params.academicLevel },
+        });
         showToast(t('toast.welcome', { name: res.account.displayName }));
       }
       return res;
@@ -656,39 +769,48 @@ export default function App() {
   );
 
   const handleLogin = useCallback(
-    (params: { identifier: string; password: string }) => {
-      const res = loginAccount(params);
+    async (params: { identifier: string; password: string }) => {
+      const res = await loginWithFirebaseEmail(params);
       if (res.ok) {
+        cloudHydratedUidRef.current = null;
         setAccount(res.account);
         setStudentPreviewMode(false);
         if (res.account.academicLevel) {
           setProgress((prev) => ({ ...prev, academicLevel: res.account.academicLevel }));
         }
+        void hydrateFromCloud(res.account.id);
         showToast(t('toast.signedIn', { name: res.account.displayName }));
       }
       return res;
     },
-    [showToast, t]
+    [hydrateFromCloud, showToast, t]
   );
 
   const handleProviderLogin = useCallback(
-    (provider: 'google' | 'github', academicLevel: AcademicLevelId) => {
-      const res = loginWithFreeProvider(provider, academicLevel);
-      setAccount(res.account);
-      setStudentPreviewMode(false);
-      setProgress((prev) => ({ ...prev, academicLevel: res.account.academicLevel }));
-      showToast(t('toast.signedIn', { name: res.account.displayName }));
+    async (provider: 'google' | 'github', academicLevel: AcademicLevelId) => {
+      const res = await loginWithFirebaseProvider(provider, academicLevel);
+      if (res.ok) {
+        cloudHydratedUidRef.current = null;
+        setAccount(res.account);
+        setStudentPreviewMode(false);
+        setProgress((prev) => ({ ...prev, academicLevel: res.account.academicLevel }));
+        void hydrateFromCloud(res.account.id);
+        showToast(t('toast.signedIn', { name: res.account.displayName }));
+      }
+      return res;
     },
-    [showToast, t]
+    [hydrateFromCloud, showToast, t]
   );
 
   const handleContinueGuest = useCallback(() => {
-    const guest = continueAsGuest();
-    setAccount(guest);
-    setStudentPreviewMode(false);
-    if (route === 'admin') {
-      navigate('landing');
-    }
+    cloudHydratedUidRef.current = null;
+    void logoutAccount().then((guest) => {
+      setAccount(guest);
+      setStudentPreviewMode(false);
+      if (route === 'admin') {
+        navigate('landing');
+      }
+    });
   }, [route, navigate]);
 
   // Admin Dashboard handlers
@@ -719,6 +841,7 @@ export default function App() {
     const saved = saveGlobalAnnouncement(next);
     setAnnouncement(saved);
     setAnnouncementDismissed(false);
+    void saveCloudAnnouncement(saved);
   }, []);
 
   const handleUpdateManagedPlayer = useCallback((playerId: string, xp: number, coins: number) => {

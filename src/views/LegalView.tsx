@@ -55,10 +55,17 @@ export function LegalView({ page, onNavigate, onOpenCookieConfig }: LegalViewPro
               {t('legal.about')}
             </h1>
             <p>
-              <strong>Kinetia</strong> es una iniciativa educativa abierta creada con la convicción
-              de que la física, las matemáticas y la ingeniería no deberían ser un muro de fórmulas
-              incomprensibles, sino un patio de experimentación visual accesible para cualquier
-              persona.
+              <strong>Kinetia</strong> es una iniciativa educativa abierta desarrollada por{' '}
+              <strong>DeltaV Labs</strong> con la convicción de que la física, las matemáticas y la
+              ingeniería no deberían ser un muro de fórmulas incomprensibles, sino un patio de
+              experimentación visual accesible para cualquier persona. Contacto directo:{' '}
+              <a
+                href="mailto:deltavlabs.dev@gmail.com"
+                className="font-mono font-semibold text-sky-700 dark:text-sky-400 hover:underline"
+              >
+                deltavlabs.dev@gmail.com
+              </a>
+              .
             </p>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white pt-2">
               Nuestra filosofía pedagógica
@@ -128,10 +135,19 @@ export function LegalView({ page, onNavigate, onOpenCookieConfig }: LegalViewPro
               1. Qué datos almacenamos
             </h2>
             <p>
-              En la versión actual de Kinetia, tu progreso académico (XP, monedas, niveles
-              superados, misiones diarias, medallas), tu perfil local y tu lista de amigos se
-              guardan exclusivamente en el almacenamiento local (<code>localStorage</code>) de tu
-              propio navegador. No vendemos ni cedemos datos personales a terceros.
+              En Kinetia (DeltaV Labs), tu progreso académico (XP, monedas, niveles superados,
+              misiones diarias, medallas y certificados) se guarda de forma local en{' '}
+              <code>localStorage</code> en modo invitado y, si decides iniciar sesión con Google,
+              GitHub o correo electrónico, se sincroniza de forma segura en Cloud Firestore para que
+              puedas conservarlo entre dispositivos. No vendemos ni cedemos datos personales a
+              terceros. Para consultas de privacidad escribe a{' '}
+              <a
+                href="mailto:deltavlabs.dev@gmail.com"
+                className="font-mono font-semibold text-sky-700 dark:text-sky-400 hover:underline"
+              >
+                deltavlabs.dev@gmail.com
+              </a>
+              .
             </p>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white pt-2">
               2. Control y borrado de tus datos
