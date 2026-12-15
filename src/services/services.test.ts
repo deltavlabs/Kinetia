@@ -4,8 +4,8 @@ import { evaluateScientificExpression } from './calculator';
 import {
   continueAsGuest,
   getCurrentSession,
-  loginAccount,
-  registerAccount,
+  mapFirebaseUserToAccount,
+  saveSession,
   updateAccountProfile,
 } from './authService';
 import {
@@ -66,34 +66,53 @@ test('Scientific Calculator: arithmetic, trig DEG/RAD, sqrt, and division-by-zer
   assert.equal(divZero.ok, false);
 });
 
-test('AuthService: guest session, registration, login validation, and profile customization', () => {
+test('AuthService: guest session, real Firebase user mapping, legacy mock purge, and profile updates', () => {
   const store = createMemoryStorage();
   const guest = getCurrentSession(store);
   assert.equal(guest.isGuest, true);
+  assert.equal(guest.provider, 'guest');
 
-  const badReg = registerAccount({ username: 'a', email: 'bad', password: '123' }, store);
-  assert.equal(badReg.ok, false);
-
-  const reg = registerAccount(
-    { username: 'lucia_stem', email: 'lucia@kinetia.edu', password: 'secret123' },
-    store
+  // Legacy mock session stored in localStorage must be purged immediately back to Guest
+  store.setItem(
+    'kinetia_session_v1',
+    JSON.stringify({
+      id: 'google_12345',
+      username: 'google_student',
+      displayName: 'Estudiante Google',
+      email: 'student.google@kinetia.edu',
+      isGuest: false,
+      role: 'user',
+      provider: 'google',
+    })
   );
-  assert.equal(reg.ok, true);
-  if (!reg.ok) return;
-  assert.equal(reg.account.isGuest, false);
-  assert.ok(reg.account.friendCode.startsWith('KIN-'));
+  const purged = getCurrentSession(store);
+  assert.equal(purged.isGuest, true);
+  assert.equal(purged.provider, 'guest');
+  assert.notEqual(purged.username, 'google_student');
+
+  // Mapping a real Firebase user preserves UID, provider, friendCode, and profile edits
+  const mapped = mapFirebaseUserToAccount(
+    {
+      uid: 'fbUidLucia99',
+      email: 'lucia@kinetia.edu',
+      displayName: 'Lucía STEM',
+      providerData: [{ providerId: 'google.com', email: 'lucia@kinetia.edu' }] as never,
+      metadata: { creationTime: '2026-01-15T10:00:00Z' } as never,
+    },
+    { academicLevel: 'bachillerato', provider: 'google' }
+  );
+  assert.equal(mapped.id, 'fbUidLucia99');
+  assert.equal(mapped.isGuest, false);
+  assert.equal(mapped.provider, 'google');
+  assert.equal(mapped.role, 'user');
+  assert.ok(mapped.friendCode.startsWith('KIN-'));
+
+  saveSession(mapped, store);
+  const updated = updateAccountProfile({ displayName: 'Lucía Física' }, store);
+  assert.equal(updated.displayName, 'Lucía Física');
 
   continueAsGuest(store);
   assert.equal(getCurrentSession(store).isGuest, true);
-
-  const badLogin = loginAccount({ identifier: 'lucia_stem', password: 'wrong' }, store);
-  assert.equal(badLogin.ok, false);
-
-  const goodLogin = loginAccount({ identifier: 'lucia@kinetia.edu', password: 'secret123' }, store);
-  assert.equal(goodLogin.ok, true);
-
-  const updated = updateAccountProfile({ displayName: 'Lucía Física' }, store);
-  assert.equal(updated.displayName, 'Lucía Física');
 });
 
 test('SocialService: leagues, global ranking insertion, friend requests, and private friends ranking', () => {

@@ -2,17 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   FREE_AUTH_PROVIDERS,
+  createGoogleAuthProvider,
   getSyncBackendStatus,
   isFirebaseConfigured,
 } from './firebaseConfig';
 import {
   ADMIN_EMAIL,
+  formatFirebaseAuthError,
   getCurrentSession,
   getEnabledAuthProviders,
   isAdminEmail,
-  loginAccount,
-  loginWithFreeProvider,
-  registerAccount,
+  isLegacyMockAccount,
+  loginWithFirebaseProvider,
+  mapFirebaseUserToAccount,
   resolveAccountRole,
 } from './authService';
 import { DEFAULT_CREATOR_LINKS } from './backupAndPrefsService';
@@ -63,7 +65,7 @@ function createMemoryStorage(): Storage {
   };
 }
 
-test('Firebase real project kinetia-7544a is configured with free providers only (no Apple)', () => {
+test('Firebase real project kinetia-7544a is configured with free providers, select_account prompt, and zero mock fallback', async () => {
   assert.equal(isFirebaseConfigured(), true);
   const status = getSyncBackendStatus();
   assert.equal(status.mode, 'firebase');
@@ -73,18 +75,35 @@ test('Firebase real project kinetia-7544a is configured with free providers only
   assert.deepEqual([...providers], ['google', 'github', 'email', 'guest']);
   assert.equal(FREE_AUTH_PROVIDERS.includes('apple' as never), false);
 
-  const mem = createMemoryStorage();
-  const gRes = loginWithFreeProvider('google', 'bachillerato', mem);
-  assert.equal(gRes.ok, true);
-  assert.equal(gRes.account.provider, 'google');
-  assert.equal(gRes.account.role, 'user');
+  // GoogleAuthProvider always forces account selection prompt
+  const googleProvider = createGoogleAuthProvider();
+  const customParams = (googleProvider as unknown as { customParameters?: Record<string, string> })
+    .customParameters;
+  assert.equal(customParams?.prompt, 'select_account');
 
-  const ghRes = loginWithFreeProvider('github', 'universidad', mem);
-  assert.equal(ghRes.ok, true);
-  assert.equal(ghRes.account.provider, 'github');
+  // Outside a browser DOM (Node test env), loginWithFirebaseProvider MUST fail cleanly (never mock!)
+  const noDomRes = await loginWithFirebaseProvider('google', 'bachillerato');
+  assert.equal(noDomRes.ok, false);
+  if (!noDomRes.ok) {
+    assert.ok(noDomRes.error.includes('auth/not-initialized'));
+  }
+
+  // Real Firebase Auth errors include exact error code for transparent UI diagnostics
+  const unauthErr = formatFirebaseAuthError({ code: 'auth/unauthorized-domain' });
+  assert.ok(unauthErr.includes('auth/unauthorized-domain'));
+  const popupBlockedErr = formatFirebaseAuthError({ code: 'auth/popup-blocked' });
+  assert.ok(popupBlockedErr.includes('auth/popup-blocked'));
+  const opDisabledErr = formatFirebaseAuthError({ code: 'auth/operation-not-allowed' });
+  assert.ok(opDisabledErr.includes('auth/operation-not-allowed'));
+
+  // Legacy mock identifiers are detected and purged
+  assert.equal(isLegacyMockAccount({ username: 'google_student' }), true);
+  assert.equal(isLegacyMockAccount({ email: 'student.google@kinetia.edu' }), true);
+  assert.equal(isLegacyMockAccount({ username: 'github_dev' }), true);
+  assert.equal(isLegacyMockAccount({ id: 'fbUidReal123', email: 'deltavlabs.dev@gmail.com' }), false);
 });
 
-test('Admin role is granted exclusively to deltavlabs.dev@gmail.com with zero hardcoded passwords', () => {
+test('Admin role is granted exclusively to deltavlabs.dev@gmail.com via real Firebase Auth (Google/GitHub/Email)', () => {
   assert.equal(ADMIN_EMAIL, 'deltavlabs.dev@gmail.com');
   assert.equal(isAdminEmail('deltavlabs.dev@gmail.com'), true);
   assert.equal(isAdminEmail('  DeltaVLabs.Dev@gmail.com '), true);
@@ -95,30 +114,11 @@ test('Admin role is granted exclusively to deltavlabs.dev@gmail.com with zero ha
 
   const mem = createMemoryStorage();
 
-  // Legacy hardcoded admin credentials must be rejected
-  const legacyAttempt = loginAccount({ identifier: 'admin@admin.com', password: 'wrong_or_legacy' }, mem);
-  assert.equal(legacyAttempt.ok, false);
-
-  // Regular user gets 'user' role
-  const studentReg = registerAccount(
-    {
-      username: 'ada_student',
-      email: 'ada@example.com',
-      password: 'Password123',
-      academicLevel: 'bachillerato',
-    },
-    mem
-  );
-  assert.equal(studentReg.ok, true);
-  if (studentReg.ok) {
-    assert.equal(studentReg.account.role, 'user');
-  }
-
   // Tampering role:'admin' in localStorage for a non-admin email is stripped
   mem.setItem(
     'kinetia_session_v1',
     JSON.stringify({
-      id: 'spoofed',
+      id: 'spoofedUid123',
       username: 'spoof',
       displayName: 'Spoof',
       email: 'attacker@example.com',
@@ -130,20 +130,34 @@ test('Admin role is granted exclusively to deltavlabs.dev@gmail.com with zero ha
   const restored = getCurrentSession(mem);
   assert.equal(restored.role, 'user');
 
-  // Official DeltaV Labs email receives admin role automatically
-  const ownerReg = registerAccount(
+  // Google sign-in with regular Gmail receives 'user' role
+  const studentGoogle = mapFirebaseUserToAccount(
     {
-      username: 'deltavlabs',
-      email: 'deltavlabs.dev@gmail.com',
-      password: 'UserChosenSecret99',
-      academicLevel: 'universidad',
+      uid: 'googleUidStudent01',
+      email: 'ada.student@gmail.com',
+      displayName: 'Ada Student',
+      providerData: [{ providerId: 'google.com', email: 'ada.student@gmail.com' }] as never,
+      metadata: { creationTime: '2026-02-01T00:00:00Z' } as never,
     },
-    mem
+    { provider: 'google', academicLevel: 'bachillerato' }
   );
-  assert.equal(ownerReg.ok, true);
-  if (ownerReg.ok) {
-    assert.equal(ownerReg.account.role, 'admin');
-  }
+  assert.equal(studentGoogle.role, 'user');
+  assert.equal(studentGoogle.provider, 'google');
+
+  // Google sign-in with deltavlabs.dev@gmail.com automatically receives 'admin' role
+  const ownerGoogle = mapFirebaseUserToAccount(
+    {
+      uid: 'googleUidOwner01',
+      email: 'deltavlabs.dev@gmail.com',
+      displayName: 'DeltaV Labs',
+      providerData: [{ providerId: 'google.com', email: 'deltavlabs.dev@gmail.com' }] as never,
+      metadata: { creationTime: '2026-02-01T00:00:00Z' } as never,
+    },
+    { provider: 'google', academicLevel: 'universidad' }
+  );
+  assert.equal(ownerGoogle.role, 'admin');
+  assert.equal(ownerGoogle.isGuest, false);
+  assert.equal(ownerGoogle.provider, 'google');
 
   // DeltaV Labs creator defaults
   assert.equal(DEFAULT_CREATOR_LINKS.creatorName, 'DeltaV Labs');

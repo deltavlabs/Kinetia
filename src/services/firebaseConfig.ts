@@ -79,7 +79,8 @@ export function getFirebaseApp(): FirebaseApp | null {
   try {
     cachedApp = getApps().length > 0 ? getApp() : initializeApp(getFirebaseConfig());
     return cachedApp;
-  } catch {
+  } catch (err) {
+    console.error('[Kinetia Firebase] Error inicializando Firebase App:', err);
     return null;
   }
 }
@@ -87,12 +88,13 @@ export function getFirebaseApp(): FirebaseApp | null {
 export function getFirebaseAuth(): Auth | null {
   if (typeof window === 'undefined') return null;
   if (cachedAuth) return cachedAuth;
-  const app = getFirebaseApp();
-  if (!app) return null;
+  const firebaseApp = getFirebaseApp();
+  if (!firebaseApp) return null;
   try {
-    cachedAuth = getAuth(app);
+    cachedAuth = getAuth(firebaseApp);
     return cachedAuth;
-  } catch {
+  } catch (err) {
+    console.error('[Kinetia Firebase] Error inicializando Firebase Auth:', err);
     return null;
   }
 }
@@ -100,12 +102,13 @@ export function getFirebaseAuth(): Auth | null {
 export function getFirebaseDb(): Firestore | null {
   if (typeof window === 'undefined') return null;
   if (cachedDb) return cachedDb;
-  const app = getFirebaseApp();
-  if (!app) return null;
+  const firebaseApp = getFirebaseApp();
+  if (!firebaseApp) return null;
   try {
-    cachedDb = getFirestore(app);
+    cachedDb = getFirestore(firebaseApp);
     return cachedDb;
-  } catch {
+  } catch (err) {
+    console.error('[Kinetia Firebase] Error inicializando Cloud Firestore:', err);
     return null;
   }
 }

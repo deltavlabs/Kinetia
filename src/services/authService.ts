@@ -1,4 +1,6 @@
 import {
+  GithubAuthProvider,
+  GoogleAuthProvider,
   createUserWithEmailAndPassword,
   onAuthStateChanged,
   signInWithEmailAndPassword,
@@ -10,10 +12,7 @@ import {
 import type { AcademicLevelId, AvatarConfig, UserAccount } from '../types';
 import {
   FREE_AUTH_PROVIDERS,
-  createGitHubAuthProvider,
-  createGoogleAuthProvider,
   getFirebaseAuth,
-  isFirebaseConfigured,
 } from './firebaseConfig';
 
 const ACCOUNTS_KEY = 'kinetia_accounts_v1';
@@ -32,24 +31,6 @@ export function isAdminEmail(email?: string | null): boolean {
 export function resolveAccountRole(email?: string | null, isGuest = false): 'admin' | 'user' {
   if (isGuest) return 'user';
   return isAdminEmail(email) ? 'admin' : 'user';
-}
-
-interface StoredAccount extends UserAccount {
-  passwordHash: string;
-}
-
-function hashPasswordLocal(raw: string): string {
-  // Deterministic lightweight local hash for offline/local-only fallback accounts
-  let h1 = 0xdeadbeef ^ raw.length;
-  let h2 = 0x41c6ce57 ^ raw.length;
-  for (let i = 0; i < raw.length; i++) {
-    const ch = raw.charCodeAt(i);
-    h1 = Math.imul(h1 ^ ch, 2654435761);
-    h2 = Math.imul(h2 ^ ch, 1597334677);
-  }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-  return `loc_${(h2 >>> 0).toString(16)}${(h1 >>> 0).toString(16)}`;
 }
 
 export function getEnabledAuthProviders() {
@@ -94,7 +75,28 @@ function sanitizeAvatar(v: unknown): AvatarConfig {
   return { color: 'sky', icon: 'orbit' };
 }
 
-function readStoredAccounts(storage?: Storage): StoredAccount[] {
+/**
+ * Detects legacy simulated/mock OAuth sessions so they are automatically purged back to Guest.
+ */
+export function isLegacyMockAccount(record: {
+  id?: unknown;
+  username?: unknown;
+  email?: unknown;
+}): boolean {
+  const id = typeof record.id === 'string' ? record.id.trim().toLowerCase() : '';
+  const username = typeof record.username === 'string' ? record.username.trim().toLowerCase() : '';
+  const email = typeof record.email === 'string' ? record.email.trim().toLowerCase() : '';
+  return (
+    username === 'google_student' ||
+    username === 'github_dev' ||
+    email === 'student.google@kinetia.edu' ||
+    email === 'dev.github@kinetia.edu' ||
+    id.startsWith('google_') ||
+    id.startsWith('github_')
+  );
+}
+
+function readCachedAccounts(storage?: Storage): UserAccount[] {
   const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
   if (!store) return [];
   try {
@@ -102,20 +104,25 @@ function readStoredAccounts(storage?: Storage): StoredAccount[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (a): a is StoredAccount =>
-        Boolean(a) &&
-        typeof a === 'object' &&
-        typeof a.id === 'string' &&
-        typeof a.username === 'string' &&
-        typeof a.passwordHash === 'string'
-    );
+    return parsed
+      .filter(
+        (a): a is UserAccount =>
+          Boolean(a) &&
+          typeof a === 'object' &&
+          typeof a.id === 'string' &&
+          typeof a.username === 'string' &&
+          !isLegacyMockAccount(a)
+      )
+      .map((a) => ({
+        ...a,
+        role: resolveAccountRole(a.email, Boolean(a.isGuest)),
+      }));
   } catch {
     return [];
   }
 }
 
-function writeStoredAccounts(accounts: StoredAccount[], storage?: Storage): void {
+function writeCachedAccounts(accounts: UserAccount[], storage?: Storage): void {
   const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
   if (!store) return;
   try {
@@ -125,16 +132,20 @@ function writeStoredAccounts(accounts: StoredAccount[], storage?: Storage): void
   }
 }
 
+function upsertCachedAccount(account: UserAccount, storage?: Storage): void {
+  if (account.isGuest || isLegacyMockAccount(account)) return;
+  const existing = readCachedAccounts(storage);
+  const next = [account, ...existing.filter((a) => a.id !== account.id)].slice(0, 50);
+  writeCachedAccounts(next, storage);
+}
+
 export function listLocalRegisteredAccounts(storage?: Storage): UserAccount[] {
-  return readStoredAccounts(storage).map(({ passwordHash: _ignored, ...pub }) => ({
-    ...pub,
-    role: resolveAccountRole(pub.email, pub.isGuest),
-  }));
+  return readCachedAccounts(storage);
 }
 
 export function removeLocalRegisteredAccount(accountId: string, storage?: Storage): void {
-  const accounts = readStoredAccounts(storage);
-  writeStoredAccounts(
+  const accounts = readCachedAccounts(storage);
+  writeCachedAccounts(
     accounts.filter((a) => a.id !== accountId),
     storage
   );
@@ -154,6 +165,14 @@ export function getCurrentSession(storage?: Storage): UserAccount {
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return createGuestAccount();
     }
+
+    // Automatically purge any leftover legacy mock session back to Guest
+    if (isLegacyMockAccount(parsed)) {
+      const guest = createGuestAccount();
+      store.setItem(SESSION_KEY, JSON.stringify(guest));
+      return guest;
+    }
+
     const fallback = createGuestAccount();
     const level: AcademicLevelId =
       typeof parsed.academicLevel === 'string' &&
@@ -202,12 +221,12 @@ export function saveSession(account: UserAccount, storage?: Storage): void {
   try {
     store.setItem(SESSION_KEY, JSON.stringify(account));
   } catch {
-    // Ignore
+    // Ignore storage quota errors
   }
 }
 
 function inferProviderFromFirebaseUser(
-  fbUser: FirebaseUser,
+  fbUser: Pick<FirebaseUser, 'providerData'>,
   override?: 'google' | 'github' | 'email'
 ): 'google' | 'github' | 'email' {
   if (override) return override;
@@ -218,7 +237,7 @@ function inferProviderFromFirebaseUser(
 }
 
 export function mapFirebaseUserToAccount(
-  fbUser: FirebaseUser,
+  fbUser: Pick<FirebaseUser, 'uid' | 'email' | 'displayName' | 'providerData' | 'metadata'>,
   options?: {
     academicLevel?: AcademicLevelId;
     avatar?: AvatarConfig;
@@ -227,13 +246,22 @@ export function mapFirebaseUserToAccount(
     existingLocal?: UserAccount;
   }
 ): UserAccount {
-  const email = (fbUser.email ?? '').trim().toLowerCase();
+  const providerEmail =
+    fbUser.providerData?.find((p) => typeof p?.email === 'string' && p.email.trim().length > 0)
+      ?.email ?? '';
+  const email = (fbUser.email || providerEmail).trim().toLowerCase();
   const provider = inferProviderFromFirebaseUser(fbUser, options?.provider);
+  const existingSameUser =
+    options?.existingLocal && options.existingLocal.id === fbUser.uid
+      ? options.existingLocal
+      : undefined;
+
   const baseName =
     options?.displayName?.trim() ||
     fbUser.displayName?.trim() ||
-    options?.existingLocal?.displayName ||
+    existingSameUser?.displayName ||
     (email ? email.split('@')[0] : 'Estudiante Kinetia');
+
   const cleanUser =
     baseName
       .toLowerCase()
@@ -246,11 +274,6 @@ export function mapFirebaseUserToAccount(
       : isAdminEmail(email)
       ? { color: 'indigo', icon: 'atom' }
       : { color: 'sky', icon: 'orbit' };
-
-  const existingSameUser =
-    options?.existingLocal && options.existingLocal.id === fbUser.uid
-      ? options.existingLocal
-      : undefined;
 
   return {
     id: fbUser.uid,
@@ -268,128 +291,70 @@ export function mapFirebaseUserToAccount(
   };
 }
 
-function formatFirebaseAuthError(err: unknown): string {
+/**
+ * Formats real Firebase Authentication errors with their exact error code
+ * so failures are always transparent and actionable (never silently mocked).
+ */
+export function formatFirebaseAuthError(err: unknown): string {
   const code =
     err && typeof err === 'object' && 'code' in err
-      ? String((err as { code?: unknown }).code ?? '')
+      ? String((err as { code?: unknown }).code ?? '').trim()
       : '';
+  const rawMessage =
+    err && typeof err === 'object' && 'message' in err
+      ? String((err as { message?: unknown }).message ?? '').trim()
+      : '';
+  const host =
+    typeof window !== 'undefined' && window.location?.hostname
+      ? window.location.hostname
+      : 'este dominio';
+
   switch (code) {
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/user-not-found':
-      return 'Credenciales incorrectas. Revisa tu correo y contraseña.';
+      return `Credenciales incorrectas (${code}). Revisa tu correo y contraseña.`;
     case 'auth/email-already-in-use':
-      return 'Ya existe una cuenta registrada con ese correo electrónico.';
+      return `Ya existe una cuenta registrada con ese correo electrónico (${code}).`;
     case 'auth/weak-password':
-      return 'La contraseña debe tener al menos 6 caracteres.';
+      return `La contraseña debe tener al menos 6 caracteres (${code}).`;
     case 'auth/invalid-email':
-      return 'Introduce un correo electrónico válido.';
+      return `Introduce un correo electrónico válido (${code}).`;
+    case 'auth/popup-blocked':
+      return `El navegador bloqueó la ventana emergente de inicio de sesión (${code}). Permite ventanas emergentes para ${host} e inténtalo de nuevo.`;
     case 'auth/popup-closed-by-user':
-      return 'Has cerrado la ventana de inicio de sesión antes de completar el acceso.';
+      return `Has cerrado la ventana de selección de cuenta antes de completar el acceso (${code}).`;
     case 'auth/cancelled-popup-request':
-      return 'Se canceló la solicitud anterior. Inténtalo de nuevo.';
+      return `Se canceló la solicitud emergente anterior (${code}). Pulsa de nuevo para intentarlo.`;
     case 'auth/account-exists-with-different-credential':
-      return 'Ya existe una cuenta con ese correo usando otro método de acceso (Google, GitHub o Email).';
+      return `Ya existe una cuenta con ese correo usando otro método de acceso (${code}).`;
     case 'auth/unauthorized-domain':
-      return 'Este dominio aún no está autorizado en Firebase Auth (añádelo en Authentication → Settings → Authorized domains).';
+      return `Dominio no autorizado en Firebase (${code}): añade "${host}" en Firebase Console → Authentication → Settings → Authorized domains.`;
     case 'auth/operation-not-allowed':
-      return 'Activa este método de inicio de sesión en la consola de Firebase Authentication.';
+      return `Método de acceso no habilitado en Firebase (${code}): activa este proveedor en Firebase Console → Authentication → Sign-in method.`;
     case 'auth/too-many-requests':
-      return 'Demasiados intentos. Espera unos minutos antes de volver a intentarlo.';
+      return `Demasiados intentos (${code}). Espera unos minutos antes de volver a intentarlo.`;
     case 'auth/network-request-failed':
-      return 'Error de conexión con Firebase. Verifica tu red e inténtalo de nuevo.';
-    default:
-      return 'No se pudo completar la autenticación. Inténtalo de nuevo.';
+      return `Error de red al conectar con Firebase (${code}). Verifica tu conexión e inténtalo de nuevo.`;
+    case 'auth/internal-error':
+      return `Error interno de Firebase Auth (${code}). Comprueba la configuración del proveedor en Firebase Console.`;
+    default: {
+      if (code && rawMessage) {
+        return `Error de autenticación (${code}): ${rawMessage}`;
+      }
+      if (code) {
+        return `Error de autenticación (${code}). No se pudo iniciar sesión.`;
+      }
+      if (rawMessage) {
+        return `Error de autenticación: ${rawMessage}`;
+      }
+      return 'No se pudo completar la autenticación con Firebase. Inténtalo de nuevo.';
+    }
   }
 }
 
 /**
- * Local/offline email registration (also used by deterministic unit tests).
- * Automatically assigns Admin role ONLY when email matches ADMIN_EMAIL.
- */
-export function registerAccount(
-  params: {
-    username: string;
-    email: string;
-    password: string;
-    avatar?: AvatarConfig;
-    academicLevel?: AcademicLevelId;
-  },
-  storage?: Storage
-): { ok: true; account: UserAccount } | { ok: false; error: string } {
-  const cleanUser = params.username.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '');
-  const cleanEmail = params.email.trim().toLowerCase();
-  const password = params.password;
-
-  if (cleanUser.length < 3) {
-    return { ok: false, error: 'El nombre de usuario debe tener al menos 3 caracteres.' };
-  }
-  if (!cleanEmail.includes('@') || !cleanEmail.includes('.')) {
-    return { ok: false, error: 'Introduce un correo electrónico válido.' };
-  }
-  if (password.length < 6) {
-    return { ok: false, error: 'La contraseña debe tener al menos 6 caracteres.' };
-  }
-
-  const accounts = readStoredAccounts(storage);
-  if (accounts.some((a) => a.username === cleanUser)) {
-    return { ok: false, error: 'Ese nombre de usuario ya está registrado.' };
-  }
-  if (accounts.some((a) => a.email === cleanEmail)) {
-    return { ok: false, error: 'Ya existe una cuenta con ese correo.' };
-  }
-
-  const created: StoredAccount = {
-    id: `usr_${Date.now().toString(36)}`,
-    username: cleanUser,
-    displayName: params.username.trim(),
-    email: cleanEmail,
-    isGuest: false,
-    role: resolveAccountRole(cleanEmail, false),
-    provider: 'email',
-    friendCode: generateFriendCode(`${cleanUser}-${cleanEmail}`),
-    avatar: params.avatar ?? { color: 'sky', icon: 'orbit' },
-    academicLevel: params.academicLevel ?? 'secundaria',
-    createdAt: new Date().toISOString(),
-    passwordHash: hashPasswordLocal(password),
-  };
-
-  writeStoredAccounts([...accounts, created], storage);
-  const { passwordHash: _ignored, ...publicAccount } = created;
-  saveSession(publicAccount, storage);
-  return { ok: true, account: publicAccount };
-}
-
-/**
- * Local/offline email or username login (no hardcoded admin credentials).
- */
-export function loginAccount(
-  params: { identifier: string; password: string },
-  storage?: Storage
-): { ok: true; account: UserAccount } | { ok: false; error: string } {
-  const id = params.identifier.trim().toLowerCase();
-  if (!id || !params.password) {
-    return { ok: false, error: 'Introduce tu correo y tu contraseña.' };
-  }
-
-  const accounts = readStoredAccounts(storage);
-  const found = accounts.find((a) => a.username === id || a.email === id);
-  if (!found || found.passwordHash !== hashPasswordLocal(params.password)) {
-    return { ok: false, error: 'Credenciales incorrectas. Revisa tu usuario y contraseña.' };
-  }
-
-  const { passwordHash: _ignored, ...publicAccount } = found;
-  const normalized: UserAccount = {
-    ...publicAccount,
-    role: resolveAccountRole(publicAccount.email, false),
-    academicLevel: publicAccount.academicLevel ?? 'secundaria',
-  };
-  saveSession(normalized, storage);
-  return { ok: true, account: normalized };
-}
-
-/**
- * Real Firebase Auth Email/Password registration with local fallback when offline/unconfigured.
+ * Real Firebase Auth Email/Password registration (no local mock fallback).
  */
 export async function registerWithFirebaseEmail(params: {
   username: string;
@@ -411,16 +376,21 @@ export async function registerWithFirebaseEmail(params: {
   }
 
   const fbAuth = getFirebaseAuth();
-  if (!fbAuth || !isFirebaseConfigured()) {
-    return registerAccount(params);
+  if (!fbAuth) {
+    const err = new Error('Firebase Auth no está inicializado en el navegador.');
+    console.error('[Kinetia Auth] registerWithFirebaseEmail:', err);
+    return {
+      ok: false,
+      error: 'Error de configuración (auth/not-initialized): Firebase Auth no pudo inicializarse.',
+    };
   }
 
   try {
     const cred = await createUserWithEmailAndPassword(fbAuth, cleanEmail, params.password);
     try {
       await updateProfile(cred.user, { displayName: cleanName });
-    } catch {
-      // Display name update is best-effort
+    } catch (profileErr) {
+      console.error('[Kinetia Auth] updateProfile warning:', profileErr);
     }
     const account = mapFirebaseUserToAccount(cred.user, {
       displayName: cleanName,
@@ -429,14 +399,16 @@ export async function registerWithFirebaseEmail(params: {
       provider: 'email',
     });
     saveSession(account);
+    upsertCachedAccount(account);
     return { ok: true, account };
   } catch (err) {
+    console.error('[Kinetia Auth] createUserWithEmailAndPassword error:', err);
     return { ok: false, error: formatFirebaseAuthError(err) };
   }
 }
 
 /**
- * Real Firebase Auth Email/Password sign-in with local fallback when offline/unconfigured.
+ * Real Firebase Auth Email/Password sign-in (no local mock fallback).
  */
 export async function loginWithFirebaseEmail(params: {
   identifier: string;
@@ -444,19 +416,20 @@ export async function loginWithFirebaseEmail(params: {
 }): Promise<{ ok: true; account: UserAccount } | { ok: false; error: string }> {
   const email = params.identifier.trim().toLowerCase();
   if (!email || !params.password) {
-    return { ok: false, error: 'Introduce tu correo y tu contraseña.' };
+    return { ok: false, error: 'Introduce tu correo electrónico y tu contraseña.' };
+  }
+  if (!email.includes('@')) {
+    return { ok: false, error: 'Introduce un correo electrónico válido para iniciar sesión.' };
   }
 
   const fbAuth = getFirebaseAuth();
-  if (!fbAuth || !isFirebaseConfigured()) {
-    return loginAccount(params);
-  }
-
-  if (!email.includes('@')) {
-    // Allow fallback to a locally created account if user typed a username
-    const localTry = loginAccount(params);
-    if (localTry.ok) return localTry;
-    return { ok: false, error: 'Introduce tu correo electrónico para iniciar sesión en la nube.' };
+  if (!fbAuth) {
+    const err = new Error('Firebase Auth no está inicializado en el navegador.');
+    console.error('[Kinetia Auth] loginWithFirebaseEmail:', err);
+    return {
+      ok: false,
+      error: 'Error de configuración (auth/not-initialized): Firebase Auth no pudo inicializarse.',
+    };
   }
 
   try {
@@ -467,30 +440,49 @@ export async function loginWithFirebaseEmail(params: {
       existingLocal,
     });
     saveSession(account);
+    upsertCachedAccount(account);
     return { ok: true, account };
   } catch (err) {
+    console.error('[Kinetia Auth] signInWithEmailAndPassword error:', err);
     return { ok: false, error: formatFirebaseAuthError(err) };
   }
 }
 
 /**
- * Real Firebase Auth OAuth popup sign-in for Google and GitHub (100% free tier, no Apple).
+ * Real Firebase Auth OAuth popup sign-in for Google and GitHub.
+ * NEVER falls back to simulated/mock accounts.
+ * Google provider ALWAYS enforces `prompt: 'select_account'`.
  */
 export async function loginWithFirebaseProvider(
   provider: 'google' | 'github',
   academicLevel: AcademicLevelId = 'secundaria'
 ): Promise<
-  | { ok: true; account: UserAccount; syncedVia: 'firebase' | 'local' }
+  | { ok: true; account: UserAccount; syncedVia: 'firebase' }
   | { ok: false; error: string }
 > {
   const fbAuth = getFirebaseAuth();
-  if (!fbAuth || !isFirebaseConfigured()) {
-    return loginWithFreeProvider(provider, academicLevel);
+  if (!fbAuth) {
+    const err = new Error('Firebase Auth no está inicializado en el navegador.');
+    console.error(`[Kinetia Auth] loginWithFirebaseProvider(${provider}):`, err);
+    return {
+      ok: false,
+      error: 'Error de configuración (auth/not-initialized): Firebase Auth no pudo inicializarse.',
+    };
   }
 
   try {
-    const oauthProvider =
-      provider === 'google' ? createGoogleAuthProvider() : createGitHubAuthProvider();
+    let oauthProvider: GoogleAuthProvider | GithubAuthProvider;
+    if (provider === 'google') {
+      const googleProvider = new GoogleAuthProvider();
+      googleProvider.setCustomParameters({ prompt: 'select_account' });
+      oauthProvider = googleProvider;
+    } else {
+      const githubProvider = new GithubAuthProvider();
+      githubProvider.addScope('read:user');
+      githubProvider.addScope('user:email');
+      oauthProvider = githubProvider;
+    }
+
     const cred = await signInWithPopup(fbAuth, oauthProvider);
     const existingLocal = getCurrentSession();
     const account = mapFirebaseUserToAccount(cred.user, {
@@ -499,58 +491,12 @@ export async function loginWithFirebaseProvider(
       existingLocal,
     });
     saveSession(account);
+    upsertCachedAccount(account);
     return { ok: true, account, syncedVia: 'firebase' };
   } catch (err) {
+    console.error(`[Kinetia Auth] signInWithPopup(${provider}) error:`, err);
     return { ok: false, error: formatFirebaseAuthError(err) };
   }
-}
-
-/**
- * Local fallback OAuth helper (for offline/test environments without Firebase DOM auth).
- */
-export function loginWithFreeProvider(
-  provider: 'google' | 'github',
-  academicLevel: AcademicLevelId = 'secundaria',
-  storage?: Storage
-): { ok: true; account: UserAccount; syncedVia: 'firebase' | 'local' } {
-  const isGoogle = provider === 'google';
-  const username = isGoogle ? 'google_student' : 'github_dev';
-  const email = isGoogle ? 'student.google@kinetia.edu' : 'dev.github@kinetia.edu';
-  const displayName = isGoogle ? 'Estudiante Google' : 'Maker GitHub';
-
-  const accounts = readStoredAccounts(storage);
-  const existing = accounts.find((a) => a.provider === provider);
-
-  let publicAccount: UserAccount;
-  if (existing) {
-    const { passwordHash: _ignored, ...rest } = existing;
-    publicAccount = { ...rest, role: resolveAccountRole(rest.email, false) };
-  } else {
-    const created: StoredAccount = {
-      id: `${provider}_${Date.now().toString(36)}`,
-      username,
-      displayName,
-      email,
-      isGuest: false,
-      role: resolveAccountRole(email, false),
-      provider,
-      friendCode: generateFriendCode(`${provider}-${email}`),
-      avatar: isGoogle ? { color: 'sky', icon: 'orbit' } : { color: 'violet', icon: 'rocket' },
-      academicLevel,
-      createdAt: new Date().toISOString(),
-      passwordHash: `oauth_${provider}`,
-    };
-    writeStoredAccounts([...accounts, created], storage);
-    const { passwordHash: _ignored, ...rest } = created;
-    publicAccount = rest;
-  }
-
-  saveSession(publicAccount, storage);
-  return {
-    ok: true,
-    account: publicAccount,
-    syncedVia: isFirebaseConfigured() ? 'firebase' : 'local',
-  };
 }
 
 export function subscribeToFirebaseAuth(
@@ -566,6 +512,7 @@ export function subscribeToFirebaseAuth(
     const existingLocal = getCurrentSession();
     const mapped = mapFirebaseUserToAccount(fbUser, { existingLocal });
     saveSession(mapped);
+    upsertCachedAccount(mapped);
     onUser(mapped);
   });
 }
@@ -575,13 +522,16 @@ export async function logoutAccount(storage?: Storage): Promise<UserAccount> {
   if (fbAuth) {
     try {
       await signOut(fbAuth);
-    } catch {
-      // Ignore signOut network errors and still switch to guest locally
+    } catch (err) {
+      console.error('[Kinetia Auth] signOut error:', err);
     }
   }
   return continueAsGuest(storage);
 }
 
+/**
+ * Explicit offline/local mode — the ONLY non-Firebase mode in Kinetia.
+ */
 export function continueAsGuest(storage?: Storage): UserAccount {
   const guest = createGuestAccount();
   saveSession(guest, storage);
@@ -603,13 +553,7 @@ export function updateAccountProfile(
   saveSession(next, storage);
 
   if (!current.isGuest) {
-    const accounts = readStoredAccounts(storage);
-    const updatedAccounts = accounts.map((a) =>
-      a.id === current.id
-        ? { ...a, displayName: next.displayName, avatar: next.avatar, academicLevel: next.academicLevel }
-        : a
-    );
-    writeStoredAccounts(updatedAccounts, storage);
+    upsertCachedAccount(next, storage);
   }
   return next;
 }

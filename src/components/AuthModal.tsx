@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Loader2, X } from 'lucide-react';
+import { AlertCircle, Loader2, X } from 'lucide-react';
 import { ACADEMIC_LEVELS } from '../data/academicLevels';
 import type { AcademicLevelId, AvatarConfig, UserAccount } from '../types';
 import { AVATAR_COLORS, AVATAR_ICONS, UserAvatar } from './UserAvatar';
@@ -26,7 +26,7 @@ interface AuthModalProps {
   onProviderLogin?: (
     provider: 'google' | 'github',
     academicLevel: AcademicLevelId
-  ) => Promise<AuthResult> | AuthResult | void;
+  ) => Promise<AuthResult> | AuthResult;
   onContinueGuest: () => void;
 }
 
@@ -98,6 +98,9 @@ export function AuthModal({
         return;
       }
       onClose();
+    } catch (err) {
+      console.error('[Kinetia AuthModal] Email auth unexpected error:', err);
+      setError(err instanceof Error ? err.message : 'Error inesperado al iniciar sesión.');
     } finally {
       setSubmitting(false);
     }
@@ -109,11 +112,14 @@ export function AuthModal({
     setSubmitting(true);
     try {
       const res = await onProviderLogin(provider, academicLevel);
-      if (res && !res.ok) {
+      if (!res.ok) {
         setError(res.error);
         return;
       }
       onClose();
+    } catch (err) {
+      console.error(`[Kinetia AuthModal] OAuth (${provider}) unexpected error:`, err);
+      setError(err instanceof Error ? err.message : 'Error inesperado al abrir la ventana de inicio de sesión.');
     } finally {
       setSubmitting(false);
     }
@@ -212,6 +218,17 @@ export function AuthModal({
               </span>
               <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
             </div>
+          </div>
+        )}
+
+        {error && (
+          <div
+            role="alert"
+            data-testid="auth-error-banner"
+            className="flex items-start gap-2.5 rounded-xl border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300 break-words"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" aria-hidden="true" />
+            <span>{error}</span>
           </div>
         )}
 
@@ -344,12 +361,6 @@ export function AuthModal({
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
             />
           </div>
-
-          {error && (
-            <p role="alert" className="text-xs font-semibold text-rose-600 dark:text-rose-400">
-              {error}
-            </p>
-          )}
 
           <button
             type="submit"

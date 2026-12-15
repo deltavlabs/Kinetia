@@ -12,6 +12,7 @@ import {
   saveProgress,
 } from './engine/progress';
 import {
+  continueAsGuest,
   getCurrentSession,
   loginWithFirebaseEmail,
   loginWithFirebaseProvider,
@@ -358,6 +359,8 @@ export default function App() {
       if (fbAccount) {
         setAccount(fbAccount);
         void hydrateFromCloud(fbAccount.id);
+      } else {
+        setAccount((prev) => (prev.isGuest ? prev : continueAsGuest()));
       }
     });
     void loadCloudAnnouncement().then((cloudAnn) => {
