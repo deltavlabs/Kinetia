@@ -14,6 +14,7 @@ import {
   Lock,
   LogIn,
   LogOut,
+  Share2,
   ShieldCheck,
   Sparkles,
   Trash2,
@@ -36,6 +37,8 @@ import { AVATAR_COLORS, AVATAR_ICONS, UserAvatar } from '../components/UserAvata
 import { DailyMissionsPanel } from '../components/DailyMissionsPanel';
 import { ExamPlannerWidget } from '../components/ExamPlannerWidget';
 import type { CertificateData } from '../components/CertificateModal';
+import { TRIVIA_CHARACTERS, TriviaCharacterAvatar } from '../components/TriviaCharacters';
+import { ProfileShareCardModal } from '../components/ProfileShareCardModal';
 import { useLanguage } from '../context/LanguageContext';
 
 interface ProfileViewProps {
@@ -98,8 +101,9 @@ export function ProfileView({
   failedQuestionsCount = 0,
   onOpenErrorBank,
 }: ProfileViewProps) {
-  const { t, stageText, subjectName, leagueName, topicTitle } = useLanguage();
+  const { lang, t, stageText, subjectName, leagueName, topicTitle } = useLanguage();
   const [confirmReset, setConfirmReset] = useState(false);
+  const [shareCardOpen, setShareCardOpen] = useState(false);
   const [editingName, setEditingName] = useState(account.displayName);
   const [savedNotice, setSavedNotice] = useState(false);
   const [backupFeedback, setBackupFeedback] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
@@ -138,7 +142,7 @@ export function ProfileView({
   const completedBranches = useMemo(() => {
     const list: { branchId: string; branchTitle: string; subjectTitle: string; level: AcademicLevelId }[] = [];
     for (const lvl of ACADEMIC_LEVELS) {
-      for (const subj of getCurriculumForLevel(lvl.id)) {
+      for (const subj of getCurriculumForLevel(lvl.id, lang)) {
         for (const br of subj.branches) {
           if (isBranchCompleted(br, progress.completedLessons)) {
             list.push({
@@ -152,18 +156,23 @@ export function ProfileView({
       }
     }
     return list;
-  }, [progress.completedLessons]);
+  }, [progress.completedLessons, lang]);
 
-  // 4-subject mastery percentages (normalized to 300 XP per subject)
+  // 8-subject mastery percentages (normalized to 300 XP per subject)
   const masteryItems = [
     { id: 'fisica', label: subjectName('fisica'), xp: progress.subjectXp?.fisica ?? 0, bar: 'bg-sky-600 dark:bg-sky-400' },
     { id: 'matematicas', label: subjectName('matematicas'), xp: progress.subjectXp?.matematicas ?? 0, bar: 'bg-emerald-600 dark:bg-emerald-400' },
     { id: 'quimica', label: subjectName('quimica'), xp: progress.subjectXp?.quimica ?? 0, bar: 'bg-teal-600 dark:bg-teal-400' },
     { id: 'ingenieria', label: subjectName('ingenieria'), xp: progress.subjectXp?.ingenieria ?? 0, bar: 'bg-amber-500 dark:bg-amber-400' },
+    { id: 'computer_science', label: subjectName('computer_science'), xp: progress.subjectXp?.computer_science ?? 0, bar: 'bg-indigo-600 dark:bg-indigo-400' },
+    { id: 'electronics', label: subjectName('electronics'), xp: progress.subjectXp?.electronics ?? 0, bar: 'bg-yellow-500 dark:bg-yellow-400' },
+    { id: 'aerospace', label: subjectName('aerospace'), xp: progress.subjectXp?.aerospace ?? 0, bar: 'bg-orange-500 dark:bg-orange-400' },
+    { id: 'data_science', label: subjectName('data_science'), xp: progress.subjectXp?.data_science ?? 0, bar: 'bg-pink-500 dark:bg-pink-400' },
   ].map((item) => ({
     ...item,
     pct: Math.min(100, Math.round((item.xp / 300) * 100)),
   }));
+  const collectedChars = progress.triviaCharacters ?? [];
 
   const handleSaveName = (e: React.FormEvent) => {
     e.preventDefault();
@@ -194,11 +203,20 @@ export function ProfileView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              data-testid="profile-share-card-btn"
+              onClick={() => setShareCardOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-colors cursor-pointer"
+            >
+              <Share2 className="w-4 h-4" aria-hidden="true" />
+              <span>Compartir Tarjeta PNG</span>
+            </button>
             {account.isGuest ? (
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition-colors cursor-pointer"
               >
                 <LogIn className="w-4 h-4" aria-hidden="true" />
                 <span>{t('profile.signInCta')}</span>
@@ -207,7 +225,7 @@ export function ProfileView({
               <button
                 type="button"
                 onClick={onSignOutToGuest}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold transition-colors cursor-pointer"
               >
                 <LogOut className="w-4 h-4" aria-hidden="true" />
                 <span>{t('profile.signOut')}</span>
@@ -1026,6 +1044,44 @@ export function ProfileView({
         </div>
       </div>
 
+      {/* Kinetia Trivia 8-Character Collection */}
+      <div
+        data-testid="profile-trivia-collection"
+        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4 shadow-xs"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              Colección Kinetia Trivia ({collectedChars.length}/{TRIVIA_CHARACTERS.length})
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Desbloquea los 8 personajes STEM ganando coronas en Kinetia Trivia dentro del Arcade.
+            </p>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+          {TRIVIA_CHARACTERS.map((char) => {
+            const owned = collectedChars.includes(char.id);
+            return (
+              <div
+                key={char.id}
+                className={`rounded-2xl border p-3 flex flex-col items-center text-center gap-1.5 transition-all ${
+                  owned
+                    ? 'border-sky-300 dark:border-sky-700 bg-sky-50/50 dark:bg-sky-950/30'
+                    : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 opacity-60'
+                }`}
+              >
+                <TriviaCharacterAvatar subjectId={char.id} size={52} locked={!owned} />
+                <p className="text-xs font-extrabold text-slate-900 dark:text-white">{char.name}</p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
+                  {subjectName(char.id)}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Safe 2-step reset */}
       <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
         <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1065,6 +1121,18 @@ export function ProfileView({
           </div>
         )}
       </div>
+
+      <ProfileShareCardModal
+        open={shareCardOpen}
+        onClose={() => setShareCardOpen(false)}
+        displayName={account.displayName}
+        levelNumber={rank.level}
+        leagueName={leagueName(league.id)}
+        totalXp={progress.xp}
+        streakDays={progress.streakDays}
+        completedLessonsCount={Object.keys(progress.completedLessons).length}
+        collectedCharacters={collectedChars}
+      />
     </section>
   );
 }

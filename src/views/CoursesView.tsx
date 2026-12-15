@@ -17,16 +17,22 @@ import {
   Sigma,
   Star,
   Cpu,
+  Code2,
+  Zap,
+  Rocket,
+  BarChart3,
+  Sliders,
 } from 'lucide-react';
 import {
   getCurriculumForLevel,
   isBranchCompleted,
+  SUBJECT_TO_LAB_ID,
   type CourseBranch,
   type InteractiveLesson,
 } from '../data/curriculum';
 import { getFlashcards } from '../data/flashcards';
 import { ContentFallbackNotice, useLanguage } from '../context/LanguageContext';
-import type { AcademicLevelId, Difficulty, ModuleId, SubjectId, UserProgress } from '../types';
+import type { AcademicLevelId, Difficulty, LabId, ModuleId, SubjectId, UserProgress } from '../types';
 import { countModuleCompleted } from '../engine/progress';
 import type { DailyMissionsState } from '../services/missionsService';
 import {
@@ -37,6 +43,8 @@ import { DailyMissionsPanel } from '../components/DailyMissionsPanel';
 import { InteractiveLessonView } from '../components/InteractiveLessonView';
 import { FlashcardsDeck } from '../components/FlashcardsDeck';
 import { FormulaSheetView } from '../components/FormulaSheetView';
+import { MathFormula } from '../components/MathFormula';
+import { MathText } from '../components/MathText';
 import { SkillTreeView } from '../components/SkillTreeView';
 import {
   getSubjectCompletionStats,
@@ -90,6 +98,7 @@ interface CoursesViewProps {
   onOpenErrorBank?: () => void;
   onRecordFailedQuestion?: (item: NewFailedQuestionInput) => void;
   onPlaySfx?: (type: SfxType) => void;
+  onOpenLab?: (labId: LabId) => void;
 }
 
 const SUBJECT_ICON: Record<SubjectId, typeof Atom> = {
@@ -97,6 +106,10 @@ const SUBJECT_ICON: Record<SubjectId, typeof Atom> = {
   matematicas: Sigma,
   quimica: FlaskConical,
   ingenieria: Cpu,
+  computer_science: Code2,
+  electronics: Zap,
+  aerospace: Rocket,
+  data_science: BarChart3,
 };
 
 export function CoursesView({
@@ -120,12 +133,13 @@ export function CoursesView({
   onOpenErrorBank,
   onRecordFailedQuestion,
   onPlaySfx,
+  onOpenLab,
 }: CoursesViewProps) {
-  const { t, stageText, subjectName, topicTitle } = useLanguage();
+  const { lang, t, stageText, subjectName, topicTitle } = useLanguage();
   const stageMeta = stageText(progress.academicLevel);
   const subjects = useMemo(
-    () => getCurriculumForLevel(progress.academicLevel),
-    [progress.academicLevel]
+    () => getCurriculumForLevel(progress.academicLevel, lang),
+    [progress.academicLevel, lang]
   );
 
   const [selectedSubjectId, setSelectedSubjectId] = useState<SubjectId>(initialSubject);
@@ -311,7 +325,7 @@ export function CoursesView({
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 {localizedBranchTitle}
               </h1>
-              <ContentFallbackNotice />
+              {!parentSubject.isBilingual && <ContentFallbackNotice />}
             </div>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
               {parentSubjectLabel} · {activeBranch.description}
@@ -363,9 +377,10 @@ export function CoursesView({
         {branchTab === 'theory' ? (
           activeLesson ? (
             <InteractiveLessonView
-              key={activeLesson.id}
+              key={`${activeLesson.id}-${lang}`}
               lesson={activeLesson}
               academicLevel={progress.academicLevel}
+              hideFallbackNotice={Boolean(parentSubject.isBilingual)}
               alreadyCompleted={Boolean(progress.completedLessons[activeLesson.id])}
               onComplete={(lessonId) => onCompleteLesson(lessonId, activeBranch.subjectId)}
               onBack={() => setActiveLessonId(null)}
@@ -431,12 +446,12 @@ export function CoursesView({
                           {lesson.title}
                         </h2>
                         <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                          {lesson.summary}
+                          <MathText text={lesson.summary} />
                         </p>
                         {lesson.formula && (
-                          <p className="text-xs font-mono text-sky-700 dark:text-sky-400 pt-0.5">
-                            {lesson.formula}
-                          </p>
+                          <div className="pt-1 text-sky-700 dark:text-sky-400">
+                            <MathFormula formula={lesson.formula} className="text-sm" />
+                          </div>
                         )}
                       </button>
                       <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
@@ -553,7 +568,7 @@ export function CoursesView({
             <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               {t('courses.title')}
             </h1>
-            <ContentFallbackNotice />
+            {!currentSubject.isBilingual && <ContentFallbackNotice />}
           </div>
           <p className="mt-1.5 text-sm sm:text-base text-slate-600 dark:text-slate-300">
             {stageMeta.pedagogyNote}
@@ -705,6 +720,18 @@ export function CoursesView({
                 <span>{t('courses.tabFlashcards', { count: subjectFlashcards.length })}</span>
               </button>
             </div>
+
+            {onOpenLab && (
+              <button
+                type="button"
+                data-testid="courses-open-subject-lab"
+                onClick={() => onOpenLab(SUBJECT_TO_LAB_ID[currentSubject.id])}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                <Sliders className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{t('courses.openInteractiveLab')}</span>
+              </button>
+            )}
 
             {onOpenNotebook && (
               <button

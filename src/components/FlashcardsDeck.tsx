@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, ChevronLeft, ChevronRight, RotateCcw, Sparkles } from 'lucide-react';
 import { ContentFallbackNotice, useLanguage } from '../context/LanguageContext';
 import type { FlashcardItem } from '../data/curriculumTypes';
+import { MathFormula } from './MathFormula';
+import { MathText } from './MathText';
 
 interface FlashcardsDeckProps {
   cards: FlashcardItem[];
@@ -97,16 +99,16 @@ export function FlashcardsDeck({ cards, subjectTitle, levelLabel }: FlashcardsDe
         <div className="py-5 space-y-3">
           {!flipped ? (
             <p className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white leading-snug">
-              {card.front}
+              <MathText text={card.front} />
             </p>
           ) : (
             <>
               <p className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
-                {card.back}
+                <MathText text={card.back} />
               </p>
               {card.formula && (
-                <div className="inline-block rounded-lg bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 px-3 py-1.5 font-mono text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-300">
-                  {card.formula}
+                <div className="inline-block max-w-full overflow-x-auto rounded-lg bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 px-3.5 py-2 text-emerald-900 dark:text-emerald-200">
+                  <MathFormula formula={card.formula} />
                 </div>
               )}
             </>

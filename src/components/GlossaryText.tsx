@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { BookOpen } from 'lucide-react';
 import { tokenizeGlossaryText, type GlossaryEntry } from '../data/glossary';
 import { useLanguage } from '../context/LanguageContext';
+import { MathText } from './MathText';
 
 interface GlossaryTextProps {
   text: string;
@@ -144,7 +145,7 @@ export function GlossaryText({ text }: GlossaryTextProps) {
             entry={seg.entry}
           />
         ) : (
-          <span key={idx}>{seg.text}</span>
+          <MathText key={idx} text={seg.text} />
         )
       )}
     </>

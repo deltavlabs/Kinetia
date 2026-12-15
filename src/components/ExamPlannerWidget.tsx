@@ -36,7 +36,7 @@ export const ExamPlannerWidget: React.FC<ExamPlannerWidgetProps> = ({
   onRemoveExam,
   onStudyTopic,
 }) => {
-  const { t, subjectName, topicTitle } = useLanguage();
+  const { lang, t, subjectName, topicTitle } = useLanguage();
   const [title, setTitle] = useState('');
   const [subjectId, setSubjectId] = useState<SubjectId>('fisica');
   const [dateIso, setDateIso] = useState<string>(getDefaultDateTwoWeeksAhead);
@@ -98,6 +98,10 @@ export const ExamPlannerWidget: React.FC<ExamPlannerWidgetProps> = ({
             <option value="fisica">{subjectName('fisica')}</option>
             <option value="quimica">{subjectName('quimica')}</option>
             <option value="ingenieria">{subjectName('ingenieria')}</option>
+            <option value="computer_science">{subjectName('computer_science')}</option>
+            <option value="electronics">{subjectName('electronics')}</option>
+            <option value="aerospace">{subjectName('aerospace')}</option>
+            <option value="data_science">{subjectName('data_science')}</option>
           </select>
         </div>
 
@@ -140,7 +144,8 @@ export const ExamPlannerWidget: React.FC<ExamPlannerWidgetProps> = ({
               exam.levelId,
               exam.subjectId,
               completedLessons,
-              3
+              3,
+              lang
             );
             const countdownText =
               days < 0

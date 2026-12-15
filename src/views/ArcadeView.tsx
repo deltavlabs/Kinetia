@@ -1,19 +1,22 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowRight,
+  CalendarDays,
   Clock,
   Compass,
   Cpu,
+  Crown,
   Flame,
   FlaskConical,
   Scale,
+  Swords,
   Target,
   Waves,
   Zap,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import type { TranslationKey } from '../locales/translations';
-import type { Difficulty, ModuleId, UserProgress } from '../types';
+import type { Difficulty, ModuleId, SubjectId, UserAccount, UserProgress } from '../types';
 import { countModuleCompleted, getTodayIso } from '../engine/progress';
 import { BallisticsLab } from '../modules/ballistics/BallisticsLab';
 import { CircuitsLab } from '../modules/circuits/CircuitsLab';
@@ -24,15 +27,27 @@ import { ChemistryLab } from '../modules/chemistry/ChemistryLab';
 import { ThermoLab } from '../modules/thermo/ThermoLab';
 import { QuizLab } from '../modules/quiz/QuizLab';
 import { MentalBlitzGame } from '../modules/blitz/MentalBlitzGame';
+import { KinetiaTriviaGame } from '../modules/trivia/KinetiaTriviaGame';
+import { KinetiaDailyGame } from '../modules/daily/KinetiaDailyGame';
+import { LinkDuelGame } from '../modules/duel/LinkDuelGame';
+import { TRIVIA_CHARACTERS, TriviaCharacterAvatar } from '../components/TriviaCharacters';
 import type { NewFailedQuestionInput } from '../services/failedQuestionsService';
 import type { SfxType } from '../services/soundEngine';
 
 interface ArcadeViewProps {
   initialGame?: ModuleId | null;
+  initialTriviaCode?: string | null;
+  onClearTriviaCode?: () => void;
+  initialDuelToken?: string | null;
+  onClearDuelToken?: () => void;
+  account?: UserAccount | null;
   progress: UserProgress;
   onCompleteLevel: (levelId: string, difficulty: Difficulty) => number;
   onFinishQuiz: (score: number, correctCount: number) => number;
   onFinishBlitz: (score: number, hits: number) => { xpAwarded: number; coinsAwarded: number };
+  onUnlockTriviaCharacters?: (chars: SubjectId[], xpBonus: number, coinsBonus: number) => void;
+  onCompleteDaily?: (score: number, total: number) => { xpAwarded: number; coinsAwarded: number };
+  onCompleteDuel?: (score: number, won: boolean) => { xpAwarded: number; coinsAwarded: number };
   onRecordFailedQuestion?: (item: NewFailedQuestionInput) => void;
   onPlaySfx?: (type: SfxType) => void;
 }
@@ -124,24 +139,93 @@ const ARCADE_GAMES: ArcadeCardDef[] = [
 
 export function ArcadeView({
   initialGame = null,
+  initialTriviaCode = null,
+  onClearTriviaCode,
+  initialDuelToken = null,
+  onClearDuelToken,
+  account = null,
   progress,
   onCompleteLevel,
   onFinishQuiz,
   onFinishBlitz,
+  onUnlockTriviaCharacters,
+  onCompleteDaily,
+  onCompleteDuel,
   onRecordFailedQuestion,
   onPlaySfx,
 }: ArcadeViewProps) {
   const { t } = useLanguage();
-  const [activeGame, setActiveGame] = useState<ModuleId | null>(initialGame);
+  const [activeGame, setActiveGame] = useState<ModuleId | null>(
+    initialDuelToken ? 'duel' : initialTriviaCode ? 'trivia' : initialGame
+  );
   const todayIso = getTodayIso();
 
   useEffect(() => {
-    if (initialGame) setActiveGame(initialGame);
-  }, [initialGame]);
+    if (initialDuelToken) {
+      setActiveGame('duel');
+    } else if (initialTriviaCode) {
+      setActiveGame('trivia');
+    } else if (initialGame) {
+      setActiveGame(initialGame);
+    }
+  }, [initialGame, initialTriviaCode, initialDuelToken]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [activeGame]);
+
+  if (activeGame === 'trivia') {
+    return (
+      <KinetiaTriviaGame
+        account={account}
+        academicLevel={progress.academicLevel}
+        collectedCharacters={progress.triviaCharacters ?? []}
+        initialRoomCode={initialTriviaCode}
+        onClearInitialRoomCode={onClearTriviaCode}
+        onUnlockCharacters={(chars, xp, coins) =>
+          onUnlockTriviaCharacters?.(chars, xp, coins)
+        }
+        onRecordFailedQuestion={onRecordFailedQuestion}
+        onPlaySfx={onPlaySfx}
+        onBack={() => setActiveGame(null)}
+      />
+    );
+  }
+
+  if (activeGame === 'daily') {
+    return (
+      <KinetiaDailyGame
+        userUid={account?.id}
+        onBack={() => setActiveGame(null)}
+        onCompleteDaily={(score, total) =>
+          onCompleteDaily
+            ? onCompleteDaily(score, total)
+            : { xpAwarded: score * 15, coinsAwarded: score * 5 }
+        }
+        onRecordFailedQuestion={onRecordFailedQuestion}
+        onPlaySfx={onPlaySfx}
+      />
+    );
+  }
+
+  if (activeGame === 'duel') {
+    return (
+      <LinkDuelGame
+        playerName={account?.displayName || 'Jugador Kinetia'}
+        academicLevel={progress.academicLevel}
+        incomingToken={initialDuelToken}
+        onClearIncomingToken={onClearDuelToken}
+        onBack={() => setActiveGame(null)}
+        onCompleteDuel={(score, won) =>
+          onCompleteDuel
+            ? onCompleteDuel(score, won)
+            : { xpAwarded: score * 12 + (won ? 20 : 0), coinsAwarded: score * 4 + (won ? 10 : 0) }
+        }
+        onRecordFailedQuestion={onRecordFailedQuestion}
+        onPlaySfx={onPlaySfx}
+      />
+    );
+  }
 
   if (activeGame === 'quiz') {
     return (
@@ -262,6 +346,92 @@ export function ArcadeView({
           {t('arcade.sim.blitz.title')}:{' '}
           <strong className="text-slate-900 dark:text-white">{progress.blitzBestScore}</strong>
         </div>
+      </div>
+
+      {/* Headline Competitive & Viral Modes: Kinetia Trivia, Kinetia Daily, Duelo 1v1 */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Kinetia Trivia Hero Card */}
+        <button
+          type="button"
+          data-testid="arcade-card-trivia"
+          onClick={() => setActiveGame('trivia')}
+          className="lg:col-span-6 group text-left rounded-2xl border-2 border-amber-300 dark:border-amber-700/80 bg-gradient-to-br from-amber-50 via-white to-sky-50 dark:from-slate-900 dark:via-slate-900 dark:to-sky-950/40 p-6 flex flex-col justify-between hover:-translate-y-0.5 transition-all shadow-sm cursor-pointer"
+        >
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                <Crown className="w-4 h-4" />
+                Multijugador Online · 8 Personajes
+              </span>
+              <span className="font-mono text-xs font-bold text-slate-600 dark:text-slate-300">
+                {(progress.triviaCharacters ?? []).length}/8 coleccionados
+              </span>
+            </div>
+            <h2 className="text-2xl font-black text-slate-900 dark:text-white">
+              Kinetia Trivia
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Gira la ruleta de 8 asignaturas STEM, juega online por turnos contra amigos o contra Kinetia Bot y colecciona a Sigma, Newton, Alqui, Torque, Bit, Volt, Delta y Gauss.
+            </p>
+            <div className="flex items-center gap-1.5 pt-1 overflow-x-auto">
+              {TRIVIA_CHARACTERS.map((ch) => (
+                <TriviaCharacterAvatar key={ch.id} subjectId={ch.id} size={36} />
+              ))}
+            </div>
+          </div>
+          <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-black text-amber-700 dark:text-amber-400">
+            <span>Entrar a Kinetia Trivia</span>
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+          </div>
+        </button>
+
+        {/* Kinetia Daily Card */}
+        <button
+          type="button"
+          data-testid="arcade-card-daily"
+          onClick={() => setActiveGame('daily')}
+          className="lg:col-span-3 group text-left rounded-2xl border border-emerald-300 dark:border-emerald-800 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between hover:border-emerald-500 hover:-translate-y-0.5 transition-all shadow-xs cursor-pointer"
+        >
+          <div className="space-y-3">
+            <div className="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 grid place-items-center">
+              <CalendarDays className="w-6 h-6" />
+            </div>
+            <h2 className="text-xl font-black text-slate-900 dark:text-white">
+              Kinetia Daily
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              5 preguntas únicas al día para todo el mundo estilo Wordle. Mantén tu racha y comparte tus cuadros 🟩🟥.
+            </p>
+          </div>
+          <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-700 dark:text-emerald-400">
+            <span>Jugar reto de hoy</span>
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+          </div>
+        </button>
+
+        {/* 1v1 Link Duel Card */}
+        <button
+          type="button"
+          data-testid="arcade-card-duel"
+          onClick={() => setActiveGame('duel')}
+          className="lg:col-span-3 group text-left rounded-2xl border border-rose-300 dark:border-rose-800 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between hover:border-rose-500 hover:-translate-y-0.5 transition-all shadow-xs cursor-pointer"
+        >
+          <div className="space-y-3">
+            <div className="w-11 h-11 rounded-xl bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 grid place-items-center">
+              <Swords className="w-6 h-6" />
+            </div>
+            <h2 className="text-xl font-black text-slate-900 dark:text-white">
+              Crear Duelo 1v1
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Ronda cronometrada de 5 preguntas con enlace directo para retar por WhatsApp o LinkedIn.
+            </p>
+          </div>
+          <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-extrabold text-rose-700 dark:text-rose-400">
+            <span>Retar a un amigo</span>
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+          </div>
+        </button>
       </div>
 
       {/* Featured Timed Challenges */}

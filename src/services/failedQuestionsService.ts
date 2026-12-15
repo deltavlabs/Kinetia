@@ -1,4 +1,4 @@
-export type FailedQuestionSource = 'lesson' | 'quiz' | 'blitz';
+export type FailedQuestionSource = 'lesson' | 'exam' | 'quiz' | 'blitz' | 'trivia' | 'daily' | 'duel';
 
 export interface FailedQuestionItem {
   id: string;

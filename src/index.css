@@ -207,3 +207,50 @@ html.dark.a11y-high-contrast .border-slate-700 {
   border-color: #94a3b8 !important;
 }
 
+/* Crisp KaTeX typography and smooth mobile horizontal scroll */
+.kinetia-math-block .katex-display {
+  margin: 0.25rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+}
+
+.kinetia-math-inline .katex {
+  font-size: 1.04em;
+}
+
+.kinetia-math-block .katex {
+  font-size: 1.12em;
+}
+
+/* Printable PDF Worksheets (Page 1: Exercises, Page 2: Solutions) */
+@media print {
+  .worksheet-page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  html.printing-worksheet body * {
+    visibility: hidden !important;
+  }
+
+  html.printing-worksheet .worksheet-print-surface,
+  html.printing-worksheet .worksheet-print-surface * {
+    visibility: visible !important;
+  }
+
+  html.printing-worksheet .worksheet-print-surface {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
+
+

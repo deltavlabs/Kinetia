@@ -126,7 +126,7 @@ export function buildGodModeUnlockedProgress(current: UserProgress): UserProgres
 
   const completedLevels: Record<string, boolean> = { ...current.completedLevels };
   for (const mod of MODULES_META) {
-    if (mod.id === 'quiz') continue;
+    if (mod.id === 'quiz' || mod.id === 'trivia' || mod.id === 'daily' || mod.id === 'duel') continue;
     for (let i = 1; i <= mod.levelCount; i++) {
       completedLevels[`${mod.id}-${i}`] = true;
     }
@@ -137,11 +137,25 @@ export function buildGodModeUnlockedProgress(current: UserProgress): UserProgres
     completedLessons,
     completedLevels,
     subjectXp: {
-      matematicas: Math.max(current.subjectXp.matematicas, 450),
-      fisica: Math.max(current.subjectXp.fisica, 450),
-      quimica: Math.max(current.subjectXp.quimica, 450),
-      ingenieria: Math.max(current.subjectXp.ingenieria, 450),
+      matematicas: Math.max(current.subjectXp.matematicas ?? 0, 450),
+      fisica: Math.max(current.subjectXp.fisica ?? 0, 450),
+      quimica: Math.max(current.subjectXp.quimica ?? 0, 450),
+      ingenieria: Math.max(current.subjectXp.ingenieria ?? 0, 450),
+      computer_science: Math.max(current.subjectXp.computer_science ?? 0, 450),
+      electronics: Math.max(current.subjectXp.electronics ?? 0, 450),
+      aerospace: Math.max(current.subjectXp.aerospace ?? 0, 450),
+      data_science: Math.max(current.subjectXp.data_science ?? 0, 450),
     },
+    triviaCharacters: [
+      'matematicas',
+      'fisica',
+      'quimica',
+      'ingenieria',
+      'computer_science',
+      'electronics',
+      'aerospace',
+      'data_science',
+    ],
     unlockedBadges: BADGES.map((b) => b.id),
   };
 }

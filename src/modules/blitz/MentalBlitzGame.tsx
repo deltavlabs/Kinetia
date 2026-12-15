@@ -3,6 +3,7 @@ import { ArrowLeft, Clock, Flame, RotateCcw, Trophy, Zap } from 'lucide-react';
 import { ContentFallbackNotice, useLanguage } from '../../context/LanguageContext';
 import type { NewFailedQuestionInput } from '../../services/failedQuestionsService';
 import type { SfxType } from '../../services/soundEngine';
+import { MathText } from '../../components/MathText';
 
 interface BlitzQuestion {
   prompt: string;
@@ -171,8 +172,8 @@ export function MentalBlitzGame({
             </div>
           </div>
 
-          <h2 className="text-xl sm:text-2xl font-extrabold font-mono text-slate-900 dark:text-white py-3">
-            {current.prompt}
+          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white py-3">
+            <MathText text={current.prompt} />
           </h2>
 
           <div className="grid grid-cols-2 gap-3">
@@ -181,9 +182,9 @@ export function MentalBlitzGame({
                 key={opt}
                 type="button"
                 onClick={() => answer(idx)}
-                className="py-4 px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-sky-500 hover:bg-sky-50 dark:hover:bg-sky-950/50 text-base font-mono font-bold text-slate-900 dark:text-white transition-colors"
+                className="py-4 px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-sky-500 hover:bg-sky-50 dark:hover:bg-sky-950/50 text-base font-bold text-slate-900 dark:text-white transition-colors"
               >
-                {opt}
+                <MathText text={opt} />
               </button>
             ))}
           </div>

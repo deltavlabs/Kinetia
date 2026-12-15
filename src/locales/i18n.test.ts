@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import {
   LANGUAGE_STORAGE_KEY,
   SUPPORTED_LANGUAGES,
@@ -9,6 +11,7 @@ import {
   getLocalizedLeagueName,
   getLocalizedStage,
   getLocalizedSubjectName,
+  resolveLocalizedText,
   saveLanguagePreference,
   translateKey,
   translateTopicTitle,
@@ -46,9 +49,9 @@ function createMemoryStorage(initial: Record<string, string> = {}): Storage {
   };
 }
 
-test('All 5 locales have 100% key parity and zero empty values', () => {
-  assert.equal(SUPPORTED_LANGUAGES.length, 5);
-  assert.deepEqual(VALID_LANGUAGE_CODES, ['es', 'en', 'fr', 'de', 'pt']);
+test('Only ES and EN locales are active with 100% key parity and zero empty values', () => {
+  assert.equal(SUPPORTED_LANGUAGES.length, 2);
+  assert.deepEqual(VALID_LANGUAGE_CODES, ['es', 'en']);
 
   const canonicalKeys = Object.keys(TRANSLATIONS.es).sort();
   assert.ok(canonicalKeys.length >= 200, 'Expected rich translation dictionary');
@@ -70,38 +73,36 @@ test('All 5 locales have 100% key parity and zero empty values', () => {
   }
 });
 
-test('detectInitialLanguage prioritizes storage, then navigator languages, then ES fallback', () => {
+test('detectInitialLanguage prioritizes storage, then navigator languages (ES/EN), then ES fallback', () => {
   // 1. Saved preference wins over browser language
-  const storedFr = createMemoryStorage({ [LANGUAGE_STORAGE_KEY]: 'fr' });
-  assert.equal(detectInitialLanguage(storedFr, ['en-US', 'de-DE']), 'fr');
+  const storedEn = createMemoryStorage({ [LANGUAGE_STORAGE_KEY]: 'en' });
+  assert.equal(detectInitialLanguage(storedEn, ['es-ES']), 'en');
 
-  // 2. Corrupted storage value falls through to browser language
+  // 2. Legacy/corrupted storage value (e.g. removed fr/de/pt) falls through to browser language or ES
+  const legacyFr = createMemoryStorage({ [LANGUAGE_STORAGE_KEY]: 'fr' });
+  assert.equal(detectInitialLanguage(legacyFr, ['en-US']), 'en');
+
   const badStored = createMemoryStorage({ [LANGUAGE_STORAGE_KEY]: 'xx-invalid' });
-  assert.equal(detectInitialLanguage(badStored, ['de-AT']), 'de');
+  assert.equal(detectInitialLanguage(badStored, ['ja-JP']), 'es');
 
-  // 3. Regional variants map to their 2-letter supported code
+  // 3. Regional variants map to ES or EN
   const empty = createMemoryStorage();
   assert.equal(detectInitialLanguage(empty, ['en-GB']), 'en');
-  assert.equal(detectInitialLanguage(empty, ['fr-CA']), 'fr');
-  assert.equal(detectInitialLanguage(empty, ['de-CH']), 'de');
-  assert.equal(detectInitialLanguage(empty, ['pt-BR']), 'pt');
   assert.equal(detectInitialLanguage(empty, ['es-MX']), 'es');
 
   // 4. Unsupported browser languages fall back cleanly to Spanish ('es')
-  assert.equal(detectInitialLanguage(empty, ['ja-JP', 'ko-KR']), 'es');
+  assert.equal(detectInitialLanguage(empty, ['fr-CA', 'de-DE', 'pt-BR', 'ja-JP']), 'es');
   assert.equal(detectInitialLanguage(empty, []), 'es');
 
   // 5. Persistence round-trip
-  saveLanguagePreference('pt', empty);
-  assert.equal(empty.getItem(LANGUAGE_STORAGE_KEY), 'pt');
-  assert.equal(detectInitialLanguage(empty, ['en-US']), 'pt');
+  saveLanguagePreference('en', empty);
+  assert.equal(empty.getItem(LANGUAGE_STORAGE_KEY), 'en');
+  assert.equal(detectInitialLanguage(empty, ['es-ES']), 'en');
 });
 
-test('translateKey interpolates variables and helper functions localize across all 5 languages', () => {
+test('translateKey and helpers localize cleanly in ES/EN without Spanglish .replace() patching', () => {
   assert.equal(translateKey('en', 'nav.home'), 'Home');
-  assert.equal(translateKey('fr', 'nav.exams'), 'Examens');
-  assert.equal(translateKey('de', 'nav.courses'), 'Kurse');
-  assert.equal(translateKey('pt', 'nav.ranking'), 'Ranking');
+  assert.equal(translateKey('es', 'nav.exams'), 'Exámenes');
 
   assert.equal(
     translateKey('en', 'exams.showingCount', { shown: 4, total: 10 }),
@@ -109,22 +110,32 @@ test('translateKey interpolates variables and helper functions localize across a
   );
 
   assert.equal(getLocalizedStage('en', 'universidad').shortLabel, 'University');
-  assert.equal(getLocalizedStage('de', 'secundaria').shortLabel, 'Sekundarstufe');
-  assert.equal(getLocalizedSubjectName('fr', 'quimica'), 'Chimie');
-  assert.equal(getLocalizedSubjectName('pt', 'ingenieria'), 'Engenharia');
+  assert.equal(getLocalizedSubjectName('en', 'quimica'), 'Chemistry');
+  assert.equal(getLocalizedSubjectName('es', 'aerospace'), 'Astronomía y Aeroespacial');
+  assert.equal(getLocalizedSubjectName('en', 'aerospace'), 'Astronomy & Aerospace');
 
   assert.equal(getLocalizedLeagueName('en', 'oro'), 'Gold');
-  assert.equal(getLocalizedLeagueName('fr', 'Plata'), 'Argent');
-  assert.equal(getLocalizedLeagueName('de', 'Liga Plata'), 'Silber');
-  assert.equal(getLocalizedLeagueName('pt', 'oro'), 'Ouro');
+  assert.equal(getLocalizedLeagueName('es', 'Plata'), 'Plata');
 
-  const enTopic = translateTopicTitle('en', 'Tema 3: Derivadas y Aplicaciones');
-  assert.equal(enTopic.text, 'Topic 3: Derivatives & Applications');
-  assert.equal(enTopic.isFallback, false);
+  // Bilingual object resolves cleanly with zero fallback flag
+  const bilingualTopic = translateTopicTitle('en', {
+    es: 'Tema 1: El Sistema Solar',
+    en: 'Topic 1: The Solar System',
+  });
+  assert.equal(bilingualTopic.text, 'Topic 1: The Solar System');
+  assert.equal(bilingualTopic.isFallback, false);
 
-  const esTopic = translateTopicTitle('es', 'Tema 3: Derivadas y Aplicaciones');
-  assert.equal(esTopic.text, 'Tema 3: Derivadas y Aplicaciones');
-  assert.equal(esTopic.isFallback, false);
+  // Unmigrated single-language string is NOT mangled by word-by-word .replace() (zero Spanglish)
+  const legacyTopic = translateTopicTitle('en', 'Tema 3: Derivadas y Aplicaciones');
+  assert.equal(legacyTopic.text, 'Tema 3: Derivadas y Aplicaciones');
+  assert.equal(legacyTopic.isFallback, true);
+
+  assert.equal(resolveLocalizedText({ es: 'Hola', en: 'Hello' }, 'en'), 'Hello');
+
+  // Verify translations.ts source has no regex STEM_TITLE_GLOSSARY / TOPIC_PREFIX .replace() translator
+  const src = readFileSync(resolve(process.cwd(), 'src/locales/translations.ts'), 'utf8');
+  assert.ok(!src.includes('STEM_TITLE_GLOSSARY'), 'STEM_TITLE_GLOSSARY must be removed');
+  assert.ok(!src.includes('TOPIC_PREFIX'), 'TOPIC_PREFIX must be removed');
 });
 
 test('Corrupted or malformed localStorage never crashes any Kinetia persistence store', () => {
@@ -168,13 +179,10 @@ test('Corrupted or malformed localStorage never crashes any Kinetia persistence 
   }
 });
 
-test('All 5 languages have valid htmlLang metadata', () => {
+test('Both active languages (ES and EN) have valid htmlLang metadata', () => {
   const expected: Record<LanguageCode, string> = {
     es: 'es',
     en: 'en',
-    fr: 'fr',
-    de: 'de',
-    pt: 'pt',
   };
   for (const opt of SUPPORTED_LANGUAGES) {
     assert.equal(opt.htmlLang, expected[opt.code]);

@@ -20,6 +20,7 @@ import { getTodayIso } from '../../engine/progress';
 import { QuizDiagram } from './QuizDiagram';
 import { FormulaToggle } from '../../components/FormulaToggle';
 import { FeedbackBanner } from '../../components/FeedbackBanner';
+import { MathText } from '../../components/MathText';
 import { ContentFallbackNotice, useLanguage } from '../../context/LanguageContext';
 import type { NewFailedQuestionInput } from '../../services/failedQuestionsService';
 import type { SfxType } from '../../services/soundEngine';
@@ -261,7 +262,7 @@ export function QuizLab({
 
           {/* Question Prompt */}
           <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
-            {currentQuestion.prompt}
+            <MathText text={currentQuestion.prompt} />
           </h2>
 
           {/* Answer Options */}
@@ -296,7 +297,7 @@ export function QuizLab({
                   <span className="font-mono font-bold mr-2 opacity-60">
                     {String.fromCharCode(65 + idx)}.
                   </span>
-                  {opt}
+                  <MathText text={opt} />
                 </button>
               );
             })}

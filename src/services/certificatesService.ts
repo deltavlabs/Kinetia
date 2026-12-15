@@ -1,4 +1,6 @@
-import type { AcademicLevelId, SubjectId } from '../types';
+import { ALL_SUBJECT_IDS, type AcademicLevelId, type SubjectId } from '../types';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { getFirebaseDb } from './firebaseConfig';
 import { getCurriculumForLevel, isBranchCompleted } from '../data/curriculum';
 import { getAcademicLevelMeta } from '../data/academicLevels';
 
@@ -27,6 +29,10 @@ const SUBJECT_CODES: Record<SubjectId, string> = {
   fisica: 'FIS',
   quimica: 'QUI',
   ingenieria: 'ING',
+  computer_science: 'PRG',
+  electronics: 'ELE',
+  aerospace: 'AER',
+  data_science: 'DAT',
 };
 
 const STAGE_CODES: Record<AcademicLevelId, string> = {
@@ -41,6 +47,10 @@ const SUBJECT_LABELS_ES: Record<SubjectId, string> = {
   fisica: 'Física',
   quimica: 'Química',
   ingenieria: 'Ingeniería',
+  computer_science: 'Programación y Lógica',
+  electronics: 'Tecnología y Electrónica',
+  aerospace: 'Astronomía y Aeroespacial',
+  data_science: 'Estadística y Datos',
 };
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
@@ -344,8 +354,8 @@ export function buildLinkedInCertUrl(cert: IssuedCertificate, baseUrl?: string):
   const issueMonth = String(Number(parts[1] || '1'));
   const origin =
     baseUrl ||
-    (typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : 'https://kinetia.edu');
-  const certUrl = `${origin}#/verify`;
+    (typeof window !== 'undefined' ? window.location.origin : 'https://kinetia-edu.vercel.app');
+  const certUrl = `${origin}/verify/${encodeURIComponent(cert.id)}`;
 
   const params = new URLSearchParams({
     startTask: 'CERTIFICATION_NAME',
@@ -360,11 +370,54 @@ export function buildLinkedInCertUrl(cert: IssuedCertificate, baseUrl?: string):
   return `https://www.linkedin.com/profile/add?${params.toString()}`;
 }
 
+export async function publishCertificateToCloud(cert: IssuedCertificate): Promise<void> {
+  const db = getFirebaseDb();
+  if (!db) return;
+  try {
+    const normalizedId = cert.id.trim().toUpperCase();
+    const ref = doc(db, 'certificates', normalizedId);
+    await setDoc(
+      ref,
+      {
+        id: normalizedId,
+        tier: cert.tier,
+        studentName: cert.studentName,
+        title: cert.title,
+        academicLevel: cert.academicLevel,
+        subjectId: cert.subjectId ?? null,
+        subjectTitle: cert.subjectTitle ?? null,
+        subjectsCompleted: cert.subjectsCompleted ?? null,
+        issuedAt: cert.issuedAt,
+        isDemo: Boolean(cert.isDemo),
+        publishedAt: new Date().toISOString(),
+      },
+      { merge: true }
+    );
+  } catch {
+    // Non-blocking: local verification still succeeds if Firestore rules or network block writes
+  }
+}
+
+export async function fetchCloudCertificateById(rawQuery: string): Promise<IssuedCertificate | null> {
+  const normalized = rawQuery.trim().toUpperCase().replace(/\s+/g, '');
+  if (!normalized) return null;
+  const db = getFirebaseDb();
+  if (!db) return null;
+  try {
+    const snap = await getDoc(doc(db, 'certificates', normalized));
+    if (!snap.exists()) return null;
+    const sanitized = sanitizeCertificates([snap.data()]);
+    return sanitized[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function sanitizeCertificates(raw: unknown): IssuedCertificate[] {
   if (!Array.isArray(raw)) return [];
   const validTiers: CertificateTier[] = ['subject', 'stage', 'branch'];
   const validLevels: AcademicLevelId[] = ['primaria', 'secundaria', 'bachillerato', 'universidad'];
-  const validSubjects: SubjectId[] = ['matematicas', 'fisica', 'quimica', 'ingenieria'];
+  const validSubjects: SubjectId[] = [...ALL_SUBJECT_IDS];
 
   const out: IssuedCertificate[] = [];
   const seen = new Set<string>();

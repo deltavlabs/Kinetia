@@ -3,6 +3,7 @@ import { Printer, Sparkles } from 'lucide-react';
 import { ContentFallbackNotice, useLanguage } from '../context/LanguageContext';
 import type { AcademicLevelId, SubjectId } from '../types';
 import { getFormulaSheet } from '../data/formulaSheets';
+import { MathFormula } from './MathFormula';
 
 interface FormulaSheetViewProps {
   levelId: AcademicLevelId;
@@ -71,8 +72,8 @@ export const FormulaSheetView: React.FC<FormulaSheetViewProps> = ({ levelId, sub
                   key={c.symbol}
                   className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2"
                 >
-                  <div className="font-mono text-xs font-extrabold text-indigo-700 dark:text-indigo-300">
-                    {c.symbol} = {c.value}
+                  <div className="text-xs font-semibold text-indigo-800 dark:text-indigo-200 overflow-x-auto">
+                    <MathFormula formula={`${c.symbol} = ${c.value}`} />
                   </div>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                     {c.name}
@@ -96,8 +97,8 @@ export const FormulaSheetView: React.FC<FormulaSheetViewProps> = ({ levelId, sub
                 {cat.entries.map((entry) => (
                   <li key={entry.name} className="text-xs">
                     <div className="font-bold text-slate-700 dark:text-slate-300">{entry.name}</div>
-                    <div className="font-mono text-[13px] font-bold text-indigo-700 dark:text-indigo-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 mt-1 break-words">
-                      {entry.expression}
+                    <div className="text-indigo-900 dark:text-indigo-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 mt-1 overflow-x-auto">
+                      <MathFormula formula={entry.expression} />
                     </div>
                   </li>
                 ))}

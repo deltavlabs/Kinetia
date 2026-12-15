@@ -102,6 +102,36 @@ export const MODULES_META: ModuleMeta[] = [
     levelCount: 1,
     subject: 'fisica',
   },
+  {
+    id: 'trivia',
+    title: 'Kinetia Trivia',
+    subtitle: 'Multijugador por Turnos',
+    area: '8 Personajes STEM',
+    description: 'Gira la ruleta de 8 asignaturas, encadena 3 aciertos y colecciona a Sigma, Newton, Alqui, Torque, Bit, Volt, Delta y Gauss.',
+    accent: 'sky',
+    levelCount: 1,
+    subject: 'aerospace',
+  },
+  {
+    id: 'daily',
+    title: 'Kinetia Daily',
+    subtitle: 'Reto Diario estilo Wordle',
+    area: '5 Preguntas Globales',
+    description: 'El mismo reto STEM de 5 preguntas para todo el mundo cada día. Mantén tu racha y comparte tu resultado.',
+    accent: 'emerald',
+    levelCount: 1,
+    subject: 'matematicas',
+  },
+  {
+    id: 'duel',
+    title: 'Duelo 1v1 por Enlace',
+    subtitle: 'Reto Cronometrado',
+    area: 'Comparte y Compite',
+    description: 'Juega 5 preguntas con semilla fija y envía un enlace a un amigo para competir cara a cara en aciertos y tiempo.',
+    accent: 'amber',
+    levelCount: 1,
+    subject: 'computer_science',
+  },
 ];
 
 export const BADGES: BadgeDefinition[] = [
@@ -197,7 +227,16 @@ export function createDefaultProgress(
     academicLevel,
     completedLevels: {},
     completedLessons: {},
-    subjectXp: { matematicas: 0, fisica: 0, quimica: 0, ingenieria: 0 },
+    subjectXp: {
+      matematicas: 0,
+      fisica: 0,
+      quimica: 0,
+      ingenieria: 0,
+      computer_science: 0,
+      electronics: 0,
+      aerospace: 0,
+      data_science: 0,
+    },
     streakDays: 0,
     lastActiveDate: null,
     quizBestScore: 0,
@@ -205,6 +244,7 @@ export function createDefaultProgress(
     blitzBestScore: 0,
     dailyQuizCompletedDate: null,
     unlockedBadges: [],
+    triviaCharacters: [],
     theme: preferredTheme,
   };
 }
@@ -398,10 +438,15 @@ export function recordQuizResult(
     xp: withStreak.xp + xpAwarded,
     coins: (withStreak.coins ?? 0) + coinsAwarded,
     subjectXp: {
+      ...withStreak.subjectXp,
       matematicas: (withStreak.subjectXp?.matematicas ?? 0) + Math.round(xpAwarded * 0.25),
       fisica: (withStreak.subjectXp?.fisica ?? 0) + Math.round(xpAwarded * 0.3),
       quimica: (withStreak.subjectXp?.quimica ?? 0) + Math.round(xpAwarded * 0.2),
       ingenieria: (withStreak.subjectXp?.ingenieria ?? 0) + Math.round(xpAwarded * 0.25),
+      computer_science: withStreak.subjectXp?.computer_science ?? 0,
+      electronics: withStreak.subjectXp?.electronics ?? 0,
+      aerospace: withStreak.subjectXp?.aerospace ?? 0,
+      data_science: withStreak.subjectXp?.data_science ?? 0,
     },
     quizBestScore: Math.max(withStreak.quizBestScore, score),
     quizTotalPlayed: withStreak.quizTotalPlayed + 1,
@@ -435,6 +480,12 @@ export function awardBonusRewards(
 export function countModuleCompleted(progress: UserProgress, moduleId: string): number {
   if (moduleId === 'quiz') {
     return progress.quizTotalPlayed > 0 ? 1 : 0;
+  }
+  if (moduleId === 'trivia') {
+    return (progress.triviaCharacters?.length ?? 0) > 0 ? 1 : 0;
+  }
+  if (moduleId === 'daily' || moduleId === 'duel') {
+    return progress.completedLevels[`${moduleId}-1`] ? 1 : 0;
   }
   return [1, 2, 3].filter((n) => Boolean(progress.completedLevels[`${moduleId}-${n}`])).length;
 }
@@ -500,12 +551,19 @@ export function loadProgress(storage?: Storage): UserProgress {
         fisica: safeNonNegNumber(rawSubjXp.fisica, 0),
         quimica: safeNonNegNumber(rawSubjXp.quimica, 0),
         ingenieria: safeNonNegNumber(rawSubjXp.ingenieria, 0),
+        computer_science: safeNonNegNumber(rawSubjXp.computer_science, 0),
+        electronics: safeNonNegNumber(rawSubjXp.electronics, 0),
+        aerospace: safeNonNegNumber(rawSubjXp.aerospace, 0),
+        data_science: safeNonNegNumber(rawSubjXp.data_science, 0),
       },
       quizBestScore: safeNonNegNumber(parsed.quizBestScore, 0),
       quizTotalPlayed: safeNonNegNumber(parsed.quizTotalPlayed, 0),
       blitzBestScore: safeNonNegNumber(parsed.blitzBestScore, 0),
       unlockedBadges: Array.isArray(parsed.unlockedBadges)
         ? parsed.unlockedBadges.filter((b): b is string => typeof b === 'string')
+        : [],
+      triviaCharacters: Array.isArray(parsed.triviaCharacters)
+        ? parsed.triviaCharacters.filter((c): c is SubjectId => typeof c === 'string')
         : [],
       theme: parsed.theme === 'dark' ? 'dark' : 'light',
     };

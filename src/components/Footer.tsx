@@ -6,10 +6,11 @@ interface FooterProps {
   onNavigate: (route: RouteId) => void;
   onOpenSubject: (subject: SubjectId) => void;
   onOpenCookieConfig: () => void;
+  onOpenFeedback?: () => void;
 }
 
-export function Footer({ onNavigate, onOpenSubject, onOpenCookieConfig }: FooterProps) {
-  const { t } = useLanguage();
+export function Footer({ onNavigate, onOpenSubject, onOpenCookieConfig, onOpenFeedback }: FooterProps) {
+  const { t, subjectName } = useLanguage();
 
   return (
     <footer className="no-print border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 mt-14">
@@ -47,6 +48,11 @@ export function Footer({ onNavigate, onOpenSubject, onOpenCookieConfig }: Footer
               </button>
             </li>
             <li>
+              <button type="button" onClick={() => onNavigate('labs')} className="font-semibold text-sky-700 dark:text-sky-400 hover:underline transition-colors cursor-pointer">
+                {t('nav.labs')} STEM
+              </button>
+            </li>
+            <li>
               <button type="button" onClick={() => onNavigate('exams')} className="font-semibold text-indigo-700 dark:text-indigo-400 hover:underline transition-colors cursor-pointer">
                 {t('footer.officialExams')}
               </button>
@@ -71,27 +77,29 @@ export function Footer({ onNavigate, onOpenSubject, onOpenCookieConfig }: Footer
 
         <div className="space-y-2.5">
           <h3 className="text-xs font-bold text-slate-900 dark:text-white">{t('footer.colSubjects')}</h3>
-          <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-            <li>
-              <button type="button" onClick={() => onOpenSubject('matematicas')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
-                {t('footer.subjMath')}
-              </button>
-            </li>
-            <li>
-              <button type="button" onClick={() => onOpenSubject('fisica')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
-                {t('footer.subjPhysics')}
-              </button>
-            </li>
-            <li>
-              <button type="button" onClick={() => onOpenSubject('quimica')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
-                {t('footer.subjChem')}
-              </button>
-            </li>
-            <li>
-              <button type="button" onClick={() => onOpenSubject('ingenieria')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
-                {t('footer.subjEng')}
-              </button>
-            </li>
+          <ul className="grid grid-cols-1 gap-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+            {(
+              [
+                'matematicas',
+                'fisica',
+                'quimica',
+                'ingenieria',
+                'computer_science',
+                'electronics',
+                'aerospace',
+                'data_science',
+              ] as SubjectId[]
+            ).map((subj) => (
+              <li key={subj}>
+                <button
+                  type="button"
+                  onClick={() => onOpenSubject(subj)}
+                  className="hover:text-slate-900 dark:hover:text-white transition-colors text-left cursor-pointer"
+                >
+                  {subjectName(subj)}
+                </button>
+              </li>
+            ))}
           </ul>
         </div>
 
@@ -148,6 +156,18 @@ export function Footer({ onNavigate, onOpenSubject, onOpenCookieConfig }: Footer
                 {t('footer.cookieConfig')}
               </button>
             </li>
+            {onOpenFeedback && (
+              <li>
+                <button
+                  type="button"
+                  data-testid="footer-feedback-btn"
+                  onClick={onOpenFeedback}
+                  className="font-semibold text-sky-700 dark:text-sky-400 hover:underline transition-colors text-left cursor-pointer"
+                >
+                  Sugerir mejora / Reportar error
+                </button>
+              </li>
+            )}
           </ul>
         </div>
       </div>

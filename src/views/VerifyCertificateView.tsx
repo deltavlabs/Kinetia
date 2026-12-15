@@ -9,6 +9,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import {
+  fetchCloudCertificateById,
   verifyCertificateById,
   type IssuedCertificate,
 } from '../services/certificatesService';
@@ -36,27 +37,41 @@ export function VerifyCertificateView({
   const [verifiedCert, setVerifiedCert] = useState<IssuedCertificate | null>(() =>
     initialQueryId ? verifyCertificateById(certificates, initialQueryId) : null
   );
+  const [checkingCloud, setCheckingCloud] = useState(false);
+
+  const runVerification = async (code: string) => {
+    const cleaned = code.trim();
+    if (!cleaned) return;
+    setSubmittedCode(cleaned);
+    const localHit = verifyCertificateById(certificates, cleaned);
+    if (localHit) {
+      setVerifiedCert(localHit);
+      setCheckingCloud(false);
+      return;
+    }
+    setVerifiedCert(null);
+    setCheckingCloud(true);
+    const cloudHit = await fetchCloudCertificateById(cleaned);
+    setVerifiedCert(cloudHit);
+    setCheckingCloud(false);
+  };
 
   useEffect(() => {
     if (initialQueryId) {
       setQuery(initialQueryId);
-      setSubmittedCode(initialQueryId);
-      setVerifiedCert(verifyCertificateById(certificates, initialQueryId));
+      void runVerification(initialQueryId);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialQueryId, certificates]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const cleaned = query.trim();
-    if (!cleaned) return;
-    setSubmittedCode(cleaned);
-    setVerifiedCert(verifyCertificateById(certificates, cleaned));
+    void runVerification(query);
   };
 
   const handleQuickVerify = (id: string) => {
     setQuery(id);
-    setSubmittedCode(id);
-    setVerifiedCert(verifyCertificateById(certificates, id));
+    void runVerification(id);
   };
 
   return (
@@ -122,7 +137,15 @@ export function VerifyCertificateView({
 
       {/* Verification Result */}
       {submittedCode && (
-        verifiedCert ? (
+        checkingCloud ? (
+          <div
+            data-testid="verify-result-loading"
+            className="rounded-2xl border border-sky-200 dark:border-sky-800 bg-sky-50/50 dark:bg-sky-950/30 p-6 flex items-center gap-3 text-sm font-semibold text-sky-800 dark:text-sky-200"
+          >
+            <div className="w-5 h-5 rounded-full border-2 border-sky-600 dark:border-sky-400 border-t-transparent animate-spin shrink-0" />
+            <span>Verificando credencial {submittedCode.toUpperCase()} en el registro oficial...</span>
+          </div>
+        ) : verifiedCert ? (
           <div
             data-testid="verify-result-valid"
             className={`rounded-2xl border p-6 space-y-5 shadow-xs ${

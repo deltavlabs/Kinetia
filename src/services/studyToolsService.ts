@@ -49,7 +49,16 @@ export function createDefaultStudyToolsState(): StudyToolsState {
 }
 
 const VALID_STUDY_LEVELS: AcademicLevelId[] = ['primaria', 'secundaria', 'bachillerato', 'universidad'];
-const VALID_STUDY_SUBJECTS: SubjectId[] = ['matematicas', 'fisica', 'quimica', 'ingenieria'];
+const VALID_STUDY_SUBJECTS: SubjectId[] = [
+  'matematicas',
+  'fisica',
+  'quimica',
+  'ingenieria',
+  'computer_science',
+  'electronics',
+  'aerospace',
+  'data_science',
+];
 
 function isPlainRec(v: unknown): v is Record<string, unknown> {
   return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
@@ -241,9 +250,10 @@ export function getRecommendedTopicsForExam(
   levelId: AcademicLevelId,
   subjectId: SubjectId,
   completedLessons: Record<string, boolean>,
-  maxSuggestions = 4
+  maxSuggestions = 4,
+  lang: 'es' | 'en' = 'es'
 ): { pendingBranches: CourseBranch[]; completedCount: number; totalCount: number } {
-  const subjects = getCurriculumForLevel(levelId);
+  const subjects = getCurriculumForLevel(levelId, lang);
   const subj = subjects.find((s) => s.id === subjectId) ?? subjects[0];
   if (!subj) {
     return { pendingBranches: [], completedCount: 0, totalCount: 0 };

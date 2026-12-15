@@ -4,6 +4,7 @@ import {
   Atom,
   Calculator,
   Delete,
+  FileText,
   LineChart,
   RotateCcw,
   Sigma,
@@ -21,8 +22,10 @@ import {
   type UnitCategoryId,
 } from '../services/stemTools';
 import { CATEGORY_COLORS, PERIODIC_ELEMENTS, type PeriodicElement } from '../data/periodicTable';
-import type { SubjectId } from '../types';
+import type { AcademicLevelId, SubjectId } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { MathFormula } from './MathFormula';
+import { PdfWorksheetGenerator } from './PdfWorksheetGenerator';
 
 interface FormulaEntry {
   name: string;
@@ -31,50 +34,83 @@ interface FormulaEntry {
   sampleCalc: string;
 }
 
-const FORMULA_GROUPS: Record<string, { label: string; items: FormulaEntry[] }> = {
+const FORMULA_GROUPS: Record<SubjectId, { label: string; items: FormulaEntry[] }> = {
   fisica: {
     label: 'Física',
     items: [
-      { name: 'Posición horizontal', expr: 'x(t) = v₀ · cos(θ) · t', note: 'Velocidad vₓ constante', sampleCalc: '24*cos(45)' },
-      { name: 'Altura proyectil', expr: 'y(t) = y₀ + v₀·sen(θ)·t − ½·g·t²', note: 'g Tierra = 9.81 m/s²', sampleCalc: '(20*sin(45))^2/(2*9.81)' },
-      { name: 'Alcance máximo (45°)', expr: 'R = v₀² / g', note: 'En terreno llano', sampleCalc: '24.5^2/9.81' },
-      { name: 'Onda sinusoidal', expr: 'y(x) = A · sen(2π·f·x + φ)', note: 'Interferencia destructiva a 180°', sampleCalc: 'sin(180)' },
+      { name: 'Posición horizontal', expr: 'x(t) = v_0 \\cos(\\theta)\\,t', note: 'Velocidad vₓ constante', sampleCalc: '24*cos(45)' },
+      { name: 'Altura proyectil', expr: 'y(t) = y_0 + v_0\\sin(\\theta)\\,t - \\frac{1}{2}gt^2', note: 'g Tierra = 9.81 m/s²', sampleCalc: '(20*sin(45))^2/(2*9.81)' },
+      { name: 'Alcance máximo (45°)', expr: 'R = \\frac{v_0^2}{g}', note: 'En terreno llano', sampleCalc: '24.5^2/9.81' },
+      { name: 'Onda sinusoidal', expr: 'y(x) = A \\sin(2\\pi f x + \\varphi)', note: 'Interferencia destructiva a 180°', sampleCalc: 'sin(180)' },
     ],
   },
   ingenieria: {
     label: 'Ingeniería',
     items: [
-      { name: 'Ley de Ohm', expr: 'V = I · R   →   I = V / R', note: 'I en amperios (1 A = 1000 mA)', sampleCalc: '(9-2)/350*1000' },
-      { name: 'Resistencia de LED', expr: 'R = (V_fuente − V_LED) / I', note: 'LED rojo ≈ 2 V, azul ≈ 3 V', sampleCalc: '(12-2.2)/0.02' },
-      { name: 'Resistencias en serie', expr: 'R_total = R₁ + R₂ + ...', note: 'Se suman directamente', sampleCalc: '220+270' },
-      { name: 'Equilibrio de vigas', expr: 'ΣM = 0   →   m₁·d₁ = m₂·d₂', note: 'Momento en kg·m o N·m', sampleCalc: '(5*5+3*2)-4*3' },
+      { name: 'Ley de Ohm', expr: 'V = I \\cdot R \\implies I = \\frac{V}{R}', note: 'I en amperios (1 A = 1000 mA)', sampleCalc: '(9-2)/350*1000' },
+      { name: 'Resistencia de LED', expr: 'R = \\frac{V_{\\text{fuente}} - V_{\\text{LED}}}{I}', note: 'LED rojo ≈ 2 V, azul ≈ 3 V', sampleCalc: '(12-2.2)/0.02' },
+      { name: 'Resistencias en serie', expr: 'R_{\\text{total}} = R_1 + R_2 + \\dots + R_n', note: 'Se suman directamente', sampleCalc: '220+270' },
+      { name: 'Equilibrio de vigas', expr: '\\sum M = 0 \\implies m_1 d_1 = m_2 d_2', note: 'Momento en kg·m o N·m', sampleCalc: '(5*5+3*2)-4*3' },
     ],
   },
   matematicas: {
     label: 'Matemáticas',
     items: [
-      { name: 'Módulo de vector 2D', expr: '|R| = √(Rₓ² + Rᵧ²)', note: 'Teorema de Pitágoras', sampleCalc: 'sqrt(3^2+4^2)' },
-      { name: 'Identidad pitagórica', expr: 'sen²(θ) + cos²(θ) = 1', note: 'Círculo unitario', sampleCalc: 'sin(30)^2+cos(30)^2' },
-      { name: 'Derivada de potencia', expr: 'd/dx (xⁿ) = n · xⁿ⁻¹', note: 'Pendiente instantánea', sampleCalc: '-2*1.5+4' },
-      { name: 'Período y frecuencia', expr: 'T = 1 / f', note: 'f en Hz, T en segundos', sampleCalc: '1/2.5' },
+      { name: 'Módulo de vector 2D', expr: '|\\vec{R}| = \\sqrt{R_x^2 + R_y^2}', note: 'Teorema de Pitágoras', sampleCalc: 'sqrt(3^2+4^2)' },
+      { name: 'Identidad pitagórica', expr: '\\sin^2(\\theta) + \\cos^2(\\theta) = 1', note: 'Círculo unitario', sampleCalc: 'sin(30)^2+cos(30)^2' },
+      { name: 'Derivada de potencia', expr: '\\frac{d}{dx}\\left(x^n\\right) = n\\,x^{n-1}', note: 'Pendiente instantánea', sampleCalc: '-2*1.5+4' },
+      { name: 'Período y frecuencia', expr: 'T = \\frac{1}{f}', note: 'f en Hz, T en segundos', sampleCalc: '1/2.5' },
     ],
   },
   quimica: {
     label: 'Química',
     items: [
-      { name: 'Gases ideales', expr: 'P · V = n · R · T', note: 'R = 0.0821 L·atm/(mol·K)', sampleCalc: '1*0.0821*300/8.2' },
-      { name: 'Moles y masa molar', expr: 'n = m / M', note: 'm en gramos, M en g/mol', sampleCalc: '36/18.015' },
-      { name: 'Escala de pH', expr: 'pH = −log₁₀[H₃O⁺]', note: 'pH < 7 ácido · pH > 7 básico', sampleCalc: '-log(0.001)' },
-      { name: 'Energía libre de Gibbs', expr: 'ΔG = ΔH − T · ΔS', note: 'ΔG < 0 reacción espontánea', sampleCalc: '-92-298*(-0.198)' },
+      { name: 'Gases ideales', expr: 'P \\cdot V = n \\cdot R \\cdot T', note: 'R = 0.0821 L·atm/(mol·K)', sampleCalc: '1*0.0821*300/8.2' },
+      { name: 'Moles y masa molar', expr: 'n = \\frac{m}{M}', note: 'm en gramos, M en g/mol', sampleCalc: '36/18.015' },
+      { name: 'Escala de pH', expr: '\\text{pH} = -\\log_{10}[\\text{H}_3\\text{O}^+]', note: 'pH < 7 ácido · pH > 7 básico', sampleCalc: '-log(0.001)' },
+      { name: 'Energía libre de Gibbs', expr: '\\Delta G = \\Delta H - T \\cdot \\Delta S', note: 'ΔG < 0 reacción espontánea', sampleCalc: '-92-298*(-0.198)' },
+    ],
+  },
+  computer_science: {
+    label: 'Programación y Lógica',
+    items: [
+      { name: 'Búsqueda binaria', expr: 'T(n) = \\mathcal{O}(\\log_2 n)', note: 'Máximo 10 pasos para n = 1024', sampleCalc: 'log(1024)/log(2)' },
+      { name: 'Ley de De Morgan', expr: '\\overline{A \\cdot B} = \\overline{A} + \\overline{B}', note: 'Equivalencia lógica booleana', sampleCalc: '2^8' },
+      { name: 'Entropía de Shannon', expr: 'H(X) = -\\sum_i p_i \\log_2(p_i)', note: 'Bits de información promedio', sampleCalc: '-(0.5*log(0.5)/log(2)*2)' },
+    ],
+  },
+  electronics: {
+    label: 'Tecnología y Electrónica',
+    items: [
+      { name: 'Constante de tiempo RC', expr: '\\tau = R \\cdot C', note: 'Carga al 63.2% en t = τ', sampleCalc: '1000*0.00047' },
+      { name: 'Divisor de tensión', expr: 'V_{\\text{out}} = V_{\\text{in}} \\cdot \\frac{R_2}{R_1 + R_2}', note: 'Atenuación resistiva en serie', sampleCalc: '12*(200/(100+200))' },
+      { name: 'Potencia eléctrica', expr: 'P = V \\cdot I = I^2 R = \\frac{V^2}{R}', note: 'Vatios (W)', sampleCalc: '12^2/100' },
+    ],
+  },
+  aerospace: {
+    label: 'Astronomía y Aeroespacial',
+    items: [
+      { name: 'Velocidad orbital circular', expr: 'v_c = \\sqrt{\\frac{GM}{r}}', note: 'LEO terrestre ≈ 7.7 km/s', sampleCalc: 'sqrt(3.986e14/6771000)' },
+      { name: 'Velocidad de escape', expr: 'v_e = \\sqrt{\\frac{2GM}{r}}', note: 'Tierra superficie ≈ 11.2 km/s', sampleCalc: 'sqrt(2*3.986e14/6371000)' },
+      { name: 'Ecuación de Tsiolkovsky', expr: '\\Delta v = I_{\\text{sp}}\\,g_0 \\ln\\!\\left(\\frac{m_0}{m_f}\\right)', note: 'Impulso total de cohete', sampleCalc: '320*9.81*ln(4)' },
+    ],
+  },
+  data_science: {
+    label: 'Estadística y Datos',
+    items: [
+      { name: 'Teorema de Bayes', expr: 'P(A\\mid B) = \\frac{P(B\\mid A)\\,P(A)}{P(B)}', note: 'Probabilidad condicional inversa', sampleCalc: '(0.95*0.01)/(0.95*0.01+0.05*0.99)' },
+      { name: 'Puntuación Z', expr: 'z = \\frac{x - \\mu}{\\sigma}', note: 'Desviaciones respecto a la media', sampleCalc: '(85-70)/10' },
+      { name: 'Error cuadrático medio', expr: '\\text{MSE} = \\frac{1}{n}\\sum_{i=1}^{n}(y_i - \\hat{y}_i)^2', note: 'Pérdida en regresión lineal', sampleCalc: '(1^2+2^2+1^2)/3' },
     ],
   },
 };
 
-type ToolboxTab = 'formulas' | 'calc' | 'graph' | 'units' | 'periodic';
+type ToolboxTab = 'formulas' | 'calc' | 'graph' | 'units' | 'periodic' | 'worksheet';
 
 interface FloatingToolboxProps {
   defaultCategory?: string;
   theme?: 'light' | 'dark';
+  academicLevel?: AcademicLevelId;
 }
 
 function QuickFunctionGrapher({ theme }: { theme: 'light' | 'dark' }) {
@@ -520,12 +556,16 @@ function InteractivePeriodicTable() {
   );
 }
 
-export function FloatingToolbox({ defaultCategory = 'fisica', theme = 'light' }: FloatingToolboxProps) {
+export function FloatingToolbox({
+  defaultCategory = 'fisica',
+  theme = 'light',
+  academicLevel = 'bachillerato',
+}: FloatingToolboxProps) {
   const { t, subjectName } = useLanguage();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<ToolboxTab>('formulas');
-  const [formulaCat, setFormulaCat] = useState<string>(
-    FORMULA_GROUPS[defaultCategory] ? defaultCategory : 'fisica'
+  const [formulaCat, setFormulaCat] = useState<SubjectId>(
+    (FORMULA_GROUPS[defaultCategory as SubjectId] ? defaultCategory : 'fisica') as SubjectId
   );
 
   // Scientific calculator state
@@ -570,6 +610,7 @@ export function FloatingToolbox({ defaultCategory = 'fisica', theme = 'light' }:
     { id: 'graph', label: t('toolbox.graph'), Icon: LineChart },
     { id: 'units', label: t('toolbox.units'), Icon: ArrowLeftRight },
     { id: 'periodic', label: t('toolbox.periodic'), Icon: Atom },
+    { id: 'worksheet', label: 'Hojas PDF', Icon: FileText },
   ];
 
   return (
@@ -587,15 +628,15 @@ export function FloatingToolbox({ defaultCategory = 'fisica', theme = 'light' }:
         <span>{t('toolbox.button')}</span>
       </button>
 
-      {/* Expanded 5-Tab Floating Panel */}
+      {/* Expanded 6-Tab Floating Panel */}
       {open && (
         <aside
           data-testid="toolbox-panel"
           aria-label={t('toolbox.button')}
           className={`fixed bottom-20 left-4 right-4 sm:left-auto z-40 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden transition-all ${
-            tab === 'periodic'
+            tab === 'periodic' || tab === 'worksheet'
               ? 'sm:w-[580px]'
-              : 'sm:w-[410px]'
+              : 'sm:w-[440px]'
           }`}
         >
           <div className="px-3 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-950/70">
@@ -635,7 +676,7 @@ export function FloatingToolbox({ defaultCategory = 'fisica', theme = 'light' }:
                   <button
                     key={key}
                     type="button"
-                    onClick={() => setFormulaCat(key)}
+                    onClick={() => setFormulaCat(key as SubjectId)}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                       formulaCat === key
                         ? 'bg-sky-600 text-white'
@@ -651,7 +692,7 @@ export function FloatingToolbox({ defaultCategory = 'fisica', theme = 'light' }:
                 {activeGroup.items.map((item) => (
                   <div
                     key={item.name}
-                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3 space-y-1"
+                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3 space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-xs font-bold text-slate-900 dark:text-white">{item.name}</p>
@@ -663,9 +704,9 @@ export function FloatingToolbox({ defaultCategory = 'fisica', theme = 'light' }:
                         {t('toolbox.trySample')}
                       </button>
                     </div>
-                    <p className="font-mono text-xs font-semibold text-sky-800 dark:text-sky-300">
-                      {item.expr}
-                    </p>
+                    <div className="text-sky-900 dark:text-sky-200 py-0.5">
+                      <MathFormula formula={item.expr} className="text-sm" />
+                    </div>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">{item.note}</p>
                   </div>
                 ))}
@@ -800,6 +841,11 @@ export function FloatingToolbox({ defaultCategory = 'fisica', theme = 'light' }:
           {tab === 'graph' && <QuickFunctionGrapher theme={theme} />}
           {tab === 'units' && <EngineeringUnitConverter />}
           {tab === 'periodic' && <InteractivePeriodicTable />}
+          {tab === 'worksheet' && (
+            <div className="p-4 max-h-[65vh] overflow-y-auto">
+              <PdfWorksheetGenerator defaultLevel={academicLevel} />
+            </div>
+          )}
         </aside>
       )}
     </>

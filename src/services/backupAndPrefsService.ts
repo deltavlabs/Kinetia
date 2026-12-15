@@ -1,4 +1,4 @@
-import type { AcademicLevelId, UserAccount, UserProgress } from '../types';
+import { ALL_SUBJECT_IDS, type AcademicLevelId, type SubjectId, type UserAccount, type UserProgress } from '../types';
 import type { StudyToolsState } from './studyToolsService';
 import type { IssuedCertificate } from './certificatesService';
 import { sanitizeCertificates } from './certificatesService';
@@ -224,12 +224,19 @@ export function parseAndValidateBackupJson(
       fisica: safeNonNegNum(rawSubjXp.fisica, 0),
       quimica: safeNonNegNum(rawSubjXp.quimica, 0),
       ingenieria: safeNonNegNum(rawSubjXp.ingenieria, 0),
+      computer_science: safeNonNegNum(rawSubjXp.computer_science, 0),
+      electronics: safeNonNegNum(rawSubjXp.electronics, 0),
+      aerospace: safeNonNegNum(rawSubjXp.aerospace, 0),
+      data_science: safeNonNegNum(rawSubjXp.data_science, 0),
     },
     quizBestScore: safeNonNegNum(p.quizBestScore, 0),
     quizTotalPlayed: safeNonNegNum(p.quizTotalPlayed, 0),
     blitzBestScore: safeNonNegNum(p.blitzBestScore, 0),
     unlockedBadges: Array.isArray(p.unlockedBadges)
       ? p.unlockedBadges.filter((b): b is string => typeof b === 'string')
+      : [],
+    triviaCharacters: Array.isArray(p.triviaCharacters)
+      ? p.triviaCharacters.filter((c): c is SubjectId => ALL_SUBJECT_IDS.includes(c as SubjectId))
       : [],
   };
 
@@ -279,13 +286,9 @@ export function parseAndValidateBackupJson(
         plannedExams.push({
           id: ex.id,
           title: ex.title,
-          subjectId:
-            ex.subjectId === 'matematicas' ||
-            ex.subjectId === 'fisica' ||
-            ex.subjectId === 'quimica' ||
-            ex.subjectId === 'ingenieria'
-              ? ex.subjectId
-              : 'fisica',
+          subjectId: ALL_SUBJECT_IDS.includes(ex.subjectId as SubjectId)
+            ? (ex.subjectId as SubjectId)
+            : 'fisica',
           levelId: validLevels.includes(ex.levelId as AcademicLevelId)
             ? (ex.levelId as AcademicLevelId)
             : level,

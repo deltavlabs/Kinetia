@@ -1,5 +1,6 @@
 import type { AcademicLevelId, SubjectId } from '../types';
 import type { FlashcardItem } from './curriculumTypes';
+import { getCurriculumForLevel } from './curriculum';
 
 export const FLASHCARDS: FlashcardItem[] = [
   // PRIMARIA
@@ -466,5 +467,25 @@ export const FLASHCARDS: FlashcardItem[] = [
 ];
 
 export function getFlashcards(levelId: AcademicLevelId, subjectId: SubjectId): FlashcardItem[] {
-  return FLASHCARDS.filter((fc) => fc.levelId === levelId && fc.subjectId === subjectId);
+  const curated = FLASHCARDS.filter((fc) => fc.levelId === levelId && fc.subjectId === subjectId);
+  if (curated.length > 0) return curated;
+
+  const subject = getCurriculumForLevel(levelId).find((s) => s.id === subjectId);
+  if (!subject) return [];
+
+  const synthesized: FlashcardItem[] = [];
+  for (const branch of subject.branches) {
+    for (const lesson of branch.lessons) {
+      synthesized.push({
+        id: `fc-auto-${lesson.id}`,
+        levelId,
+        subjectId,
+        topic: branch.title.replace(/^Tema\s+\d+:\s*/i, ''),
+        front: `¿Cuál es la idea clave y expresión principal de "${lesson.title}"?`,
+        back: `${lesson.summary} ${lesson.conceptSteps[0] ?? ''}`.trim(),
+        formula: lesson.formula,
+      });
+    }
+  }
+  return synthesized;
 }

@@ -1,4 +1,8 @@
 import type { AcademicLevelId, ModuleId, SubjectId } from '../types';
+import type { LanguageCode, LocalizedText } from '../locales/translations';
+
+export type { LanguageCode, LocalizedText };
+export { resolveLocalizedText } from '../locales/translations';
 
 export type LessonWidgetId =
   | 'ballistic_decomp'
@@ -18,8 +22,8 @@ export type LessonWidgetId =
 export interface LessonCheckQuestion {
   id: string;
   prompt: string;
-  options: [string, string, string];
-  correctIndex: 0 | 1 | 2;
+  options: string[];
+  correctIndex: number;
   explanation: string;
 }
 
@@ -62,6 +66,7 @@ export interface SubjectCourse {
   title: string;
   tagline: string;
   accent: 'sky' | 'emerald' | 'amber' | 'rose' | 'indigo';
+  isBilingual?: boolean;
   branches: CourseBranch[];
 }
 

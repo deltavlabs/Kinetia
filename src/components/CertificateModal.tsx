@@ -448,9 +448,6 @@ export function CertificateModal({ certificate, onClose, onOpenVerifier }: Certi
     const localeMap: Record<string, string> = {
       es: 'es-ES',
       en: 'en-US',
-      fr: 'fr-FR',
-      de: 'de-DE',
-      pt: 'pt-PT',
     };
     const parsedDate = new Date(`${issued.issuedAt}T12:00:00`);
     const formattedDate = Number.isNaN(parsedDate.getTime())

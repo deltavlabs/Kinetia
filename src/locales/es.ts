@@ -742,6 +742,33 @@ export const es = {
   'references.licenseLabel': 'Licencia / acceso:',
   'references.creditsTitle': 'Créditos Educativos y Transparencia',
   'references.creditsBody': 'Kinetia es una plataforma educativa independiente y gratuita. Todas las simulaciones numéricas (tiro parabólico con arrastre cuadrático, circuitos de Ohm, ondas estacionarias, balance estequiométrico y gases ideales PV = nRT) se ejecutan localmente en el navegador con fines pedagógicos. Las menciones a NASA, University of Cambridge (NRICH / Isaac Physics), MIT OpenCourseWare, OpenStax, PhET Interactive Simulations y CERN corresponden a referencias bibliográficas abiertas y no implican afiliación oficial ni patrocinio institucional.',
+
+  // Phase 1-4 Expansion: 8 Subjects, Labs, Trivia, Daily, 1v1 Duel, Feedback, Share Card, Worksheets
+  'nav.labs': 'Laboratorios',
+  'subject.computer_science': 'Programación y Lógica',
+  'subject.computer_science.short': 'Algoritmos, Estructuras y Lógica',
+  'subject.electronics': 'Tecnología y Electrónica',
+  'subject.electronics.short': 'Circuitos, Señales y Digital',
+  'subject.aerospace': 'Astronomía y Aeroespacial',
+  'subject.aerospace.short': 'Órbitas, Cohetes y Cosmos',
+  'subject.data_science': 'Estadística y Datos',
+  'subject.data_science.short': 'Probabilidad, Inferencia y ML',
+  'courses.openInteractiveLab': 'Abrir laboratorio',
+  'labs.title': 'Laboratorios Interactivos STEM',
+  'labs.subtitle': '5 simuladores científicos 100% interactivos en tiempo real: mecánica orbital, circuitos, puertas lógicas, cálculo gráfico y formulario despejable.',
+  'trivia.title': 'Kinetia Trivia',
+  'trivia.subtitle': 'Multijugador online por turnos estilo Preguntados con 8 personajes STEM coleccionables.',
+  'daily.title': 'Kinetia Daily',
+  'daily.subtitle': 'Reto diario determinista de 5 preguntas idéntico para toda la comunidad.',
+  'duel.title': 'Duelo 1v1 por Enlace',
+  'duel.subtitle': 'Compite en una ronda cronometrada de 5 preguntas y comparte el reto por WhatsApp o LinkedIn.',
+  'feedback.trigger': 'Sugerir mejora / Reportar error',
+  'feedback.title': 'Buzón de Feedback de Kinetia',
+  'feedback.subtitle': 'Cuéntanos qué podemos mejorar o si encontraste algún error en una lección o simulador.',
+  'feedback.send': 'Enviar reporte',
+  'feedback.sent': '¡Gracias! Tu mensaje llegó al equipo de DeltaV Labs.',
+  'profile.downloadShareCard': 'Descargar tarjeta de perfil (PNG)',
+  'worksheets.title': 'Hojas de Ejercicios PDF',
 } as const;
 
 export type TranslationKey = keyof typeof es;

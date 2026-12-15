@@ -36,6 +36,10 @@ import {
   makeStudyItemKey,
   type StudyToolsState,
 } from '../services/studyToolsService';
+import { pickDeterministicQuestions, type QuestionBankItem } from '../data/curriculum';
+import type { NewFailedQuestionInput } from '../services/failedQuestionsService';
+import { MathFormula } from '../components/MathFormula';
+import { MathText } from '../components/MathText';
 
 interface ExamsViewProps {
   academicLevel: AcademicLevelId;
@@ -56,6 +60,7 @@ interface ExamsViewProps {
     content: string;
   }) => void;
   onOpenNotebook: () => void;
+  onRecordFailedQuestion?: (item: NewFailedQuestionInput) => void;
 }
 
 const SUBJECT_FILTER_OPTIONS: { id: SubjectId | 'all'; label: string }[] = [
@@ -64,6 +69,10 @@ const SUBJECT_FILTER_OPTIONS: { id: SubjectId | 'all'; label: string }[] = [
   { id: 'fisica', label: 'Física' },
   { id: 'quimica', label: 'Química' },
   { id: 'ingenieria', label: 'Ingeniería / Tecnología' },
+  { id: 'computer_science', label: 'Programación y Lógica' },
+  { id: 'electronics', label: 'Tecnología y Electrónica' },
+  { id: 'aerospace', label: 'Astronomía y Aeroespacial' },
+  { id: 'data_science', label: 'Estadística y Datos' },
 ];
 
 const GRADE_STEPS = [
@@ -91,8 +100,9 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
   onToggleFavorite,
   onSaveNote,
   onOpenNotebook,
+  onRecordFailedQuestion,
 }) => {
-  const { t, subjectName } = useLanguage();
+  const { lang, t, subjectName } = useLanguage();
   const stageLabel = (st: ExamStageId) => t(`exams.stage.${st}` as TranslationKey);
 
   // Filters
@@ -126,6 +136,52 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
   // Inline note editor
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState('');
+
+  // Quick MCQ Practice Exam (all 8 subjects, auto-records mistakes into Mis Fallos)
+  const [practiceTest, setPracticeTest] = useState<{
+    subjectId: SubjectId | 'all';
+    questions: QuestionBankItem[];
+    answers: Record<string, number>;
+    submitted: boolean;
+  } | null>(null);
+
+  const handleStartPracticeTest = () => {
+    const seed = `exam-mcq-${academicLevel}-${subjectFilter}-${Date.now()}`;
+    const questions = pickDeterministicQuestions(seed, 5, {
+      levelId: academicLevel,
+      subjectId: subjectFilter === 'all' ? undefined : subjectFilter,
+      crossSubject: subjectFilter === 'all',
+      lang,
+    });
+    setPracticeTest({
+      subjectId: subjectFilter,
+      questions,
+      answers: {},
+      submitted: false,
+    });
+  };
+
+  const handleSubmitPracticeTest = () => {
+    if (!practiceTest) return;
+    if (onRecordFailedQuestion) {
+      for (const q of practiceTest.questions) {
+        const chosen = practiceTest.answers[q.id];
+        if (chosen !== q.correctIndex) {
+          onRecordFailedQuestion({
+            id: `exam:${q.id}`,
+            source: 'exam',
+            topic: q.topic,
+            prompt: q.prompt,
+            options: q.options,
+            correctIndex: q.correctIndex,
+            explanation: q.explanation,
+            formula: q.formula,
+          });
+        }
+      }
+    }
+    setPracticeTest({ ...practiceTest, submitted: true });
+  };
 
   useEffect(() => {
     if (initialExamId) {
@@ -587,12 +643,12 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
                     {ex.title}
                   </h3>
                   <p className="mt-2.5 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed">
-                    {ex.statement}
+                    <MathText text={ex.statement} />
                   </p>
                   <ul className="mt-3 space-y-1.5 text-sm font-medium text-slate-800 dark:text-slate-200">
                     {ex.subquestions.map((sq, idx) => (
                       <li key={idx} className="leading-relaxed">
-                        {sq}
+                        <MathText text={sq} />
                       </li>
                     ))}
                   </ul>
@@ -723,7 +779,7 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
                         <span className="font-extrabold uppercase tracking-wider block mb-1">
                           {t('exams.hintLabel')}
                         </span>
-                        {ex.hint}
+                        <MathText text={ex.hint} />
                       </div>
                     )}
 
@@ -740,12 +796,12 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
                           </span>
                           <div className="mt-1.5 flex flex-wrap gap-2">
                             {ex.formulasUsed.map((f, idx) => (
-                              <code
+                              <span
                                 key={idx}
-                                className="rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-xs font-mono font-bold text-indigo-700 dark:text-indigo-300"
+                                className="inline-flex items-center rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-indigo-700 dark:text-indigo-300"
                               >
-                                {f}
-                              </code>
+                                <MathFormula formula={f} />
+                              </span>
                             ))}
                           </div>
                         </div>
@@ -760,7 +816,9 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
                                 <span className="w-5 h-5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                                   {i + 1}
                                 </span>
-                                <span>{step}</span>
+                                <span>
+                                  <MathText text={step} />
+                                </span>
                               </li>
                             ))}
                           </ol>
@@ -770,8 +828,8 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
                           <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block">
                             {t('exams.finalAnswer')}
                           </span>
-                          <p className="mt-1 font-mono text-sm font-black text-emerald-950 dark:text-emerald-100">
-                            {ex.finalAnswer}
+                          <p className="mt-1 text-sm font-extrabold text-emerald-950 dark:text-emerald-100">
+                            <MathText text={ex.finalAnswer} />
                           </p>
                         </div>
                       </div>
@@ -826,6 +884,15 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
           )}
           <button
             type="button"
+            data-testid="exams-quick-mcq-btn"
+            onClick={handleStartPracticeTest}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold px-3.5 py-2 transition-colors cursor-pointer"
+          >
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            Test rápido 5 preguntas (8 materias)
+          </button>
+          <button
+            type="button"
             onClick={onOpenNotebook}
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-bold px-3.5 py-2 hover:border-indigo-400 cursor-pointer"
           >
@@ -834,6 +901,119 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Quick MCQ Practice Test Panel (all 8 subjects -> records mistakes into Mis Fallos) */}
+      {practiceTest && (
+        <section
+          data-testid="exams-practice-mcq-panel"
+          className="rounded-2xl border-2 border-sky-300 dark:border-sky-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-5 shadow-sm"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                Simulacro Tipo Test · {practiceTest.subjectId === 'all' ? 'Mix 8 asignaturas' : subjectName(practiceTest.subjectId)}
+              </p>
+              <h2 className="text-lg font-black text-slate-900 dark:text-white">
+                5 preguntas auto-corregibles (los fallos se guardan en Mis Fallos)
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPracticeTest(null)}
+              className="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              {t('common.close')}
+            </button>
+          </div>
+
+          <div className="space-y-4">
+            {practiceTest.questions.map((q, idx) => {
+              const selected = practiceTest.answers[q.id];
+              return (
+                <div
+                  key={q.id}
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 p-4 space-y-3"
+                >
+                  <div className="text-xs font-bold text-sky-700 dark:text-sky-400">
+                    Pregunta {idx + 1} · {q.topic}
+                  </div>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">
+                    <MathText text={q.prompt} />
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {q.options.map((opt, oIdx) => {
+                      const isChosen = selected === oIdx;
+                      const isCorrect = oIdx === q.correctIndex;
+                      let cls =
+                        'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-sky-400';
+                      if (practiceTest.submitted) {
+                        if (isCorrect) {
+                          cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 font-bold';
+                        } else if (isChosen && !isCorrect) {
+                          cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200';
+                        }
+                      } else if (isChosen) {
+                        cls = 'border-sky-500 bg-sky-50 dark:bg-sky-950/40 text-sky-900 dark:text-sky-100 font-bold';
+                      }
+                      return (
+                        <button
+                          key={oIdx}
+                          type="button"
+                          disabled={practiceTest.submitted}
+                          onClick={() =>
+                            setPracticeTest((prev) =>
+                              prev ? { ...prev, answers: { ...prev.answers, [q.id]: oIdx } } : null
+                            )
+                          }
+                          className={`text-left rounded-lg border px-3 py-2 text-xs sm:text-sm transition-colors cursor-pointer ${cls}`}
+                        >
+                          <span className="font-mono font-bold mr-2">{String.fromCharCode(65 + oIdx)}.</span>
+                          <MathText text={opt} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {practiceTest.submitted && (
+                    <p className="text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-2">
+                      <strong>Explicación:</strong> <MathText text={q.explanation} />
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            {practiceTest.submitted ? (
+              <>
+                <div className="text-sm font-extrabold text-slate-900 dark:text-white">
+                  Resultado:{' '}
+                  <span className="text-sky-600 dark:text-sky-400">
+                    {practiceTest.questions.filter((q) => practiceTest.answers[q.id] === q.correctIndex).length} /{' '}
+                    {practiceTest.questions.length}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleStartPracticeTest}
+                  className="rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold px-4 py-2 cursor-pointer"
+                >
+                  Generar otro test
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                data-testid="exams-submit-mcq-btn"
+                onClick={handleSubmitPracticeTest}
+                className="ml-auto rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-5 py-2.5 cursor-pointer"
+              >
+                Corregir test y guardar fallos
+              </button>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Advanced Filter Bar */}
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-4">

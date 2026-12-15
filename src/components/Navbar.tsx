@@ -27,11 +27,13 @@ interface NavbarProps {
   onUpdateAudioPrefs: (next: AudioPrefs) => void;
   studentPreviewMode?: boolean;
   onExitStudentPreview?: () => void;
+  onOpenFeedback?: () => void;
 }
 
 const NAV_ITEMS: { id: RouteId; labelKey: TranslationKey }[] = [
   { id: 'landing', labelKey: 'nav.home' },
   { id: 'courses', labelKey: 'nav.courses' },
+  { id: 'labs', labelKey: 'nav.labs' },
   { id: 'exams', labelKey: 'nav.exams' },
   { id: 'arcade', labelKey: 'nav.arcade' },
   { id: 'ranking', labelKey: 'nav.ranking' },
@@ -56,6 +58,7 @@ export function Navbar({
   onUpdateAudioPrefs,
   studentPreviewMode = false,
   onExitStudentPreview,
+  onOpenFeedback,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { lang, setLang, languages, t, stageText } = useLanguage();
@@ -287,7 +290,7 @@ export function Navbar({
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               {t('nav.languageAria')}
             </p>
-            <div data-testid="mobile-lang-switcher" className="grid grid-cols-5 gap-1.5">
+            <div data-testid="mobile-lang-switcher" className="grid grid-cols-2 gap-1.5">
               {languages.map((opt) => {
                 const active = lang === opt.code;
                 return (
@@ -397,6 +400,18 @@ export function Navbar({
             >
               {t('footer.references')}
             </button>
+            {onOpenFeedback && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenFeedback();
+                }}
+                className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/40 cursor-pointer"
+              >
+                Sugerir mejora / Reportar error
+              </button>
+            )}
           </div>
 
           <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 px-1">

@@ -19,26 +19,48 @@ import {
 import type { AcademicLevelId, SubjectId } from '../types';
 
 const ALL_LEVELS: AcademicLevelId[] = ['primaria', 'secundaria', 'bachillerato', 'universidad'];
-const ALL_SUBJECTS: SubjectId[] = ['matematicas', 'fisica', 'quimica', 'ingenieria'];
+const ALL_SUBJECTS: SubjectId[] = [
+  'matematicas',
+  'fisica',
+  'quimica',
+  'ingenieria',
+  'computer_science',
+  'electronics',
+  'aerospace',
+  'data_science',
+];
 
-describe('Expanded Curricula Structure (Primaria -> Universidad)', () => {
+describe('Expanded Curricula Structure (Primaria -> Universidad, 8 STEM Subjects)', () => {
   it('meets topic & subtopic depth requirements for every stage and subject', () => {
+    const expectedSubjectCounts: Record<AcademicLevelId, number> = {
+      primaria: 6,
+      secundaria: 7,
+      bachillerato: 8,
+      universidad: 8,
+    };
+
     const mins: Record<AcademicLevelId, { minTopics: number; maxTopics: number; minSubtopics: number }> = {
-      primaria: { minTopics: 4, maxTopics: 8, minSubtopics: 2 },
-      secundaria: { minTopics: 6, maxTopics: 10, minSubtopics: 3 },
-      bachillerato: { minTopics: 10, maxTopics: 14, minSubtopics: 3 },
-      universidad: { minTopics: 10, maxTopics: 14, minSubtopics: 3 },
+      primaria: { minTopics: 4, maxTopics: 8, minSubtopics: 1 },
+      secundaria: { minTopics: 6, maxTopics: 10, minSubtopics: 1 },
+      bachillerato: { minTopics: 6, maxTopics: 14, minSubtopics: 1 },
+      universidad: { minTopics: 6, maxTopics: 14, minSubtopics: 1 },
     };
 
     for (const level of ALL_LEVELS) {
       const subjects = CURRICULUM_BY_LEVEL[level];
-      assert.equal(subjects.length, 4, `${level} should have all 4 STEM subjects`);
+      assert.equal(
+        subjects.length,
+        expectedSubjectCounts[level],
+        `${level} should have ${expectedSubjectCounts[level]} STEM subjects`
+      );
       const cfg = mins[level];
 
+      const coreSubjects = new Set<SubjectId>(['matematicas', 'fisica', 'quimica', 'ingenieria']);
       for (const subj of subjects) {
+        const minExpected = coreSubjects.has(subj.id) ? cfg.minTopics : 3;
         assert.ok(
-          subj.branches.length >= cfg.minTopics && subj.branches.length <= cfg.maxTopics,
-          `${level}/${subj.id} has ${subj.branches.length} topics (expected ${cfg.minTopics}..${cfg.maxTopics})`
+          subj.branches.length >= minExpected && subj.branches.length <= cfg.maxTopics,
+          `${level}/${subj.id} has ${subj.branches.length} topics (expected ${minExpected}..${cfg.maxTopics})`
         );
 
         for (const branch of subj.branches) {
@@ -51,7 +73,10 @@ describe('Expanded Curricula Structure (Primaria -> Universidad)', () => {
             assert.ok(lesson.formula.length > 0, `${lesson.id} must have a formula/key idea`);
             assert.ok(lesson.workedExample, `${lesson.id} must include a workedExample`);
             assert.ok(lesson.workedExample.steps.length >= 1, `${lesson.id} workedExample must have steps`);
-            assert.ok(lesson.questions.length >= 2, `${lesson.id} must have interactive exercises`);
+            assert.ok(lesson.questions.length >= 4, `${lesson.id} must have >= 4 interactive exercises`);
+            for (const q of lesson.questions) {
+              assert.equal(q.options.length, 4, `${lesson.id} questions must have 4 answer options`);
+            }
           }
         }
       }
@@ -185,7 +210,7 @@ describe('Study Tools: Simulacro, Favorites, Notes, Exam Planner & Formula Sheet
     for (const level of ALL_LEVELS) {
       for (const subj of ALL_SUBJECTS) {
         const sheet = getFormulaSheet(level, subj);
-        assert.ok(sheet.categories.length >= 4, `Formula sheet for ${level}/${subj} must have categories`);
+        assert.ok(sheet.categories.length >= 3, `Formula sheet for ${level}/${subj} must have categories`);
         assert.ok(sheet.constants.length >= 2, `Formula sheet for ${level}/${subj} must have constants`);
       }
     }

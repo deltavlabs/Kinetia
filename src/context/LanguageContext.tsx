@@ -11,6 +11,7 @@ import {
   translateTopicTitle,
   type LanguageCode,
   type LanguageOption,
+  type LocalizedText,
   type TranslationKey,
 } from '../locales/translations';
 
@@ -22,7 +23,7 @@ interface LanguageContextValue {
   stageText: (levelId: AcademicLevelId) => ReturnType<typeof getLocalizedStage>;
   subjectName: (subjectId: SubjectId) => string;
   leagueName: (spanishLeagueName: string) => string;
-  topicTitle: (spanishTitle: string) => { text: string; isFallback: boolean };
+  topicTitle: (title: LocalizedText) => { text: string; isFallback: boolean };
 }
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
@@ -63,7 +64,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   const topicTitle = useCallback(
-    (spanishTitle: string) => translateTopicTitle(lang, spanishTitle),
+    (title: LocalizedText) => translateTopicTitle(lang, title),
     [lang]
   );
 

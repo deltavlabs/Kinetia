@@ -1,4 +1,5 @@
 import { CheckCircle2, AlertTriangle, Info, ArrowRight } from 'lucide-react';
+import { MathText } from './MathText';
 
 interface FeedbackBannerProps {
   tone: 'success' | 'error' | 'info';
@@ -51,7 +52,9 @@ export function FeedbackBanner({
               </span>
             )}
           </div>
-          <p className="mt-1 text-xs sm:text-sm opacity-90 leading-relaxed">{explanation}</p>
+          <p className="mt-1 text-xs sm:text-sm opacity-90 leading-relaxed">
+            <MathText text={explanation} />
+          </p>
           {onNext && nextLabel && (
             <button
               type="button"

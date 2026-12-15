@@ -63,6 +63,7 @@ import type {
   AvatarConfig,
   CookiePreferences,
   Difficulty,
+  LabId,
   ModuleId,
   RouteId,
   SubjectId,
@@ -83,8 +84,10 @@ import { PlacementTestModal } from './components/PlacementTestModal';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { CertificateModal, type CertificateData } from './components/CertificateModal';
 import { StudyNotebookModal } from './components/StudyNotebookModal';
+import { FeedbackModal } from './components/FeedbackModal';
 import { LandingView } from './views/LandingView';
 import { CoursesView, type CourseDeepLinkTarget } from './views/CoursesView';
+import { LabsView } from './views/LabsView';
 import { ExamsView } from './views/ExamsView';
 import { ArcadeView } from './views/ArcadeView';
 import { SocialView } from './views/SocialView';
@@ -127,6 +130,7 @@ import {
 import {
   createOrGetDemoCertificate,
   loadIssuedCertificates,
+  publishCertificateToCloud,
   saveIssuedCertificates,
   syncEarnedCertificates,
   type IssuedCertificate,
@@ -143,6 +147,7 @@ import {
 const VALID_ROUTES: RouteId[] = [
   'landing',
   'courses',
+  'labs',
   'exams',
   'arcade',
   'ranking',
@@ -174,23 +179,71 @@ function findLessonContext(lessonId: string): {
   return null;
 }
 
-function getInitialRoute(): RouteId {
-  if (typeof window === 'undefined') return 'landing';
+function parseInitialUrlState(): {
+  route: RouteId;
+  verifyCode: string | null;
+  duelToken: string | null;
+  triviaCode: string | null;
+} {
+  if (typeof window === 'undefined') {
+    return { route: 'landing', verifyCode: null, duelToken: null, triviaCode: null };
+  }
   const params = new URLSearchParams(window.location.search);
+  const duelToken = params.get('duel');
+  const triviaCode = params.get('trivia');
+
+  // Support public pathname /verify or /verify/:code
+  const pathMatch = window.location.pathname.match(/^\/verify(?:\/([^/]+))?\/?$/i);
+  if (pathMatch) {
+    return {
+      route: 'verify',
+      verifyCode: pathMatch[1] ? decodeURIComponent(pathMatch[1]) : params.get('code'),
+      duelToken: null,
+      triviaCode: null,
+    };
+  }
+
+  if (duelToken) {
+    return { route: 'arcade', verifyCode: null, duelToken, triviaCode: null };
+  }
+  if (triviaCode) {
+    return { route: 'arcade', verifyCode: null, duelToken: null, triviaCode };
+  }
+
   const r = params.get('route') as RouteId | null;
-  if (r && VALID_ROUTES.includes(r)) return r;
-  const hash = window.location.hash.replace('#/', '') as RouteId;
-  if (hash && VALID_ROUTES.includes(hash)) return hash;
-  if (params.get('autostart') === '1') return 'courses';
-  return 'landing';
+  if (r && VALID_ROUTES.includes(r)) {
+    return { route: r, verifyCode: params.get('code'), duelToken: null, triviaCode: null };
+  }
+  const hashClean = window.location.hash.replace(/^#\/?/, '');
+  const hashVerify = hashClean.match(/^verify\/([^/?]+)/i);
+  if (hashVerify) {
+    return {
+      route: 'verify',
+      verifyCode: decodeURIComponent(hashVerify[1]),
+      duelToken: null,
+      triviaCode: null,
+    };
+  }
+  const hash = hashClean as RouteId;
+  if (hash && VALID_ROUTES.includes(hash)) {
+    return { route: hash, verifyCode: params.get('code'), duelToken: null, triviaCode: null };
+  }
+  if (params.get('autostart') === '1') {
+    return { route: 'courses', verifyCode: null, duelToken: null, triviaCode: null };
+  }
+  return { route: 'landing', verifyCode: null, duelToken: null, triviaCode: null };
 }
 
 export default function App() {
-  const { t, stageText } = useLanguage();
-  const [route, setRoute] = useState<RouteId>(() => getInitialRoute());
+  const { t, stageText, setLang } = useLanguage();
+  const initialUrl = useRef(parseInitialUrlState()).current;
+  const [route, setRoute] = useState<RouteId>(() => initialUrl.route);
   const [activeSubject, setActiveSubject] = useState<SubjectId>('fisica');
+  const [activeLab, setActiveLab] = useState<LabId | null>(null);
   const [courseDeepLink, setCourseDeepLink] = useState<CourseDeepLinkTarget | null>(null);
   const [arcadeInitialGame, setArcadeInitialGame] = useState<ModuleId | null>(null);
+  const [initialTriviaCode, setInitialTriviaCode] = useState<string | null>(() => initialUrl.triviaCode);
+  const [initialDuelToken, setInitialDuelToken] = useState<string | null>(() => initialUrl.duelToken);
   const [toolboxCategory, setToolboxCategory] = useState<string>('fisica');
 
   const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
@@ -205,7 +258,7 @@ export default function App() {
   const [issuedCertificates, setIssuedCertificates] = useState<IssuedCertificate[]>(() =>
     loadIssuedCertificates()
   );
-  const [verifyInitialId, setVerifyInitialId] = useState<string | null>(null);
+  const [verifyInitialId, setVerifyInitialId] = useState<string | null>(() => initialUrl.verifyCode);
   const [a11yPrefs, setA11yPrefs] = useState<AccessibilityPrefs>(() => loadAccessibilityPrefs());
 
   const [cookiePrefs, setCookiePrefs] = useState<CookiePreferences | null>(() =>
@@ -218,6 +271,7 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [notebookOpen, setNotebookOpen] = useState(false);
   const [errorBankOpen, setErrorBankOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [activeCertificate, setActiveCertificate] = useState<CertificateData | null>(null);
 
   // Study Pro + Focus Audio + Admin state
@@ -273,6 +327,9 @@ export default function App() {
         progress.completedLessons
       );
       if (newlyIssued.length > 0) {
+        for (const cert of newlyIssued) {
+          void publishCertificateToCloud(cert);
+        }
         setConfettiKey((k) => k + 1);
         setToastMessage(t('certs.toastNewCert', { id: newlyIssued[0].id }));
         return certificates;
@@ -505,8 +562,32 @@ export default function App() {
     [navigate]
   );
 
+  const handleOpenLab = useCallback(
+    (labId: LabId) => {
+      setActiveLab(labId);
+      navigate('labs');
+    },
+    [navigate]
+  );
+
   const handleSearchSelect = useCallback(
     (item: SearchResultItem) => {
+      if (item.kind === 'lab' && item.labId) {
+        setActiveLab(item.labId);
+        navigate('labs');
+        return;
+      }
+
+      if (item.kind === 'action' && item.route) {
+        navigate(item.route);
+        return;
+      }
+
+      if (item.kind === 'language' && item.languageCode) {
+        setLang(item.languageCode);
+        return;
+      }
+
       if (item.kind === 'exam' && item.examId) {
         setSelectedExamId(item.examId);
         navigate('exams');
@@ -539,7 +620,7 @@ export default function App() {
       });
       navigate('courses');
     },
-    [navigate, progress.academicLevel]
+    [navigate, progress.academicLevel, setLang]
   );
 
   // Study Tools Handlers (Favorites, Notes, Exam Planner)
@@ -721,6 +802,48 @@ export default function App() {
       )
     );
     if (hits >= 3) setConfettiKey((k) => k + 1);
+    return { xpAwarded, coinsAwarded };
+  }, []);
+
+  const handleUnlockTriviaCharacters = useCallback(
+    (chars: SubjectId[], xpBonus: number, coinsBonus: number) => {
+      setProgress((prev) => {
+        const merged = Array.from(new Set([...(prev.triviaCharacters ?? []), ...chars]));
+        return {
+          ...awardBonusRewards(prev, xpBonus, coinsBonus),
+          triviaCharacters: merged,
+        };
+      });
+      setMissionsState((prev) => incrementMissionProgress(prev, 'arcade_round', 1));
+      if (chars.length > 0 || xpBonus >= 60) {
+        setConfettiKey((k) => k + 1);
+      }
+    },
+    []
+  );
+
+  const handleCompleteDaily = useCallback((score: number, total: number) => {
+    const xpAwarded = Math.max(20, score * 18);
+    const coinsAwarded = Math.max(8, score * 6);
+    setProgress((prev) => ({
+      ...awardBonusRewards(prev, xpAwarded, coinsAwarded),
+      dailyChallengeStreak: (prev.dailyChallengeStreak ?? 0) + 1,
+    }));
+    setMissionsState((prev) => incrementMissionProgress(prev, 'arcade_round', 1));
+    if (score >= Math.ceil(total * 0.6)) {
+      setConfettiKey((k) => k + 1);
+    }
+    return { xpAwarded, coinsAwarded };
+  }, []);
+
+  const handleCompleteDuel = useCallback((score: number, won: boolean) => {
+    const xpAwarded = Math.max(15, score * 14 + (won ? 25 : 0));
+    const coinsAwarded = Math.max(6, score * 5 + (won ? 12 : 0));
+    setProgress((prev) => awardBonusRewards(prev, xpAwarded, coinsAwarded));
+    setMissionsState((prev) => incrementMissionProgress(prev, 'arcade_round', 1));
+    if (won) {
+      setConfettiKey((k) => k + 1);
+    }
     return { xpAwarded, coinsAwarded };
   }, []);
 
@@ -925,6 +1048,7 @@ export default function App() {
       );
       setIssuedCertificates(res.certificates);
       const cert = res.certificate;
+      void publishCertificateToCloud(cert);
       setActiveCertificate({
         id: cert.id,
         tier: cert.tier,
@@ -996,7 +1120,8 @@ export default function App() {
     [showToast, t]
   );
 
-  const showToolbox = route === 'courses' || route === 'arcade' || route === 'exams';
+  const showToolbox =
+    route === 'courses' || route === 'labs' || route === 'arcade' || route === 'exams';
   const notebookCount =
     Object.keys(studyTools.favorites).length + Object.keys(studyTools.notes).length;
 
@@ -1031,6 +1156,7 @@ export default function App() {
           setStudentPreviewMode(false);
           navigate('admin');
         }}
+        onOpenFeedback={() => setFeedbackOpen(true)}
       />
 
       {toastMessage && (
@@ -1082,6 +1208,15 @@ export default function App() {
             onOpenErrorBank={() => setErrorBankOpen(true)}
             onRecordFailedQuestion={handleRecordFailedQuestion}
             onPlaySfx={handlePlaySfx}
+            onOpenLab={handleOpenLab}
+          />
+        )}
+
+        {route === 'labs' && (
+          <LabsView
+            initialLab={activeLab}
+            onClearInitialLab={() => setActiveLab(null)}
+            onOpenCoursesSubject={openSubject}
           />
         )}
 
@@ -1095,6 +1230,7 @@ export default function App() {
             onToggleFavorite={handleToggleFavoriteItem}
             onSaveNote={handleSaveStudyNote}
             onOpenNotebook={() => setNotebookOpen(true)}
+            onRecordFailedQuestion={handleRecordFailedQuestion}
           />
         )}
 
@@ -1102,10 +1238,18 @@ export default function App() {
           <ArcadeView
             key={`arcade-${viewResetNonce}`}
             initialGame={arcadeInitialGame}
+            initialTriviaCode={initialTriviaCode}
+            onClearTriviaCode={() => setInitialTriviaCode(null)}
+            initialDuelToken={initialDuelToken}
+            onClearDuelToken={() => setInitialDuelToken(null)}
+            account={account}
             progress={progress}
             onCompleteLevel={handleCompleteLevel}
             onFinishQuiz={handleFinishQuiz}
             onFinishBlitz={handleFinishBlitz}
+            onUnlockTriviaCharacters={handleUnlockTriviaCharacters}
+            onCompleteDaily={handleCompleteDaily}
+            onCompleteDuel={handleCompleteDuel}
             onRecordFailedQuestion={handleRecordFailedQuestion}
             onPlaySfx={handlePlaySfx}
           />
@@ -1230,12 +1374,17 @@ export default function App() {
         onNavigate={navigate}
         onOpenSubject={openSubject}
         onOpenCookieConfig={() => setForceShowCookies(true)}
+        onOpenFeedback={() => setFeedbackOpen(true)}
       />
 
       {showToolbox && (
         <div className="no-print">
           <WhiteboardOverlay theme={progress.theme} />
-          <FloatingToolbox defaultCategory={toolboxCategory} theme={progress.theme} />
+          <FloatingToolbox
+            defaultCategory={toolboxCategory}
+            theme={progress.theme}
+            academicLevel={progress.academicLevel}
+          />
         </div>
       )}
 
@@ -1293,6 +1442,15 @@ export default function App() {
         onClose={() => setErrorBankOpen(false)}
         onResolveQuestion={handleResolveFailedQuestion}
         onPlaySfx={handlePlaySfx}
+      />
+
+      <FeedbackModal
+        open={feedbackOpen}
+        onClose={() => setFeedbackOpen(false)}
+        userUid={account.isGuest ? undefined : account.id}
+        userName={account.displayName}
+        userEmail={account.email || undefined}
+        currentRoute={route}
       />
 
       <CertificateModal

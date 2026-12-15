@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Award,
   BarChart3,
@@ -9,6 +9,7 @@ import {
   Eye,
   Flame,
   Megaphone,
+  MessageSquare,
   Palette,
   RefreshCw,
   RotateCcw,
@@ -21,6 +22,11 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
+import {
+  fetchAllFeedbackReports,
+  updateFeedbackReportStatus,
+  type FeedbackReport,
+} from '../services/feedbackService';
 import type { AcademicLevelId, RouteId, SubjectId, UserAccount, UserProgress } from '../types';
 import type { IssuedCertificate } from '../services/certificatesService';
 import type { CertificateData } from '../components/CertificateModal';
@@ -118,6 +124,37 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   );
   const [draftStats, setDraftStats] = useState<Record<string, { xp: string; coins: string }>>({});
   const [savedPlayerId, setSavedPlayerId] = useState<string | null>(null);
+
+  // Feedback & Reports inbox state
+  const [feedbackReports, setFeedbackReports] = useState<FeedbackReport[]>([]);
+  const [feedbackFilter, setFeedbackFilter] = useState<'all' | 'open' | 'resolved'>('all');
+  const [loadingFeedback, setLoadingFeedback] = useState(false);
+
+  const loadFeedback = async () => {
+    setLoadingFeedback(true);
+    const list = await fetchAllFeedbackReports();
+    setFeedbackReports(list);
+    setLoadingFeedback(false);
+  };
+
+  useEffect(() => {
+    if (account.role === 'admin') {
+      void loadFeedback();
+    }
+  }, [account.role]);
+
+  const handleToggleFeedbackStatus = async (report: FeedbackReport) => {
+    const nextStatus = report.status === 'resolved' ? 'open' : 'resolved';
+    await updateFeedbackReportStatus(report.id, nextStatus);
+    setFeedbackReports((prev) =>
+      prev.map((r) => (r.id === report.id ? { ...r, status: nextStatus } : r))
+    );
+  };
+
+  const filteredFeedback = useMemo(() => {
+    if (feedbackFilter === 'all') return feedbackReports;
+    return feedbackReports.filter((r) => r.status === feedbackFilter);
+  }, [feedbackReports, feedbackFilter]);
 
   const stageSubjects = useMemo(() => getAllSubjectsForStage(certStage), [certStage]);
 
@@ -874,6 +911,116 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             )}
           </div>
         </div>
+      </section>
+
+      {/* Feedback & Bug Reports Inbox */}
+      <section
+        data-testid="admin-feedback-section"
+        className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 grid place-items-center">
+              <MessageSquare className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <div>
+              <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                Feedback y Reportes ({feedbackReports.length})
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Mensajes enviados desde el buzón de Kinetia (Cloud Firestore + copia local).
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {(['all', 'open', 'resolved'] as const).map((f) => (
+              <button
+                key={f}
+                type="button"
+                onClick={() => setFeedbackFilter(f)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                  feedbackFilter === f
+                    ? 'bg-sky-600 text-white'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
+              >
+                {f === 'all' ? 'Todos' : f === 'open' ? 'Pendientes' : 'Resueltos'}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => void loadFeedback()}
+              disabled={loadingFeedback}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loadingFeedback ? 'animate-spin' : ''}`} />
+              <span>Actualizar</span>
+            </button>
+          </div>
+        </div>
+
+        {filteredFeedback.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+            No hay reportes en esta categoría todavía.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {filteredFeedback.map((item) => (
+              <div
+                key={item.id}
+                className={`rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4 ${
+                  item.status === 'resolved'
+                    ? 'border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20'
+                    : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50'
+                }`}
+              >
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span
+                      className={`px-2 py-0.5 rounded-md font-bold uppercase tracking-wider text-[10px] ${
+                        item.type === 'bug'
+                          ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                          : item.type === 'content'
+                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                          : 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300'
+                      }`}
+                    >
+                      {item.type}
+                    </span>
+                    <span className="font-bold text-slate-800 dark:text-slate-200">
+                      {item.userName || 'Usuario'}
+                    </span>
+                    {item.email && (
+                      <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                        {item.email}
+                      </span>
+                    )}
+                    <span className="font-mono text-[11px] text-slate-400">
+                      · {new Date(item.createdAt).toLocaleString()}
+                    </span>
+                  </div>
+                  <p className="text-sm text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap">
+                    {item.message}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => void handleToggleFeedbackStatus(item)}
+                  className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                    item.status === 'resolved'
+                      ? 'border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                  }`}
+                >
+                  <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{item.status === 'resolved' ? 'Reabrir' : 'Marcar como resuelto'}</span>
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

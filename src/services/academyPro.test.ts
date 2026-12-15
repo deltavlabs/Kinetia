@@ -31,10 +31,10 @@ test('Glossary tokenizer matches STEM terms case/accent-insensitively with word 
   assert.equal(segs.map((s) => s.text).join(''), sample);
 });
 
-test('All glossary entries provide non-empty definitions across all 5 languages', () => {
+test('All glossary entries provide non-empty definitions across ES and EN', () => {
   assert.ok(GLOSSARY_ENTRIES.length >= 20);
   for (const entry of GLOSSARY_ENTRIES) {
-    for (const lang of ['es', 'en', 'fr', 'de', 'pt'] as const) {
+    for (const lang of ['es', 'en'] as const) {
       assert.ok(entry.term[lang].trim().length > 0, `Missing term ${entry.id}.${lang}`);
       assert.ok(entry.definition[lang].trim().length > 10, `Missing definition ${entry.id}.${lang}`);
     }

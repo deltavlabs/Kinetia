@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronUp, Sigma } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { MathFormula } from './MathFormula';
 
 interface FormulaToggleProps {
   formula: string;
@@ -30,8 +31,8 @@ export function FormulaToggle({ formula, label }: FormulaToggleProps) {
       </button>
 
       {open && (
-        <div className="mt-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-xs sm:text-sm font-mono text-slate-800 dark:text-slate-100 leading-relaxed">
-          {formula}
+        <div className="mt-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 px-4 py-3 text-slate-900 dark:text-slate-100 leading-relaxed overflow-x-auto">
+          <MathFormula formula={formula} displayMode />
         </div>
       )}
     </div>

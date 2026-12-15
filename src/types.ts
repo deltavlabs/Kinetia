@@ -9,15 +9,45 @@ export type ModuleId =
   | 'chemistry'
   | 'thermo'
   | 'quiz'
-  | 'blitz';
+  | 'blitz'
+  | 'trivia'
+  | 'daily'
+  | 'duel';
 
-export type SubjectId = 'matematicas' | 'fisica' | 'quimica' | 'ingenieria';
+export type SubjectId =
+  | 'matematicas'
+  | 'fisica'
+  | 'quimica'
+  | 'ingenieria'
+  | 'computer_science'
+  | 'electronics'
+  | 'aerospace'
+  | 'data_science';
+
+export const ALL_SUBJECT_IDS: readonly SubjectId[] = [
+  'matematicas',
+  'fisica',
+  'quimica',
+  'ingenieria',
+  'computer_science',
+  'electronics',
+  'aerospace',
+  'data_science',
+] as const;
+
+export type LabId =
+  | 'orbital'
+  | 'circuits'
+  | 'logic'
+  | 'grapher'
+  | 'formulas';
 
 export type LegalPageId = 'about' | 'terms' | 'privacy' | 'cookies';
 
 export type RouteId =
   | 'landing'
   | 'courses'
+  | 'labs'
   | 'exams'
   | 'arcade'
   | 'ranking'
@@ -53,12 +83,7 @@ export interface BadgeDefinition {
   accent: 'sky' | 'amber' | 'emerald' | 'rose' | 'indigo';
 }
 
-export interface SubjectMastery {
-  matematicas: number;
-  fisica: number;
-  quimica: number;
-  ingenieria: number;
-}
+export type SubjectMastery = Record<SubjectId, number>;
 
 export interface UserProgress {
   xp: number;
@@ -74,6 +99,8 @@ export interface UserProgress {
   blitzBestScore: number;
   dailyQuizCompletedDate: string | null;
   unlockedBadges: string[];
+  triviaCharacters?: SubjectId[];
+  dailyChallengeStreak?: number;
   theme: 'light' | 'dark';
 }
 
