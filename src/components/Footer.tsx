@@ -1,0 +1,154 @@
+import type { RouteId, SubjectId } from '../types';
+import { KinetiaLogo } from './KinetiaLogo';
+import { useLanguage } from '../context/LanguageContext';
+
+interface FooterProps {
+  onNavigate: (route: RouteId) => void;
+  onOpenSubject: (subject: SubjectId) => void;
+  onOpenCookieConfig: () => void;
+}
+
+export function Footer({ onNavigate, onOpenSubject, onOpenCookieConfig }: FooterProps) {
+  const { t } = useLanguage();
+
+  return (
+    <footer className="no-print border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 mt-14">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="space-y-3">
+          <button type="button" onClick={() => onNavigate('landing')}>
+            <KinetiaLogo size={28} />
+          </button>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            {t('footer.tagline')}
+          </p>
+        </div>
+
+        <div className="space-y-2.5">
+          <h3 className="text-xs font-bold text-slate-900 dark:text-white">{t('footer.colPlatform')}</h3>
+          <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+            <li>
+              <button type="button" onClick={() => onNavigate('courses')} className="hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">
+                {t('footer.coursesAndFormulas')}
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={() => onNavigate('exams')} className="font-semibold text-indigo-700 dark:text-indigo-400 hover:underline transition-colors cursor-pointer">
+                {t('footer.officialExams')}
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={() => onNavigate('arcade')} className="hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">
+                {t('footer.arcadeAndLabs')}
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={() => onNavigate('ranking')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
+                {t('footer.rankingAndFriends')}
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={() => onNavigate('profile')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
+                {t('footer.profileAndCerts')}
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div className="space-y-2.5">
+          <h3 className="text-xs font-bold text-slate-900 dark:text-white">{t('footer.colSubjects')}</h3>
+          <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+            <li>
+              <button type="button" onClick={() => onOpenSubject('matematicas')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
+                {t('footer.subjMath')}
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={() => onOpenSubject('fisica')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
+                {t('footer.subjPhysics')}
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={() => onOpenSubject('quimica')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
+                {t('footer.subjChem')}
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={() => onOpenSubject('ingenieria')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
+                {t('footer.subjEng')}
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div className="space-y-2.5">
+          <h3 className="text-xs font-bold text-slate-900 dark:text-white">{t('footer.colLegal')}</h3>
+          <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+            <li>
+              <button
+                type="button"
+                data-testid="footer-verify-link"
+                onClick={() => onNavigate('verify')}
+                className="font-bold text-emerald-700 dark:text-emerald-400 hover:underline transition-colors text-left cursor-pointer"
+              >
+                {t('footer.verifyCert')}
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                data-testid="footer-creator-link"
+                onClick={() => onNavigate('about-creator')}
+                className="font-semibold text-slate-800 dark:text-slate-200 hover:underline transition-colors text-left cursor-pointer"
+              >
+                {t('footer.aboutCreator')}
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                data-testid="footer-references-link"
+                onClick={() => onNavigate('references')}
+                className="font-bold text-sky-700 dark:text-sky-400 hover:underline transition-colors text-left cursor-pointer"
+              >
+                {t('footer.references')}
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={() => onNavigate('legal-about')} className="hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">
+                {t('footer.about')}
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={() => onNavigate('legal-terms')} className="hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">
+                {t('footer.terms')}
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={() => onNavigate('legal-privacy')} className="hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">
+                {t('footer.privacy')}
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={onOpenCookieConfig} className="hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">
+                {t('footer.cookieConfig')}
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="border-t border-slate-200 dark:border-slate-800 py-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <p>{t('footer.copyright')}</p>
+          <button
+            type="button"
+            onClick={() => onNavigate('references')}
+            className="font-semibold text-sky-700 dark:text-sky-400 hover:underline"
+          >
+            {t('footer.viewOpenSources')}
+          </button>
+        </div>
+      </div>
+    </footer>
+  );
+}

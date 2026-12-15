@@ -1,0 +1,209 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  /* Custom accessible range slider styling */
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 9999px;
+    background: rgb(226 232 240);
+  }
+
+  .dark input[type="range"]::-webkit-slider-runnable-track {
+    background: rgb(30 41 59);
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    margin-top: -7px;
+    border-radius: 9999px;
+    background: #0284c7;
+    border: 3px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
+    transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .dark input[type="range"]::-webkit-slider-thumb {
+    background: #38bdf8;
+    border-color: #0f172a;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+  }
+
+  input[type="range"]:focus-visible {
+    outline: none;
+  }
+
+  input[type="range"]:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Clean academic print / Save-as-PDF styles */
+@media print {
+  @page {
+    margin: 14mm;
+    size: A4 portrait;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 11pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-break-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-hide-solutions .exam-solution-block {
+    display: none !important;
+  }
+
+  .print-show-solutions .exam-solution-block {
+    display: block !important;
+  }
+
+  .formula-sheet-print {
+    column-count: 2;
+    column-gap: 14px;
+  }
+
+  /* Clean full-bleed landscape printing when printing an official certificate */
+  html.printing-certificate {
+    font-size: 10pt;
+  }
+
+  html.printing-certificate body * {
+    visibility: hidden !important;
+  }
+
+  html.printing-certificate .certificate-print-surface,
+  html.printing-certificate .certificate-print-surface * {
+    visibility: visible !important;
+  }
+
+  html.printing-certificate .certificate-print-surface {
+    position: fixed !important;
+    inset: 0 !important;
+    margin: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  html.printing-certificate .certificate-print-surface canvas {
+    width: 100% !important;
+    max-height: 100vh !important;
+    object-fit: contain !important;
+  }
+}
+
+@page certificate-landscape {
+  size: A4 landscape;
+  margin: 8mm;
+}
+
+html.printing-certificate .certificate-print-surface {
+  page: certificate-landscape;
+}
+
+/* Accessibility: High Readability Font (dyslexia-friendly generous spacing) */
+html.a11y-high-readability {
+  letter-spacing: 0.035em;
+  word-spacing: 0.14em;
+  line-height: 1.75;
+}
+
+html.a11y-high-readability p,
+html.a11y-high-readability li,
+html.a11y-high-readability button,
+html.a11y-high-readability input,
+html.a11y-high-readability textarea {
+  letter-spacing: 0.035em;
+  word-spacing: 0.12em;
+  line-height: 1.75;
+}
+
+/* Accessibility: High Contrast Mode (color-blind & low-vision safe contrast + clear outlines) */
+html.a11y-high-contrast {
+  filter: contrast(1.16);
+}
+
+html.a11y-high-contrast a,
+html.a11y-high-contrast button {
+  text-underline-offset: 3px;
+}
+
+html.a11y-high-contrast *:focus-visible {
+  outline: 3px solid #f59e0b !important;
+  outline-offset: 2px !important;
+}
+
+html.a11y-high-contrast .border-slate-200,
+html.a11y-high-contrast .border-slate-300 {
+  border-color: #334155 !important;
+}
+
+html.dark.a11y-high-contrast .border-slate-800,
+html.dark.a11y-high-contrast .border-slate-700 {
+  border-color: #94a3b8 !important;
+}
+

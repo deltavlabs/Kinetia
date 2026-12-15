@@ -1,0 +1,217 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { FREE_AUTH_PROVIDERS } from './firebaseConfig';
+import {
+  getEnabledAuthProviders,
+  loginAccount,
+  loginWithFreeProvider,
+} from './authService';
+import {
+  UNIT_CATEGORIES,
+  compileMathFunction,
+  convertEngineeringUnit,
+  evaluateFunctionAtX,
+} from './stemTools';
+import { PERIODIC_ELEMENTS } from '../data/periodicTable';
+import {
+  recordFailedQuestion,
+  resolveFailedQuestion,
+  type FailedQuestionItem,
+} from './failedQuestionsService';
+import {
+  buildGodModeUnlockedProgress,
+  computePlatformAnalytics,
+  loadGlobalAnnouncement,
+  removeManagedPlayer,
+  resetManagedPlayersToSeed,
+  saveGlobalAnnouncement,
+  updateManagedPlayerStats,
+} from './adminService';
+import { createDefaultProgress } from '../engine/progress';
+
+function createMemoryStorage(): Storage {
+  const map = new Map<string, string>();
+  return {
+    get length() {
+      return map.size;
+    },
+    clear() {
+      map.clear();
+    },
+    getItem(key: string) {
+      return map.has(key) ? map.get(key)! : null;
+    },
+    key(index: number) {
+      return Array.from(map.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      map.delete(key);
+    },
+    setItem(key: string, value: string) {
+      map.set(key, String(value));
+    },
+  };
+}
+
+test('Free auth providers exclude Apple and allow Google, GitHub, Email, Guest', () => {
+  const providers = getEnabledAuthProviders();
+  assert.deepEqual([...providers], ['google', 'github', 'email', 'guest']);
+  assert.equal(FREE_AUTH_PROVIDERS.includes('apple' as never), false);
+
+  const mem = createMemoryStorage();
+  const gRes = loginWithFreeProvider('google', 'bachillerato', mem);
+  assert.equal(gRes.ok, true);
+  assert.equal(gRes.account.provider, 'google');
+  assert.equal(gRes.account.role, 'user');
+
+  const ghRes = loginWithFreeProvider('github', 'universidad', mem);
+  assert.equal(ghRes.ok, true);
+  assert.equal(ghRes.account.provider, 'github');
+});
+
+test('Admin login accepts admin@admin.com or admin with Admin2026! and rejects invalid password', () => {
+  const mem = createMemoryStorage();
+
+  const bad = loginAccount({ identifier: 'admin@admin.com', password: 'wrong' }, mem);
+  assert.equal(bad.ok, false);
+
+  const okEmail = loginAccount({ identifier: 'admin@admin.com', password: 'Admin2026!' }, mem);
+  assert.equal(okEmail.ok, true);
+  if (okEmail.ok) {
+    assert.equal(okEmail.account.role, 'admin');
+    assert.equal(okEmail.account.username, 'admin');
+  }
+
+  const okUser = loginAccount({ identifier: 'admin', password: 'Admin2026!' }, mem);
+  assert.equal(okUser.ok, true);
+  if (okUser.ok) {
+    assert.equal(okUser.account.role, 'admin');
+  }
+});
+
+test('Safe recursive-descent function grapher compiles and evaluates math expressions', () => {
+  const quad = compileMathFunction('x^2 - 4');
+  assert.equal(quad.ok, true);
+  if (quad.ok) {
+    assert.equal(quad.fn(3), 5);
+    assert.equal(quad.fn(-2), 0);
+  }
+
+  const trig = evaluateFunctionAtX('sin(x) + 2*x', Math.PI / 2);
+  assert.equal(trig.ok, true);
+  if (trig.ok) {
+    assert.ok(Math.abs(trig.y - (1 + Math.PI)) < 1e-6);
+  }
+
+  const invalid = compileMathFunction('2 * (x +');
+  assert.equal(invalid.ok, false);
+});
+
+test('Engineering unit converter handles all 7 STEM categories accurately', () => {
+  assert.equal(UNIT_CATEGORIES.length, 7);
+
+  const kmToM = convertEngineeringUnit(1, 'length', 'km', 'm');
+  assert.ok(kmToM !== null && Math.abs(kmToM - 1000) < 1e-6);
+
+  const kgToLb = convertEngineeringUnit(1, 'mass', 'kg', 'lb');
+  assert.ok(kgToLb !== null && Math.abs(kgToLb - 2.2046226) < 1e-3);
+
+  const nToLbf = convertEngineeringUnit(100, 'force', 'N', 'lbf');
+  assert.ok(nToLbf !== null && Math.abs(nToLbf - 22.4809) < 1e-2);
+
+  const atmToPa = convertEngineeringUnit(1, 'pressure', 'atm', 'Pa');
+  assert.ok(atmToPa !== null && Math.abs(atmToPa - 101325) < 1);
+
+  const kwhToJ = convertEngineeringUnit(1, 'energy', 'kWh', 'J');
+  assert.ok(kwhToJ !== null && Math.abs(kwhToJ - 3_600_000) < 1);
+
+  const kmhToMs = convertEngineeringUnit(36, 'velocity', 'kmh', 'ms');
+  assert.ok(kmhToMs !== null && Math.abs(kmhToMs - 10) < 1e-6);
+
+  const degToRad = convertEngineeringUnit(180, 'angle', 'deg', 'rad');
+  assert.ok(degToRad !== null && Math.abs(degToRad - Math.PI) < 1e-6);
+});
+
+test('Periodic table contains all 118 elements with valid atomic numbers and symbols', () => {
+  assert.equal(PERIODIC_ELEMENTS.length, 118);
+  const seenSymbols = new Set<string>();
+  PERIODIC_ELEMENTS.forEach((el, idx) => {
+    assert.equal(el.z, idx + 1);
+    assert.ok(el.symbol.length >= 1 && el.symbol.length <= 2);
+    assert.ok(!seenSymbols.has(el.symbol));
+    seenSymbols.add(el.symbol);
+    assert.ok(el.mass.length > 0);
+    assert.ok(el.config.length > 0);
+  });
+  assert.equal(PERIODIC_ELEMENTS[0].symbol, 'H');
+  assert.equal(PERIODIC_ELEMENTS[25].symbol, 'Fe');
+  assert.equal(PERIODIC_ELEMENTS[78].symbol, 'Au');
+  assert.equal(PERIODIC_ELEMENTS[117].symbol, 'Og');
+});
+
+test('Smart Error Bank records, deduplicates, increments attempts, and resolves questions', () => {
+  let bank: FailedQuestionItem[] = [];
+  bank = recordFailedQuestion(bank, {
+    id: 'lesson:l1:q1',
+    source: 'lesson',
+    topic: 'Cinemática',
+    prompt: '¿Cuál es la unidad SI de fuerza?',
+    options: ['Julio', 'Newton', 'Vatio'],
+    correctIndex: 1,
+    explanation: 'La fuerza se mide en Newtons (N).',
+  });
+  assert.equal(bank.length, 1);
+  assert.equal(bank[0].attempts, 1);
+
+  // Recording same question increments attempts rather than duplicating
+  bank = recordFailedQuestion(bank, {
+    id: 'lesson:l1:q1',
+    source: 'lesson',
+    topic: 'Cinemática',
+    prompt: '¿Cuál es la unidad SI de fuerza?',
+    options: ['Julio', 'Newton', 'Vatio'],
+    correctIndex: 1,
+    explanation: 'La fuerza se mide en Newtons (N).',
+  });
+  assert.equal(bank.length, 1);
+  assert.equal(bank[0].attempts, 2);
+
+  // Resolving removes it from bank
+  bank = resolveFailedQuestion(bank, 'lesson:l1:q1');
+  assert.equal(bank.length, 0);
+});
+
+test('Admin helpers manage announcements, God Mode unlock, ranking edits, and analytics', () => {
+  const mem = createMemoryStorage();
+  saveGlobalAnnouncement(
+    {
+      active: true,
+      message: 'Mantenimiento programado a las 23:00',
+      tone: 'warning',
+      updatedAt: '',
+    },
+    mem
+  );
+  const loaded = loadGlobalAnnouncement(mem);
+  assert.equal(loaded.active, true);
+  assert.equal(loaded.tone, 'warning');
+  assert.equal(loaded.message, 'Mantenimiento programado a las 23:00');
+
+  const unlocked = buildGodModeUnlockedProgress(createDefaultProgress('light', 'bachillerato'));
+  assert.ok(Object.keys(unlocked.completedLessons).length > 100);
+  assert.ok(Object.keys(unlocked.completedLevels).length >= 18);
+
+  const analytics = computePlatformAnalytics();
+  assert.equal(analytics.totalStages, 4);
+  assert.ok(analytics.totalTopics > 50);
+  assert.ok(analytics.totalExams >= 8);
+  assert.ok(analytics.totalQuestions > 100);
+
+  const seed = resetManagedPlayersToSeed();
+  const target = seed[0];
+  const updated = updateManagedPlayerStats(seed, target.id, 9999, 7777);
+  assert.equal(updated[0].xp, 9999);
+  assert.equal(updated[0].coins, 7777);
+  const pruned = removeManagedPlayer(updated, target.id);
+  assert.equal(pruned.length, seed.length - 1);
+});
