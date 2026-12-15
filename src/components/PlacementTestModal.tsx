@@ -82,7 +82,7 @@ export function PlacementTestModal({
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
                   <span>
-                    Pregunta {step + 1} de {PLACEMENT_QUESTIONS.length}
+                    {t('placement.questionCounter', { current: step + 1, total: PLACEMENT_QUESTIONS.length })}
                   </span>
                   <span>{currentQ.subject}</span>
                 </div>
@@ -115,13 +115,13 @@ export function PlacementTestModal({
               </div>
 
               <div className="flex items-center justify-between pt-2 text-xs text-slate-500 dark:text-slate-400">
-                <span>Responde sin presión: puedes cambiar de etapa en cualquier momento.</span>
+                <span>{t('placement.noPressureNote')}</span>
                 <button
                   type="button"
                   onClick={() => handlePick(-1)}
-                  className="font-semibold text-slate-600 dark:text-slate-300 hover:underline whitespace-nowrap ml-3"
+                  className="font-semibold text-slate-600 dark:text-slate-300 hover:underline whitespace-nowrap ml-3 cursor-pointer"
                 >
-                  No lo sé todavía
+                  {t('placement.dontKnow')}
                 </button>
               </div>
             </div>

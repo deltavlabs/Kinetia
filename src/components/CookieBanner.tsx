@@ -70,7 +70,7 @@ export function CookieBanner({ visible, onSave, onOpenPolicy }: CookieBannerProp
     <div
       role="region"
       aria-label={t('cookies.aria')}
-      className="fixed bottom-4 left-4 right-4 md:right-auto md:max-w-xl z-50 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-2xl space-y-4"
+      className="fixed bottom-4 left-4 right-4 md:right-auto md:max-w-xl z-40 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-2xl space-y-4"
     >
       <div className="flex items-start gap-3">
         <div className="w-9 h-9 rounded-xl bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 grid place-items-center shrink-0">

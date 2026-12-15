@@ -247,7 +247,7 @@ export function ProfileView({
         {/* Level progress bar */}
         <div>
           <div className="flex justify-between text-xs font-mono text-slate-500 dark:text-slate-400 mb-1.5">
-            <span>Progreso al siguiente nivel</span>
+            <span>{t('profile.nextLevelProgress')}</span>
             <span>
               {progress.xp} / {rank.nextLevelXp} XP
             </span>
@@ -314,17 +314,17 @@ export function ProfileView({
         <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5 shadow-xs">
           <div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-              Dominio por asignatura
+              {t('profile.subjectMasteryTitle')}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Completa lecciones interactivas y simuladores para llenar tu radar STEM en las 4 áreas.
+              {t('profile.subjectMasteryDesc')}
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
             {/* 4-Axis Diamond Radar SVG */}
             <div className="sm:col-span-5 flex justify-center">
-              <svg viewBox="0 0 190 190" className="w-44 h-44" role="img" aria-label="Radar STEM de dominio en Física, Matemáticas, Química e Ingeniería">
+              <svg viewBox="0 0 190 190" className="w-44 h-44" role="img" aria-label={t('profile.subjectMasteryAria')}>
                 <polygon
                   points="95,24 166,95 95,166 24,95"
                   fill="none"

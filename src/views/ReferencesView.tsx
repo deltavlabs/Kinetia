@@ -62,10 +62,10 @@ export function ReferencesView({ onBack }: ReferencesViewProps) {
 
               <div className="space-y-1.5 text-xs">
                 <p className="text-slate-700 dark:text-slate-200">
-                  <span className="font-bold">Áreas cubiertas:</span> {ref.areas.join(', ')}
+                  <span className="font-bold">{t('references.areasLabel')}</span> {ref.areas.join(', ')}
                 </p>
                 <p className="text-slate-500 dark:text-slate-400 font-mono">
-                  Licencia / acceso: {ref.licenseNote}
+                  {t('references.licenseLabel')} {ref.licenseNote}
                 </p>
               </div>
             </div>
@@ -89,14 +89,10 @@ export function ReferencesView({ onBack }: ReferencesViewProps) {
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 p-5 sm:p-6 space-y-2.5">
         <div className="inline-flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
           <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-          <span>Créditos Educativos y Transparencia</span>
+          <span>{t('references.creditsTitle')}</span>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          Kinetia es una plataforma educativa independiente y gratuita. Todas las simulaciones numéricas (tiro parabólico
-          con arrastre cuadrático, circuitos de Ohm, ondas estacionarias, balance estequiométrico y gases ideales
-          PV = nRT) se ejecutan localmente en el navegador con fines pedagógicos. Las menciones a NASA, University of
-          Cambridge (NRICH / Isaac Physics), MIT OpenCourseWare, OpenStax, PhET Interactive Simulations y CERN corresponden
-          a referencias bibliográficas abiertas y no implican afiliación oficial ni patrocinio institucional.
+          {t('references.creditsBody')}
         </p>
       </div>
     </section>

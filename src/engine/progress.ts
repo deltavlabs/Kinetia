@@ -8,7 +8,6 @@ import type {
 } from '../types';
 
 export const STORAGE_KEY = 'kinetia_progress_v1';
-const LEGACY_KEY = 'engilab_progress_v1';
 
 export const XP_BY_DIFFICULTY: Record<Difficulty, number> = {
   facil: 50,
@@ -465,7 +464,7 @@ export function loadProgress(storage?: Storage): UserProgress {
     return createDefaultProgress('light');
   }
   try {
-    const raw = store.getItem(STORAGE_KEY) ?? store.getItem(LEGACY_KEY);
+    const raw = store.getItem(STORAGE_KEY);
     if (!raw) {
       const prefersDark =
         typeof window !== 'undefined' &&

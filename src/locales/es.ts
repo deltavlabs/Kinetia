@@ -728,6 +728,20 @@ export const es = {
   'admin.issuedCertsTitle': 'Certificados expedidos',
   'admin.noIssuedCerts': 'Aún no hay certificados registrados.',
   'admin.revokeCertBtn': 'Revocar ID',
+  'profile.nextLevelProgress': 'Progreso al siguiente nivel',
+  'profile.subjectMasteryTitle': 'Dominio por asignatura',
+  'profile.subjectMasteryDesc': 'Completa lecciones interactivas y simuladores para llenar tu radar STEM en las 4 áreas.',
+  'profile.subjectMasteryAria': 'Radar STEM de dominio en Física, Matemáticas, Química e Ingeniería',
+  'social.friendsCircleNote': 'Solo apareces tú y las personas que hayas añadido a tu círculo.',
+  'social.addFriendAria': 'Añadir a {name} como amigo',
+  'social.alreadyFriendAria': 'Ya es tu amigo',
+  'placement.questionCounter': 'Pregunta {current} de {total}',
+  'placement.noPressureNote': 'Responde sin presión: puedes cambiar de etapa en cualquier momento.',
+  'placement.dontKnow': 'No lo sé todavía',
+  'references.areasLabel': 'Áreas cubiertas:',
+  'references.licenseLabel': 'Licencia / acceso:',
+  'references.creditsTitle': 'Créditos Educativos y Transparencia',
+  'references.creditsBody': 'Kinetia es una plataforma educativa independiente y gratuita. Todas las simulaciones numéricas (tiro parabólico con arrastre cuadrático, circuitos de Ohm, ondas estacionarias, balance estequiométrico y gases ideales PV = nRT) se ejecutan localmente en el navegador con fines pedagógicos. Las menciones a NASA, University of Cambridge (NRICH / Isaac Physics), MIT OpenCourseWare, OpenStax, PhET Interactive Simulations y CERN corresponden a referencias bibliográficas abiertas y no implican afiliación oficial ni patrocinio institucional.',
 } as const;
 
 export type TranslationKey = keyof typeof es;

@@ -283,7 +283,7 @@ export function SocialView({
                         <button
                           type="button"
                           onClick={() => onAddFriend(player.username)}
-                          aria-label={`Añadir a ${player.displayName} como amigo`}
+                          aria-label={t('social.addFriendAria', { name: player.displayName })}
                           className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-sky-500 text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
                         >
                           <UserPlus className="w-4 h-4" />
@@ -291,7 +291,7 @@ export function SocialView({
                       )}
                       {!player.isCurrentUser && isFriend && (
                         <span
-                          aria-label="Ya es tu amigo"
+                          aria-label={t('social.alreadyFriendAria')}
                           className="p-2 text-emerald-600 dark:text-emerald-400"
                         >
                           <UserCheck className="w-4 h-4" />
@@ -316,7 +316,7 @@ export function SocialView({
                 {t('social.tabFriends', { count: socialState.friendIds.length })}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Solo apareces tú y las personas que hayas añadido a tu círculo.
+                {t('social.friendsCircleNote')}
               </p>
             </div>
 
@@ -349,8 +349,9 @@ export function SocialView({
                         <p className="text-sm font-extrabold text-slate-900 dark:text-white">
                           {player.xp} XP
                         </p>
-                        <p className="text-[11px] text-amber-600 dark:text-amber-400">
-                          {player.streakDays}d racha
+                        <p className="text-[11px] text-amber-600 dark:text-amber-400 inline-flex items-center gap-0.5 justify-end">
+                          <Flame className="w-3 h-3" aria-hidden="true" />
+                          {player.streakDays}d
                         </p>
                       </div>
 
