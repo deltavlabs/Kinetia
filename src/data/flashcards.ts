@@ -1,4 +1,5 @@
 import type { AcademicLevelId, SubjectId } from '../types';
+import type { LanguageCode } from '../locales/translations';
 import type { FlashcardItem } from './curriculumTypes';
 import { getCurriculumForLevel } from './curriculum';
 
@@ -466,11 +467,330 @@ export const FLASHCARDS: FlashcardItem[] = [
   },
 ];
 
-export function getFlashcards(levelId: AcademicLevelId, subjectId: SubjectId): FlashcardItem[] {
-  const curated = FLASHCARDS.filter((fc) => fc.levelId === levelId && fc.subjectId === subjectId);
-  if (curated.length > 0) return curated;
+const CURATED_FLASHCARDS_EN: Record<
+  string,
+  { topic: string; front: string; back: string; formula?: string }
+> = {
+  'fc-pri-m1': {
+    topic: 'Fractions',
+    front: 'What does the denominator (the bottom number) of a fraction indicate?',
+    back: 'It shows how many equal parts the whole has been divided into.',
+    formula: '\\frac{\\text{Numerator}}{\\text{Denominator}}',
+  },
+  'fc-pri-m2': {
+    topic: 'Geometry',
+    front: 'How many degrees are in a right angle and in a full turn?',
+    back: 'A right angle measures 90° (square corner) and a full turn measures 360°.',
+    formula: '\\text{Right} = 90^\\circ \\cdot \\text{Straight} = 180^\\circ \\cdot \\text{Full} = 360^\\circ',
+  },
+  'fc-pri-m3': {
+    topic: 'Area vs Perimeter',
+    front: 'How do the perimeter and area of a rectangle differ?',
+    back: 'The perimeter is the total length around the outer edge; the area is the inside surface (Base × Height).',
+    formula: '\\text{Area} = \\text{Base} \\times \\text{Height}',
+  },
+  'fc-pri-f1': {
+    topic: 'Solar System',
+    front: 'Why can an astronaut jump 6 times higher on the Moon?',
+    back: 'Because the Moon has less mass and its gravity (1.62 m/s²) pulls much less strongly than Earth.',
+  },
+  'fc-pri-f2': {
+    topic: 'Sound',
+    front: 'What distinguishes a loud sound wave from a soft one?',
+    back: 'Its amplitude (height): taller waves sound louder; more closely spaced waves sound higher-pitched.',
+  },
+  'fc-pri-f3': {
+    topic: 'Electricity',
+    front: 'Why do electrical wires have copper inside and plastic outside?',
+    back: 'Copper conducts electricity easily while plastic acts as a protective insulator.',
+  },
+  'fc-pri-q1': {
+    topic: 'States of Matter',
+    front: 'What happens to the particles of a solid when you heat it?',
+    back: 'They move faster, spread apart, and transition into a liquid and then into a gas.',
+  },
+  'fc-pri-q2': {
+    topic: 'Molecules',
+    front: 'Which atoms make up a water molecule H₂O?',
+    back: '2 Hydrogen (H) atoms bonded to 1 Oxygen (O) atom.',
+    formula: '2\\text{ H} + 1\\text{ O} \\rightarrow \\text{H}_2\\text{O}',
+  },
+  'fc-pri-q3': {
+    topic: 'Mixtures & Reactions',
+    front: 'What happens when you mix vinegar and baking soda?',
+    back: 'A chemical reaction releases bubbles of carbon dioxide gas (CO₂).',
+    formula: '\\text{Acid} + \\text{Baking Soda} \\rightarrow \\text{CO}_2\\text{ Gas} + \\text{Water}',
+  },
+  'fc-pri-e1': {
+    topic: 'Simple Machines',
+    front: 'How can a light child lift an adult on a seesaw (lever)?',
+    back: 'By sitting much farther from the pivot (fulcrum) than the adult, multiplying the turning force.',
+    formula: 'W_1 \\times d_1 = W_2 \\times d_2',
+  },
+  'fc-pri-e2': {
+    topic: 'Structures',
+    front: 'Why are bridges and towers like the Eiffel Tower filled with triangles?',
+    back: 'Because a triangle is the only rigid polygon that resists deformation by spreading loads without bending.',
+    formula: '\\text{Triangle} = \\text{rigid and lightweight frame}',
+  },
+  'fc-pri-e3': {
+    topic: 'Electric Circuits',
+    front: 'How must an LED be connected to a battery so that it lights up?',
+    back: 'The long leg (+) goes to the positive terminal and the short leg (−) goes to the negative terminal in a closed loop.',
+    formula: '\\text{Long leg } (+) \\rightarrow +\\text{ battery} \\cdot \\text{Short leg } (-) \\rightarrow -\\text{ battery}',
+  },
+  'fc-pri-e4': {
+    topic: 'Robotics',
+    front: 'Which part of a robot corresponds to our senses and which to our muscles?',
+    back: 'Sensors detect light, distance, or touch (senses) and motors execute movement (muscles).',
+    formula: '\\text{Sensors} \\rightarrow \\text{Controller} \\rightarrow \\text{Motors}',
+  },
+  'fc-eso-m1': {
+    topic: 'Equations',
+    front: 'What is the golden rule for isolating an unknown in an equation?',
+    back: 'Preserve balance by applying the exact same inverse operation to both sides of the equals sign.',
+    formula: 'ax + b = c \\Rightarrow x = \\frac{c - b}{a}',
+  },
+  'fc-eso-m2': {
+    topic: 'Functions',
+    front: 'Where is the vertex of a parabola $f(x) = ax^2 + bx + c$ located?',
+    back: 'At $x = -b/(2a)$, the exact point where the curve turns from decreasing to increasing (or vice versa).',
+    formula: 'x_{\\text{vertex}} = -\\frac{b}{2a}',
+  },
+  'fc-eso-m3': {
+    topic: 'Probability',
+    front: 'How is probability calculated using Laplace’s Rule?',
+    back: 'By dividing the number of favorable outcomes by the total number of equally likely outcomes.',
+    formula: 'P(A) = \\frac{\\text{Favorable}}{\\text{Total Possible}}',
+  },
+  'fc-eso-f1': {
+    topic: "Newton's Laws",
+    front: "What does Newton's Second Law relate?",
+    back: 'The net force on a body equals the product of its mass and the acceleration it produces.',
+    formula: '\\sum F = m \\cdot a',
+  },
+  'fc-eso-f2': {
+    topic: "Ohm's Law",
+    front: 'How do you calculate the current-limiting resistor for an LED?',
+    back: 'Subtract the LED forward voltage from the supply voltage and divide by the desired current in amperes.',
+    formula: 'R = \\frac{V_{\\text{bat}} - V_{\\text{LED}}}{I}',
+  },
+  'fc-eso-f3': {
+    topic: 'Energy',
+    front: 'What happens to kinetic energy if you double the speed?',
+    back: 'It quadruples (×4), because kinetic energy depends on the square of the speed.',
+    formula: 'E_k = \\frac{1}{2} m v^2',
+  },
+  'fc-eso-q1': {
+    topic: 'Periodic Table',
+    front: 'What does the atomic number $Z$ represent?',
+    back: 'The number of protons in the nucleus; it uniquely identifies each chemical element.',
+    formula: 'Z = \\text{Protons} \\cdot A = \\text{Protons} + \\text{Neutrons}',
+  },
+  'fc-eso-q2': {
+    topic: 'Chemical Bonding',
+    front: 'What is the difference between ionic and covalent bonding?',
+    back: 'Covalent bonds share electrons (nonmetal + nonmetal); ionic bonds transfer electrons forming opposite ions (metal + nonmetal).',
+  },
+  'fc-eso-q3': {
+    topic: 'Chemical Reactions',
+    front: "What does Lavoisier's Law of Conservation of Mass state?",
+    back: 'In a closed chemical reaction, total mass and the number of atoms of each element are strictly conserved.',
+    formula: '2\\text{ H}_2 + \\text{O}_2 \\rightarrow 2\\text{ H}_2\\text{O}',
+  },
+  'fc-eso-e1': {
+    topic: 'Mechanisms',
+    front: 'How is the gear ratio $i$ between two meshed gears calculated?',
+    back: 'It is the ratio of driver gear teeth $Z_1$ to driven gear teeth $Z_2$ (equal to $\\omega_2 / \\omega_1$).',
+    formula: 'i = \\frac{\\omega_2}{\\omega_1} = \\frac{Z_1}{Z_2}',
+  },
+  'fc-eso-e2': {
+    topic: 'DC Electricity',
+    front: 'How does total resistance behave in series versus parallel circuits?',
+    back: 'In series resistances add directly ($R_{\\text{eq}} = R_1 + R_2$); in parallel the equivalent resistance is always smaller than the smallest branch.',
+    formula: 'R_{\\text{ser}} = R_1 + R_2 \\cdot R_{\\text{par}} = \\frac{R_1 R_2}{R_1 + R_2}',
+  },
+  'fc-eso-e3': {
+    topic: 'Structures',
+    front: 'How do tension and compression stresses differ in a structural bar?',
+    back: 'Tension pulls and stretches the bar (bridge cables); compression pushes and shortens it (columns).',
+    formula: '\\sigma = \\frac{F}{A}',
+  },
+  'fc-eso-e4': {
+    topic: 'Digital Electronics',
+    front: 'What output does an AND logic gate produce compared to an OR gate?',
+    back: 'AND outputs 1 only when ALL inputs are 1; OR outputs 1 when AT LEAST ONE input is 1.',
+    formula: '\\text{AND}: A\\cdot B \\cdot \\text{OR}: A + B',
+  },
+  'fc-bac-m1': {
+    topic: 'Derivatives',
+    front: 'What is the geometric interpretation of the derivative $f\'(x_0)$?',
+    back: 'It is the exact slope of the line tangent to the graph at point $x_0$.',
+    formula: '\\frac{d}{dx}(x^n) = n x^{n-1}',
+  },
+  'fc-bac-m2': {
+    topic: 'Vectors',
+    front: 'What does it mean when the dot product $u \\cdot v$ equals 0?',
+    back: 'That the nonzero vectors $u$ and $v$ are perpendicular (form a 90° angle).',
+    formula: 'u \\cdot v = u_x v_x + u_y v_y = |u||v|\\cos(\\alpha)',
+  },
+  'fc-bac-m3': {
+    topic: 'Matrices',
+    front: 'What is the necessary and sufficient condition for a square matrix to be invertible?',
+    back: 'Its determinant must be nonzero ($\\det(A) \\neq 0$).',
+    formula: '\\det\\begin{pmatrix}a & b\\\\ c & d\\end{pmatrix} = ad - bc',
+  },
+  'fc-bac-f1': {
+    topic: 'Gravitation',
+    front: 'How is the escape velocity from a planet surface expressed?',
+    back: 'By equating kinetic energy with the magnitude of gravitational potential energy: $v_{\\text{esc}} = \\sqrt{2GM/R}$.',
+    formula: 'v_{\\text{esc}} = \\sqrt{\\frac{2GM}{R}}',
+  },
+  'fc-bac-f2': {
+    topic: 'Waves & Optics',
+    front: 'What phase difference $\\Delta\\phi$ produces complete destructive interference between two coherent waves?',
+    back: 'An odd multiple of $\\pi$ radians (180°), where every crest meets an opposite trough.',
+    formula: '\\Delta\\phi = (2n + 1)\\pi \\quad | \\quad v = \\lambda f',
+  },
+  'fc-bac-f3': {
+    topic: 'Modern Physics',
+    front: 'How is the maximum kinetic energy calculated in the photoelectric effect?',
+    back: 'By subtracting the metal work function $\\Phi$ from the incident photon energy $h f$.',
+    formula: 'E_{k,\\max} = h f - \\Phi',
+  },
+  'fc-bac-q1': {
+    topic: 'Stoichiometry',
+    front: 'How do you identify the limiting reactant in a reaction?',
+    back: 'Divide the initial moles of each reactant by its stoichiometric coefficient: the smallest ratio is the limiting reactant.',
+    formula: 'n = \\frac{m}{M}',
+  },
+  'fc-bac-q2': {
+    topic: 'Acid-Base',
+    front: 'What relationship do $\\text{pH}$ and $\\text{pOH}$ satisfy in water at $25\\,^\\circ\\text{C}$?',
+    back: 'They sum to exactly 14, and each pH unit represents a factor of 10 in $[\\text{H}_3\\text{O}^+]$.',
+    formula: '\\text{pH} = -\\log_{10}[\\text{H}_3\\text{O}^+] \\quad | \\quad \\text{pH} + \\text{pOH} = 14',
+  },
+  'fc-bac-q3': {
+    topic: 'Equilibrium',
+    front: 'Which variable is the only one capable of changing the numerical value of $K_c$?',
+    back: 'Temperature. Neither pressure changes nor catalysts alter the equilibrium constant.',
+    formula: 'K_p = K_c (RT)^{\\Delta n}',
+  },
+  'fc-bac-e1': {
+    topic: 'Materials Testing',
+    front: "What does Hooke's Law relate in the elastic region of a tensile test?",
+    back: 'Normal stress $\\sigma$ is proportional to unit strain $\\varepsilon$ through Young’s modulus $E$.',
+    formula: '\\sigma = E \\cdot \\varepsilon \\quad | \\quad \\varepsilon = \\frac{\\Delta L}{L_0}',
+  },
+  'fc-bac-e2': {
+    topic: 'Boolean Algebra',
+    front: "What do De Morgan's Laws state for simplifying digital circuits?",
+    back: 'The negation of a product is the sum of negations, and the negation of a sum is the product of negations.',
+    formula: '\\overline{A\\cdot B} = \\overline{A} + \\overline{B} \\quad | \\quad \\overline{A+B} = \\overline{A}\\cdot\\overline{B}',
+  },
+  'fc-bac-e3': {
+    topic: 'Engineering Thermodynamics',
+    front: 'What is the maximum theoretical efficiency of a heat engine operating between $T_h$ and $T_c$?',
+    back: 'The Carnot efficiency: $1 - T_c / T_h$, with both temperatures strictly expressed in Kelvin (K).',
+    formula: '\\eta_{\\text{Carnot}} = 1 - \\frac{T_c}{T_h}\\;(\\text{in K})',
+  },
+  'fc-bac-e4': {
+    topic: 'Control Systems',
+    front: 'What is the transfer function of a closed loop with negative feedback?',
+    back: '$M(s) = G(s) / (1 + G(s)H(s))$, reducing sensitivity to external disturbances.',
+    formula: 'M(s) = \\frac{G(s)}{1 + G(s)H(s)}',
+  },
+  'fc-uni-m1': {
+    topic: 'Multivariable Calculus',
+    front: 'Which direction does the gradient vector $\\nabla f$ always point toward?',
+    back: 'The direction of steepest ascent of $f$, always orthogonal to level curves or level surfaces.',
+    formula: '\\nabla f = \\left(\\frac{\\partial f}{\\partial x}, \\frac{\\partial f}{\\partial y}, \\frac{\\partial f}{\\partial z}\\right)',
+  },
+  'fc-uni-m2': {
+    topic: 'Linear Algebra',
+    front: 'What equation do eigenvalues $\\lambda$ and eigenvectors $v$ of matrix $A$ satisfy?',
+    back: '$A v = \\lambda v$, where eigenvalues are found from the characteristic polynomial $\\det(A - \\lambda I) = 0$.',
+    formula: '\\det(A - \\lambda I) = 0',
+  },
+  'fc-uni-m3': {
+    topic: 'Numerical Methods',
+    front: 'What is the Newton-Raphson iteration formula for solving $f(x) = 0$?',
+    back: 'It uses the tangent line root to achieve quadratic convergence near simple roots.',
+    formula: 'x_{n+1} = x_n - \\frac{f(x_n)}{f\'(x_n)}',
+  },
+  'fc-uni-f1': {
+    topic: 'Thermodynamics',
+    front: 'What do the First Law of Thermodynamics and Carnot efficiency express?',
+    back: 'Internal energy change equals heat added minus work done ($\\Delta U = Q - W$), and no heat engine exceeds $\\eta = 1 - T_c/T_h$.',
+    formula: 'PV = nRT \\;|\\; dU = \\delta Q - P\\,dV \\;|\\; \\eta = 1 - \\frac{T_c}{T_h}',
+  },
+  'fc-uni-f2': {
+    topic: "Maxwell's Equations",
+    front: "How did Maxwell's equations predict the speed of light $c$?",
+    back: 'Coupling Faraday’s law with the displacement current yielded an electromagnetic wave speed $c = 1/\\sqrt{\\mu_0 \\varepsilon_0}$.',
+    formula: 'c = \\frac{1}{\\sqrt{\\mu_0\\varepsilon_0}} \\approx 3\\times 10^8\\text{ m/s}',
+  },
+  'fc-uni-f3': {
+    topic: 'Quantum Mechanics',
+    front: "What does Heisenberg's Uncertainty Principle state?",
+    back: 'The product of position and momentum standard deviations cannot be smaller than $\\hbar / 2$.',
+    formula: '\\Delta x \\cdot \\Delta p \\ge \\frac{\\hbar}{2}',
+  },
+  'fc-uni-q1': {
+    topic: 'Physical Chemistry',
+    front: 'How does Gibbs free energy $\\Delta G$ determine spontaneity at constant $P$ and $T$?',
+    back: 'If $\\Delta G = \\Delta H - T\\Delta S < 0$ the process is spontaneous; at equilibrium $\\Delta G = 0$ and $\\Delta G^\\circ = -RT\\ln K$.',
+    formula: '\\Delta G = \\Delta H - T\\Delta S',
+  },
+  'fc-uni-q2': {
+    topic: 'Chemical Kinetics',
+    front: 'What does the Arrhenius equation describe?',
+    back: 'The exponential dependence of the rate constant $k$ on activation energy $E_a$ and absolute temperature $T$.',
+    formula: 'k = A e^{-E_a / RT}',
+  },
+  'fc-uni-q3': {
+    topic: 'Electrochemistry',
+    front: 'How are standard cell potential $E^\\circ$ and $\\Delta G^\\circ$ related?',
+    back: '$\\Delta G^\\circ = -n F E^\\circ$; a positive cell potential indicates a spontaneous redox reaction.',
+    formula: 'E = E^\\circ - \\frac{RT}{nF}\\ln(Q)',
+  },
+  'fc-uni-i1': {
+    topic: 'Structural Mechanics',
+    front: 'How does Navier’s flexure formula compute normal stress in a beam under bending?',
+    back: 'Proportional to bending moment $M$ and distance $y$ from the neutral axis, divided by moment of inertia $I$.',
+    formula: '\\sigma = \\frac{M y}{I} \\quad | \\quad P_{\\text{cr}} = \\frac{\\pi^2 E I}{L^2}',
+  },
+  'fc-uni-i2': {
+    topic: 'PID Control',
+    front: 'What does each term (P, I, D) contribute in a closed control loop?',
+    back: 'P reacts to present error, I eliminates steady-state error, and D anticipates trends and damps oscillations.',
+    formula: 'u(t) = K_p e + K_i\\int e\\,dt + K_d\\frac{de}{dt}',
+  },
+  'fc-uni-i3': {
+    topic: 'Aerodynamics',
+    front: 'What does the aerodynamic lift force of an airfoil depend on?',
+    back: 'Dynamic pressure $\\frac{1}{2}\\rho v^2$, wing reference area $S$, and lift coefficient $C_L$.',
+    formula: 'L = \\frac{1}{2}\\rho v^2 S C_L',
+  },
+};
 
-  const subject = getCurriculumForLevel(levelId).find((s) => s.id === subjectId);
+export function getFlashcards(
+  levelId: AcademicLevelId,
+  subjectId: SubjectId,
+  lang: LanguageCode = 'es'
+): FlashcardItem[] {
+  const curated = FLASHCARDS.filter((fc) => fc.levelId === levelId && fc.subjectId === subjectId);
+  if (curated.length > 0) {
+    if (lang === 'en') {
+      return curated.map((fc) => {
+        const en = CURATED_FLASHCARDS_EN[fc.id];
+        return en ? { ...fc, ...en } : fc;
+      });
+    }
+    return curated;
+  }
+
+  const subject = getCurriculumForLevel(levelId, lang).find((s) => s.id === subjectId);
   if (!subject) return [];
 
   const synthesized: FlashcardItem[] = [];
@@ -480,8 +800,11 @@ export function getFlashcards(levelId: AcademicLevelId, subjectId: SubjectId): F
         id: `fc-auto-${lesson.id}`,
         levelId,
         subjectId,
-        topic: branch.title.replace(/^Tema\s+\d+:\s*/i, ''),
-        front: `¿Cuál es la idea clave y expresión principal de "${lesson.title}"?`,
+        topic: branch.title.replace(/^(?:Tema|Topic)\s+\d+:\s*/i, ''),
+        front:
+          lang === 'en'
+            ? `What is the key idea and main expression of "${lesson.title}"?`
+            : `¿Cuál es la idea clave y expresión principal de "${lesson.title}"?`,
         back: `${lesson.summary} ${lesson.conceptSteps[0] ?? ''}`.trim(),
         formula: lesson.formula,
       });

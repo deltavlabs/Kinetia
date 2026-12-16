@@ -8,11 +8,16 @@ import { MathFormula } from './MathFormula';
 interface FormulaSheetViewProps {
   levelId: AcademicLevelId;
   subjectId: SubjectId;
+  hideFallbackNotice?: boolean;
 }
 
-export const FormulaSheetView: React.FC<FormulaSheetViewProps> = ({ levelId, subjectId }) => {
-  const { t, subjectName, stageText } = useLanguage();
-  const sheet = getFormulaSheet(levelId, subjectId);
+export const FormulaSheetView: React.FC<FormulaSheetViewProps> = ({
+  levelId,
+  subjectId,
+  hideFallbackNotice = false,
+}) => {
+  const { lang, t, subjectName, stageText } = useLanguage();
+  const sheet = getFormulaSheet(levelId, subjectId, lang);
 
   const handlePrint = () => {
     window.print();
@@ -27,7 +32,7 @@ export const FormulaSheetView: React.FC<FormulaSheetViewProps> = ({ levelId, sub
             <p className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
               {t('courses.formulaSheetEyebrow')}
             </p>
-            <ContentFallbackNotice />
+            {!(hideFallbackNotice || sheet.isBilingual) && <ContentFallbackNotice />}
           </div>
           <h3 className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">
             {t('courses.tabFormulas')} — {subjectName(subjectId)} ({stageText(levelId).shortLabel})

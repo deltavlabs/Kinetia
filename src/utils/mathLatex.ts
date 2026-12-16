@@ -175,6 +175,10 @@ const KNOWN_UNIT_SLASHES = new Set([
   'kg/m^{3}',
   'g/cm^{3}',
   'W/m^{2}',
+  'kJ/mol',
+  'kcal/mol',
+  'L/mol',
+  'mol/s',
 ]);
 
 function convertUnicodeSuperSub(input: string): string {
@@ -229,6 +233,153 @@ function convertSquareRoots(input: string): string {
   return out;
 }
 
+function extractBalancedForward(str: string, openIdx: number): number {
+  const openCh = str[openIdx];
+  const closeCh = openCh === '{' ? '}' : openCh === '(' ? ')' : ']';
+  let depth = 0;
+  for (let i = openIdx; i < str.length; i++) {
+    if (str[i] === openCh) depth += 1;
+    else if (str[i] === closeCh) {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+function maskTextMacros(input: string): { masked: string; restore: (s: string) => string } {
+  const blocks: string[] = [];
+  let out = '';
+  let i = 0;
+  const macros = ['\\text{', '\\mathrm{', '\\operatorname{'];
+  while (i < input.length) {
+    const matchedMacro = macros.find((m) => input.startsWith(m, i));
+    if (matchedMacro) {
+      const braceStart = i + matchedMacro.length - 1;
+      const braceEnd = extractBalancedForward(input, braceStart);
+      if (braceEnd !== -1) {
+        const idx = blocks.length;
+        blocks.push(input.slice(i, braceEnd + 1));
+        out += `\u0000TBLK${idx}\u0000`;
+        i = braceEnd + 1;
+        continue;
+      }
+    }
+    out += input[i];
+    i += 1;
+  }
+  return {
+    masked: out,
+    restore: (s: string) => s.replace(/\u0000TBLK(\d+)\u0000/g, (_, idx) => blocks[Number(idx)] ?? ''),
+  };
+}
+
+function findLeftOperandStart(str: string, beforeSlashIdx: number): number {
+  let i = beforeSlashIdx;
+  while (i >= 0 && str[i] === ' ') i--;
+  if (i < 0) return -1;
+
+  let end = i;
+  while (i >= 0) {
+    const ch = str[i];
+    if (ch === '}' || ch === ')') {
+      const openCh = ch === '}' ? '{' : '(';
+      let depth = 1;
+      i--;
+      while (i >= 0 && depth > 0) {
+        if (str[i] === ch) depth++;
+        else if (str[i] === openCh) depth--;
+        i--;
+      }
+      if (depth !== 0) return -1;
+      // If we just closed a brace/paren, check if there's an attached prefix like \frac, \sqrt, E_, f(x), \sin
+      continue;
+    }
+    if (ch === '{' || ch === '(' || ch === '[' || ch === ' ') {
+      // Check if preceding chars are part of a LaTeX macro like \frac or if this is a hard boundary
+      break;
+    }
+    if ('=+-*<>≤≥,;|'.includes(ch)) {
+      break;
+    }
+    if (ch === '\u0000') {
+      // Include placeholder \u0000TBLK0\u0000 ONLY if it's a subscript/superscript attachment like Q_{\u0000TBLK0\u0000}
+      // At top level (outside {}), don't merge standalone \text blocks
+      const prevNull = str.lastIndexOf('\u0000', i - 1);
+      if (prevNull === -1) break;
+      i = prevNull - 1;
+      continue;
+    }
+    // Check for multi-char LaTeX binary operators like \cdot, \times, \pm, \approx, \Rightarrow right before
+    if (ch === '\\') {
+      const cmd = str.slice(i, end + 1).match(/^\\[a-zA-Z]+/)?.[0] ?? '';
+      if (
+        ['\\cdot', '\\times', '\\pm', '\\mp', '\\approx', '\\equiv', '\\le', '\\ge', '\\neq', '\\rightarrow', '\\Rightarrow', '\\quad', '\\;'].includes(
+          cmd
+        )
+      ) {
+        break;
+      }
+      i--;
+      break;
+    }
+    i--;
+  }
+  const start = i + 1;
+  return start <= end ? start : -1;
+}
+
+function findRightOperandEnd(str: string, afterSlashIdx: number): number {
+  let i = afterSlashIdx;
+  while (i < str.length && str[i] === ' ') i++;
+  if (i >= str.length) return -1;
+
+  const start = i;
+  while (i < str.length) {
+    const ch = str[i];
+    if (ch === '{' || ch === '(') {
+      // Only consume '(' if at start of right operand or immediately attached to an identifier/command like f(x) or \sin(x)
+      if (ch === '(' && i > start && '+-*= '.includes(str[i - 1])) break;
+      const closeIdx = extractBalancedForward(str, i);
+      if (closeIdx === -1) return -1;
+      i = closeIdx + 1;
+      continue;
+    }
+    if (ch === '}' || ch === ')' || ch === ']' || ch === ' ') {
+      break;
+    }
+    if ('=+-*<>≤≥,;|'.includes(ch)) {
+      break;
+    }
+    if (ch === '\u0000') {
+      const nextNull = str.indexOf('\u0000', i + 1);
+      if (nextNull === -1) break;
+      i = nextNull + 1;
+      continue;
+    }
+    if (ch === '\\') {
+      const cmd = str.slice(i).match(/^\\[a-zA-Z]+/)?.[0] ?? '';
+      if (
+        ['\\cdot', '\\times', '\\pm', '\\mp', '\\approx', '\\equiv', '\\le', '\\ge', '\\neq', '\\rightarrow', '\\Rightarrow', '\\quad', '\\;'].includes(
+          cmd
+        )
+      ) {
+        break;
+      }
+    }
+    i++;
+  }
+  return i > start ? i - 1 : -1;
+}
+
+function stripSingleOuterParens(expr: string): string {
+  const trimmed = expr.trim();
+  if (!trimmed.startsWith('(') || !trimmed.endsWith(')')) return trimmed;
+  return extractBalancedForward(trimmed, 0) === trimmed.length - 1
+    ? trimmed.slice(1, -1).trim()
+    : trimmed;
+}
+
 /**
  * Extracts a balanced parenthesized group or single math operand before/after a `/`
  * and turns algebraic divisions into `\frac{num}{den}` while preserving physical units.
@@ -236,35 +387,52 @@ function convertSquareRoots(input: string): string {
 function convertAlgebraicFractions(input: string): string {
   if (!input.includes('/')) return input;
 
-  // Match simple & parenthesized numerator / denominator pairs:
-  // e.g. "(a + b) / (c + d)", "Q_{\text{enc}} / \varepsilon_{0}", "T_{c} / T_{h}", "2GM / r", "1 / 2"
-  const atomPattern =
-    '(?:\\([^()]+\\)|\\\\[a-zA-Z]+(?:\\{[^}]*\\})*(?:_\\{[^}]+\\}|\\^\\{[^}]+\\})*|[A-Za-z0-9]+(?:_\\{[^}]+\\}|\\^\\{[^}]+\\}|_[A-Za-z0-9]|\\^[A-Za-z0-9])*)';
-  const fracRe = new RegExp(`(${atomPattern})\\s*\\/\\s*(${atomPattern})`, 'g');
-
   let out = input;
-  for (let pass = 0; pass < 3; pass++) {
-    const next = out.replace(fracRe, (full, rawNum: string, rawDen: string) => {
+  for (let pass = 0; pass < 4; pass++) {
+    let changed = false;
+    let searchFrom = 0;
+    while (searchFrom < out.length) {
+      const slashIdx = out.indexOf('/', searchFrom);
+      if (slashIdx === -1) break;
+
+      const start = findLeftOperandStart(out, slashIdx - 1);
+      const end = findRightOperandEnd(out, slashIdx + 1);
+      if (start === -1 || end === -1) {
+        searchFrom = slashIdx + 1;
+        continue;
+      }
+
+      const rawNum = out.slice(start, slashIdx).trim();
+      const rawDen = out.slice(slashIdx + 1, end + 1).trim();
       const compactKey = `${rawNum}/${rawDen}`.replace(/\s+/g, '');
-      if (KNOWN_UNIT_SLASHES.has(compactKey) || KNOWN_UNIT_SLASHES.has(compactKey.toLowerCase())) {
-        return full;
-      }
-      // Avoid converting Spanish prose slashes like "sí/no", "entrada/salida", "primaria/eso"
-      if (
+
+      const isStandaloneMask =
+        (rawNum.startsWith('\u0000TBLK') && rawNum.endsWith('\u0000')) ||
+        (rawDen.startsWith('\u0000TBLK') && rawDen.endsWith('\u0000'));
+      const isProseWords =
         /^[a-zA-ZáéíóúñÁÉÍÓÚÑ]{4,}$/.test(rawNum) &&
-        /^[a-zA-ZáéíóúñÁÉÍÓÚÑ]{4,}$/.test(rawDen) &&
-        !rawNum.startsWith('\\')
+        /^[a-zA-ZáéíóúñÁÉÍÓÚÑ]{4,}$/.test(rawDen);
+
+      if (
+        !rawNum ||
+        !rawDen ||
+        isStandaloneMask ||
+        isProseWords ||
+        KNOWN_UNIT_SLASHES.has(compactKey) ||
+        KNOWN_UNIT_SLASHES.has(compactKey.toLowerCase())
       ) {
-        return full;
+        searchFrom = slashIdx + 1;
+        continue;
       }
-      const cleanNum =
-        rawNum.startsWith('(') && rawNum.endsWith(')') ? rawNum.slice(1, -1).trim() : rawNum.trim();
-      const cleanDen =
-        rawDen.startsWith('(') && rawDen.endsWith(')') ? rawDen.slice(1, -1).trim() : rawDen.trim();
-      return `\\frac{${cleanNum}}{${cleanDen}}`;
-    });
-    if (next === out) break;
-    out = next;
+
+      const cleanNum = stripSingleOuterParens(rawNum);
+      const cleanDen = stripSingleOuterParens(rawDen);
+      const replacement = `\\frac{${cleanNum}}{${cleanDen}}`;
+      out = out.slice(0, start) + replacement + out.slice(end + 1);
+      changed = true;
+      searchFrom = start + replacement.length;
+    }
+    if (!changed) break;
   }
   return out;
 }
@@ -323,6 +491,10 @@ export function normalizeToLatex(rawInput: string): string {
     }
   }
 
+  // Protect \text{...}, \mathrm{...}, \operatorname{...} before function & fraction normalization
+  const { masked, restore } = maskTextMacros(out);
+  out = masked;
+
   // Standard mathematical operators (when not already escaped with \)
   const mathFunctions = ['sin', 'cos', 'tan', 'csc', 'sec', 'cot', 'arcsin', 'arccos', 'arctan', 'ln', 'log', 'lim', 'det', 'exp'];
   for (const fn of mathFunctions) {
@@ -338,7 +510,8 @@ export function normalizeToLatex(rawInput: string): string {
   // Convert algebraic fractions a / b -> \frac{a}{b} (unless already using \frac exclusively without /)
   out = convertAlgebraicFractions(out);
 
-  // Clean up redundant whitespace
+  // Restore protected text macros and clean up redundant whitespace
+  out = restore(out);
   out = out.replace(/\s{2,}/g, ' ').trim();
 
   return out;
@@ -366,11 +539,12 @@ export function parseMathTextSegments(input: string): MathTextSegment[] {
   let match: RegExpExecArray | null;
 
   while ((match = explicitRegex.exec(input)) !== null) {
-    // Guard against plain currency like "$10 y $20": if the match starts with a digit and has spaces+words
+    // Guard against plain currency like "$10 y $20": if the match starts with a digit and has spaces+words without math operators
     const inlineCandidate = match[2];
     if (
       inlineCandidate !== undefined &&
-      /^\d[\d.,]*\s+[a-záéíóúñ]{2,}/i.test(inlineCandidate.trim())
+      /^\d[\d.,]*\s+[a-záéíóúñ]{2,}/i.test(inlineCandidate.trim()) &&
+      !/[=\\^_/·×<>≤≥+−-]/.test(inlineCandidate)
     ) {
       continue;
     }

@@ -198,8 +198,8 @@ export function CoursesView({
   }, [activeBranch, activeLessonId]);
 
   const subjectFlashcards = useMemo(
-    () => getFlashcards(progress.academicLevel, currentSubject.id),
-    [progress.academicLevel, currentSubject.id]
+    () => getFlashcards(progress.academicLevel, currentSubject.id, lang),
+    [progress.academicLevel, currentSubject.id, lang]
   );
 
   const handleSelectSubject = (id: SubjectId) => {
@@ -397,7 +397,7 @@ export function CoursesView({
                       onToggleFavoriteLesson({
                         lessonId: activeLesson.id,
                         title: activeLesson.title,
-                        subtitle: `${parentSubject.title} · ${activeBranch.title}`,
+                        subtitle: `${parentSubjectLabel} · ${localizedBranchTitle}`,
                         levelId: progress.academicLevel,
                         subjectId: activeBranch.subjectId,
                         branchId: activeBranch.id,
@@ -754,12 +754,14 @@ export function CoursesView({
           <FormulaSheetView
             levelId={progress.academicLevel}
             subjectId={currentSubject.id}
+            hideFallbackNotice={Boolean(currentSubject.isBilingual)}
           />
         ) : subjectViewMode === 'flashcards' ? (
           <FlashcardsDeck
             cards={subjectFlashcards}
             subjectTitle={currentSubjectLabel}
             levelLabel={stageMeta.shortLabel}
+            hideFallbackNotice={Boolean(currentSubject.isBilingual)}
           />
         ) : (
           <div className="space-y-5">

@@ -1,14 +1,14 @@
 import type { LanguageCode } from '../../locales/translations';
 import type { AcademicLevelId, LabId, SubjectId } from '../../types';
 import type { SubjectCourse } from '../curriculumTypes';
-import { MATH_COURSES_BY_LEVEL } from './math';
-import { PHYSICS_COURSES_BY_LEVEL } from './physics';
-import { CHEMISTRY_COURSES_BY_LEVEL } from './chemistry';
-import { ENGINEERING_COURSES_BY_LEVEL } from './engineering';
+import { getMathCoursesByLevel } from './math';
+import { getPhysicsCoursesByLevel } from './physics';
+import { getChemistryCoursesByLevel } from './chemistry';
+import { getEngineeringCoursesByLevel } from './engineering';
 import { getComputerScienceCoursesByLevel } from './computerScience';
-import { ELECTRONICS_COURSES_BY_LEVEL } from './electronics';
+import { getElectronicsCoursesByLevel } from './electronics';
 import { getAerospaceCoursesByLevel } from './aerospace';
-import { DATA_SCIENCE_COURSES_BY_LEVEL } from './dataScience';
+import { getDataScienceCoursesByLevel } from './dataScience';
 
 export interface SubjectDirectoryMeta {
   id: SubjectId;
@@ -102,45 +102,51 @@ function compactCourses(list: (SubjectCourse | undefined)[]): SubjectCourse[] {
 }
 
 function buildCoursesMapForLang(lang: LanguageCode): Record<AcademicLevelId, SubjectCourse[]> {
+  const math = getMathCoursesByLevel(lang);
+  const phys = getPhysicsCoursesByLevel(lang);
+  const chem = getChemistryCoursesByLevel(lang);
+  const eng = getEngineeringCoursesByLevel(lang);
   const cs = getComputerScienceCoursesByLevel(lang);
+  const elec = getElectronicsCoursesByLevel(lang);
   const aero = getAerospaceCoursesByLevel(lang);
+  const ds = getDataScienceCoursesByLevel(lang);
   return {
     primaria: compactCourses([
-      MATH_COURSES_BY_LEVEL.primaria,
-      PHYSICS_COURSES_BY_LEVEL.primaria,
-      CHEMISTRY_COURSES_BY_LEVEL.primaria,
-      ENGINEERING_COURSES_BY_LEVEL.primaria,
+      math.primaria,
+      phys.primaria,
+      chem.primaria,
+      eng.primaria,
       cs.primaria,
       aero.primaria,
     ]),
     secundaria: compactCourses([
-      MATH_COURSES_BY_LEVEL.secundaria,
-      PHYSICS_COURSES_BY_LEVEL.secundaria,
-      CHEMISTRY_COURSES_BY_LEVEL.secundaria,
-      ENGINEERING_COURSES_BY_LEVEL.secundaria,
+      math.secundaria,
+      phys.secundaria,
+      chem.secundaria,
+      eng.secundaria,
       cs.secundaria,
-      ELECTRONICS_COURSES_BY_LEVEL.secundaria,
+      elec.secundaria,
       aero.secundaria,
     ]),
     bachillerato: compactCourses([
-      MATH_COURSES_BY_LEVEL.bachillerato,
-      PHYSICS_COURSES_BY_LEVEL.bachillerato,
-      CHEMISTRY_COURSES_BY_LEVEL.bachillerato,
-      ENGINEERING_COURSES_BY_LEVEL.bachillerato,
+      math.bachillerato,
+      phys.bachillerato,
+      chem.bachillerato,
+      eng.bachillerato,
       cs.bachillerato,
-      ELECTRONICS_COURSES_BY_LEVEL.bachillerato,
+      elec.bachillerato,
       aero.bachillerato,
-      DATA_SCIENCE_COURSES_BY_LEVEL.bachillerato,
+      ds.bachillerato,
     ]),
     universidad: compactCourses([
-      MATH_COURSES_BY_LEVEL.universidad,
-      PHYSICS_COURSES_BY_LEVEL.universidad,
-      CHEMISTRY_COURSES_BY_LEVEL.universidad,
-      ENGINEERING_COURSES_BY_LEVEL.universidad,
+      math.universidad,
+      phys.universidad,
+      chem.universidad,
+      eng.universidad,
       cs.universidad,
-      ELECTRONICS_COURSES_BY_LEVEL.universidad,
+      elec.universidad,
       aero.universidad,
-      DATA_SCIENCE_COURSES_BY_LEVEL.universidad,
+      ds.universidad,
     ]),
   };
 }

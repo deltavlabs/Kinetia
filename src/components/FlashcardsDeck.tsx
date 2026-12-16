@@ -9,9 +9,15 @@ interface FlashcardsDeckProps {
   cards: FlashcardItem[];
   subjectTitle: string;
   levelLabel: string;
+  hideFallbackNotice?: boolean;
 }
 
-export function FlashcardsDeck({ cards, subjectTitle, levelLabel }: FlashcardsDeckProps) {
+export function FlashcardsDeck({
+  cards,
+  subjectTitle,
+  levelLabel,
+  hideFallbackNotice = false,
+}: FlashcardsDeckProps) {
   const { t } = useLanguage();
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -56,7 +62,7 @@ export function FlashcardsDeck({ cards, subjectTitle, levelLabel }: FlashcardsDe
           <span>
             {subjectTitle} ({levelLabel})
           </span>
-          <ContentFallbackNotice />
+          {!hideFallbackNotice && <ContentFallbackNotice />}
         </div>
         <span>
           <strong className="text-emerald-600 dark:text-emerald-400">{masteredCount}</strong> / {cards.length}

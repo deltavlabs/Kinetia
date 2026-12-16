@@ -39,7 +39,14 @@ interface InteractiveLessonViewProps {
   hideFallbackNotice?: boolean;
 }
 
-function LessonMicroWidget({ widgetId }: { widgetId: LessonWidgetId }) {
+function LessonMicroWidget({
+  widgetId,
+  lang,
+}: {
+  widgetId: LessonWidgetId;
+  lang: 'es' | 'en';
+}) {
+  const isEn = lang === 'en';
   const [valA, setValA] = useState(
     widgetId === 'ballistic_decomp'
       ? 45
@@ -108,7 +115,8 @@ function LessonMicroWidget({ widgetId }: { widgetId: LessonWidgetId }) {
         </svg>
         <div className="flex items-center gap-4">
           <label htmlFor="micro-angle" className="text-xs font-semibold whitespace-nowrap">
-            Ángulo θ: <span className="font-mono text-sky-600 dark:text-sky-400">{valA}°</span>
+            {isEn ? 'Angle θ:' : 'Ángulo θ:'}{' '}
+            <span className="font-mono text-sky-600 dark:text-sky-400">{valA}°</span>
           </label>
           <input
             id="micro-angle"
@@ -132,9 +140,9 @@ function LessonMicroWidget({ widgetId }: { widgetId: LessonWidgetId }) {
       <div className="space-y-3">
         <div className="grid grid-cols-3 gap-2">
           {[
-            { name: 'Tierra', g: 9.81 },
-            { name: 'Marte', g: 3.72 },
-            { name: 'Luna', g: 1.62 },
+            { name: isEn ? 'Earth' : 'Tierra', g: 9.81 },
+            { name: isEn ? 'Mars' : 'Marte', g: 3.72 },
+            { name: isEn ? 'Moon' : 'Luna', g: 1.62 },
           ].map((p) => (
             <button
               key={p.name}
@@ -152,11 +160,15 @@ function LessonMicroWidget({ widgetId }: { widgetId: LessonWidgetId }) {
         </div>
         <div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 p-4 font-mono text-sm">
           <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Altura máx. (v₀=18, 45°)</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {isEn ? 'Max height (v₀=18, 45°)' : 'Altura máx. (v₀=18, 45°)'}
+            </p>
             <p className="text-lg font-extrabold text-sky-700 dark:text-sky-400">{hMax.toFixed(1)} m</p>
           </div>
           <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Alcance horizontal</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {isEn ? 'Horizontal range' : 'Alcance horizontal'}
+            </p>
             <p className="text-lg font-extrabold text-emerald-700 dark:text-emerald-400">{range.toFixed(1)} m</p>
           </div>
         </div>
@@ -187,7 +199,8 @@ function LessonMicroWidget({ widgetId }: { widgetId: LessonWidgetId }) {
         </svg>
         <div className="flex items-center gap-4">
           <label htmlFor="micro-phi" className="text-xs font-semibold whitespace-nowrap">
-            Desfase φ: <span className="font-mono text-emerald-600 dark:text-emerald-400">{valA}°</span>
+            {isEn ? 'Phase shift φ:' : 'Desfase φ:'}{' '}
+            <span className="font-mono text-emerald-600 dark:text-emerald-400">{valA}°</span>
           </label>
           <input
             id="micro-phi"
@@ -206,11 +219,24 @@ function LessonMicroWidget({ widgetId }: { widgetId: LessonWidgetId }) {
 
   if (widgetId === 'ohm_slider') {
     const iMa = Math.max(0, ((valB - 2) / Math.max(10, valA)) * 1000);
-    const status = iMa > 30 ? '¡Quema el LED!' : iMa >= 15 ? 'Zona óptima' : 'Brillo débil';
+    const status =
+      iMa > 30
+        ? isEn
+          ? 'LED burns out!'
+          : '¡Quema el LED!'
+        : iMa >= 15
+          ? isEn
+            ? 'Optimal range'
+            : 'Zona óptima'
+          : isEn
+            ? 'Dim glow'
+            : 'Brillo débil';
     return (
       <div className="space-y-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 p-4">
         <div className="flex items-center justify-between font-mono">
-          <span className="text-xs text-slate-600 dark:text-slate-300">Corriente (LED 2 V)</span>
+          <span className="text-xs text-slate-600 dark:text-slate-300">
+            {isEn ? 'Current (2 V LED)' : 'Corriente (LED 2 V)'}
+          </span>
           <span
             className={`text-lg font-extrabold ${
               iMa > 30 ? 'text-rose-600' : iMa >= 15 ? 'text-emerald-600' : 'text-amber-600'
@@ -222,7 +248,7 @@ function LessonMicroWidget({ widgetId }: { widgetId: LessonWidgetId }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label htmlFor="micro-v" className="text-xs font-semibold block mb-1">
-              Voltaje: {valB} V
+              {isEn ? 'Voltage:' : 'Voltaje:'} {valB} V
             </label>
             <input
               id="micro-v"
@@ -236,7 +262,7 @@ function LessonMicroWidget({ widgetId }: { widgetId: LessonWidgetId }) {
           </div>
           <div>
             <label htmlFor="micro-r" className="text-xs font-semibold block mb-1">
-              Resistencia: {valA} Ω
+              {isEn ? 'Resistance:' : 'Resistencia:'} {valA} Ω
             </label>
             <input
               id="micro-r"
@@ -271,13 +297,13 @@ function LessonMicroWidget({ widgetId }: { widgetId: LessonWidgetId }) {
           </g>
         </svg>
         <div className="flex items-center justify-between gap-4 text-xs font-mono">
-          <span>M_izq = 12 kg·m</span>
+          <span>{isEn ? 'M_left = 12 kg·m' : 'M_izq = 12 kg·m'}</span>
           <span className={leftM === rightM ? 'text-emerald-600 font-bold' : 'text-rose-600 font-bold'}>
-            M_der = 3 × {valA}m = {rightM} kg·m
+            {isEn ? 'M_right' : 'M_der'} = 3 × {valA}m = {rightM} kg·m
           </span>
         </div>
         <input
-          aria-label="Distancia del peso derecho"
+          aria-label={isEn ? 'Right weight distance' : 'Distancia del peso derecho'}
           type="range"
           min={1}
           max={5}
@@ -336,14 +362,14 @@ function LessonMicroWidget({ widgetId }: { widgetId: LessonWidgetId }) {
           <line x1={px} y1={cy} x2={px} y2={py} stroke="#F59E0B" strokeWidth="3" />
           <circle cx={px} cy={py} r="5" fill="#10B981" />
           <text x="165" y="60" fontSize="13" fontFamily="IBM Plex Mono, monospace" fill="#D97706" fontWeight="700">
-            sen({valA}°) = {Math.sin(rad).toFixed(2)}
+            {isEn ? 'sin' : 'sen'}({valA}°) = {Math.sin(rad).toFixed(2)}
           </text>
           <text x="165" y="88" fontSize="13" fontFamily="IBM Plex Mono, monospace" fill="#0284C7" fontWeight="700">
             cos({valA}°) = {Math.cos(rad).toFixed(2)}
           </text>
         </svg>
         <input
-          aria-label="Ángulo del círculo unitario"
+          aria-label={isEn ? 'Unit circle angle' : 'Ángulo del círculo unitario'}
           type="range"
           min={0}
           max={360}
@@ -396,7 +422,7 @@ function LessonMicroWidget({ widgetId }: { widgetId: LessonWidgetId }) {
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label htmlFor="micro-num" className="text-xs font-semibold block mb-1">
-              Partes elegidas: {num}
+              {isEn ? 'Selected parts:' : 'Partes elegidas:'} {num}
             </label>
             <input
               id="micro-num"
@@ -410,7 +436,7 @@ function LessonMicroWidget({ widgetId }: { widgetId: LessonWidgetId }) {
           </div>
           <div>
             <label htmlFor="micro-den" className="text-xs font-semibold block mb-1">
-              Total de porciones: {den}
+              {isEn ? 'Total slices:' : 'Total de porciones:'} {den}
             </label>
             <input
               id="micro-den"
@@ -436,12 +462,18 @@ function LessonMicroWidget({ widgetId }: { widgetId: LessonWidgetId }) {
     const oCount = Math.max(0, Math.min(2, Math.round(valB)));
     const formulaLabel =
       hCount === 2 && oCount === 1
-        ? 'H₂O (Agua estable ✓)'
+        ? isEn
+          ? 'H₂O (Stable water ✓)'
+          : 'H₂O (Agua estable ✓)'
         : hCount === 2 && oCount === 2
-        ? 'H₂O₂ (Agua oxigenada ✓)'
+        ? isEn
+          ? 'H₂O₂ (Hydrogen peroxide ✓)'
+          : 'H₂O₂ (Agua oxigenada ✓)'
         : hCount === 0 && oCount === 2
-        ? 'O₂ (Oxígeno molecular ✓)'
-        : `${hCount > 0 ? `H${hCount > 1 ? hCount : ''}` : ''}${oCount > 0 ? `O${oCount > 1 ? oCount : ''}` : ''} (Inestable)`;
+        ? isEn
+          ? 'O₂ (Molecular oxygen ✓)'
+          : 'O₂ (Oxígeno molecular ✓)'
+        : `${hCount > 0 ? `H${hCount > 1 ? hCount : ''}` : ''}${oCount > 0 ? `O${oCount > 1 ? oCount : ''}` : ''} (${isEn ? 'Unstable' : 'Inestable'})`;
     const stable = (hCount === 2 && oCount === 1) || (hCount === 2 && oCount === 2) || (hCount === 0 && oCount === 2);
     return (
       <div className="space-y-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 p-4">
@@ -464,11 +496,15 @@ function LessonMicroWidget({ widgetId }: { widgetId: LessonWidgetId }) {
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="micro-h" className="text-xs font-semibold block mb-1">Átomos de Hidrógeno (H): {hCount}</label>
+            <label htmlFor="micro-h" className="text-xs font-semibold block mb-1">
+              {isEn ? 'Hydrogen atoms (H):' : 'Átomos de Hidrógeno (H):'} {hCount}
+            </label>
             <input id="micro-h" type="range" min={0} max={4} value={hCount} onChange={(e) => setValA(Number(e.target.value))} className="w-full" />
           </div>
           <div>
-            <label htmlFor="micro-o" className="text-xs font-semibold block mb-1">Átomos de Oxígeno (O): {oCount}</label>
+            <label htmlFor="micro-o" className="text-xs font-semibold block mb-1">
+              {isEn ? 'Oxygen atoms (O):' : 'Átomos de Oxígeno (O):'} {oCount}
+            </label>
             <input id="micro-o" type="range" min={0} max={2} value={oCount} onChange={(e) => setValB(Number(e.target.value))} className="w-full" />
           </div>
         </div>
@@ -508,11 +544,15 @@ function LessonMicroWidget({ widgetId }: { widgetId: LessonWidgetId }) {
         </svg>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="micro-vol" className="text-xs font-semibold block mb-1">Volumen V: {vol} L</label>
+            <label htmlFor="micro-vol" className="text-xs font-semibold block mb-1">
+              {isEn ? 'Volume V:' : 'Volumen V:'} {vol} L
+            </label>
             <input id="micro-vol" type="range" min={4} max={24} value={vol} onChange={(e) => setValA(Number(e.target.value))} className="w-full" />
           </div>
           <div>
-            <label htmlFor="micro-temp" className="text-xs font-semibold block mb-1">Temperatura T: {temp} K</label>
+            <label htmlFor="micro-temp" className="text-xs font-semibold block mb-1">
+              {isEn ? 'Temperature T:' : 'Temperatura T:'} {temp} K
+            </label>
             <input id="micro-temp" type="range" min={200} max={600} step={20} value={temp} onChange={(e) => setValB(Number(e.target.value))} className="w-full" />
           </div>
         </div>
@@ -522,24 +562,53 @@ function LessonMicroWidget({ widgetId }: { widgetId: LessonWidgetId }) {
 
   if (widgetId === 'ph_scale') {
     const ph = Math.max(0, Math.min(14, Math.round(valA)));
-    const examples: Record<number, string> = {
-      0: 'Ácido de batería',
-      1: 'Ácido gástrico',
-      2: 'Zumo de limón',
-      3: 'Vinagre',
-      4: 'Tomate',
-      5: 'Café negro',
-      6: 'Leche',
-      7: 'Agua pura (Neutra)',
-      8: 'Agua de mar',
-      9: 'Bicarbonato',
-      10: 'Leche de magnesia',
-      11: 'Amoníaco doméstico',
-      12: 'Agua jabonosa',
-      13: 'Lejía diluida',
-      14: 'Sosa cáustica (NaOH)',
-    };
-    const nature = ph < 7 ? 'Ácido' : ph === 7 ? 'Neutro' : 'Básico / Alcalino';
+    const examples: Record<number, string> = isEn
+      ? {
+          0: 'Battery acid',
+          1: 'Gastric acid',
+          2: 'Lemon juice',
+          3: 'Vinegar',
+          4: 'Tomato',
+          5: 'Black coffee',
+          6: 'Milk',
+          7: 'Pure water (Neutral)',
+          8: 'Seawater',
+          9: 'Baking soda',
+          10: 'Milk of magnesia',
+          11: 'Household ammonia',
+          12: 'Soapy water',
+          13: 'Dilute bleach',
+          14: 'Caustic soda (NaOH)',
+        }
+      : {
+          0: 'Ácido de batería',
+          1: 'Ácido gástrico',
+          2: 'Zumo de limón',
+          3: 'Vinagre',
+          4: 'Tomate',
+          5: 'Café negro',
+          6: 'Leche',
+          7: 'Agua pura (Neutra)',
+          8: 'Agua de mar',
+          9: 'Bicarbonato',
+          10: 'Leche de magnesia',
+          11: 'Amoníaco doméstico',
+          12: 'Agua jabonosa',
+          13: 'Lejía diluida',
+          14: 'Sosa cáustica (NaOH)',
+        };
+    const nature =
+      ph < 7
+        ? isEn
+          ? 'Acidic'
+          : 'Ácido'
+        : ph === 7
+          ? isEn
+            ? 'Neutral'
+            : 'Neutro'
+          : isEn
+            ? 'Basic / Alkaline'
+            : 'Básico / Alcalino';
     return (
       <div className="space-y-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 p-4">
         <div
@@ -558,7 +627,7 @@ function LessonMicroWidget({ widgetId }: { widgetId: LessonWidgetId }) {
           </span>
         </div>
         <input
-          aria-label="Escala de pH"
+          aria-label={isEn ? 'pH Scale' : 'Escala de pH'}
           type="range"
           min={0}
           max={14}
@@ -591,16 +660,20 @@ function LessonMicroWidget({ widgetId }: { widgetId: LessonWidgetId }) {
             det(A) = {a.toFixed(1)} × {d.toFixed(1)} = {det.toFixed(2)}
           </text>
           <text x="176" y="78" fontSize="11" fontFamily="IBM Plex Mono, monospace" fill="#059669" fontWeight="700">
-            Factor de área = ×{det.toFixed(2)}
+            {isEn ? 'Area factor' : 'Factor de área'} = ×{det.toFixed(2)}
           </text>
         </svg>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="micro-ma" className="text-xs font-semibold block mb-1">Escala eje X (a): {a.toFixed(1)}</label>
+            <label htmlFor="micro-ma" className="text-xs font-semibold block mb-1">
+              {isEn ? 'X-axis scale (a):' : 'Escala eje X (a):'} {a.toFixed(1)}
+            </label>
             <input id="micro-ma" type="range" min={0.5} max={3} step={0.5} value={a} onChange={(e) => setValA(Number(e.target.value))} className="w-full" />
           </div>
           <div>
-            <label htmlFor="micro-md" className="text-xs font-semibold block mb-1">Escala eje Y (d): {d.toFixed(1)}</label>
+            <label htmlFor="micro-md" className="text-xs font-semibold block mb-1">
+              {isEn ? 'Y-axis scale (d):' : 'Escala eje Y (d):'} {d.toFixed(1)}
+            </label>
             <input id="micro-md" type="range" min={0.5} max={3} step={0.5} value={d} onChange={(e) => setValB(Number(e.target.value))} className="w-full" />
           </div>
         </div>
@@ -637,7 +710,8 @@ function LessonMicroWidget({ widgetId }: { widgetId: LessonWidgetId }) {
       </svg>
       <div className="flex items-center gap-4">
         <label htmlFor="micro-x" className="text-xs font-semibold whitespace-nowrap">
-          Punto x = <span className="font-mono text-sky-600 dark:text-sky-400">{xVal.toFixed(1)}</span>
+          {isEn ? 'Point x =' : 'Punto x ='}{' '}
+          <span className="font-mono text-sky-600 dark:text-sky-400">{xVal.toFixed(1)}</span>
         </label>
         <input
           id="micro-x"
@@ -671,7 +745,7 @@ export function InteractiveLessonView({
   onPlaySfx,
   hideFallbackNotice = false,
 }: InteractiveLessonViewProps) {
-  const { t, stageText } = useLanguage();
+  const { lang, t, stageText } = useLanguage();
   const levelMeta = getAcademicLevelMeta(academicLevel);
   const localizedStage = stageText(academicLevel);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -872,14 +946,14 @@ export function InteractiveLessonView({
             <Sparkles className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
             <MathText text={lesson.widgetPrompt} />
           </p>
-          <LessonMicroWidget widgetId={lesson.widgetId} />
+          <LessonMicroWidget widgetId={lesson.widgetId} lang={lang} />
         </div>
 
         {levelMeta.showFormulas ? (
           <FormulaToggle formula={lesson.formula} />
         ) : (
           <div className="rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center gap-2">
-            <span className="font-bold">Idea clave:</span>
+            <span className="font-bold">{lang === 'en' ? 'Key idea:' : 'Idea clave:'}</span>
             <MathFormula formula={lesson.formula} className="text-amber-950 dark:text-amber-100" />
           </div>
         )}

@@ -288,6 +288,11 @@ function hashIdx(seed: string): number {
   return Math.abs(h) % 4;
 }
 
+function wrapInlineMath(expr: string): string {
+  const cleaned = expr.replace(/\s*\n\s*/g, ' ').replace(/\$/g, '').trim();
+  return cleaned ? `$${cleaned}$` : cleaned;
+}
+
 function buildAutoQ3(
   title: string,
   summary: string,
@@ -296,18 +301,19 @@ function buildAutoQ3(
   subjectId: SubjectId,
   lang: LanguageCode
 ) {
-  const distractors = DISTRACTOR_FORMULAS[subjectId].filter(
-    (f) => f.trim().toLowerCase() !== formula.trim().toLowerCase()
-  );
+  const distractors = DISTRACTOR_FORMULAS[subjectId]
+    .filter((f) => f.trim().toLowerCase() !== formula.trim().toLowerCase())
+    .map(wrapInlineMath);
   const padDistractors = [
     ...distractors,
-    'k = 0 · x',
-    'R = 1 / 0',
-    lang === 'en' ? 'f(x) = 0 (null constant)' : 'f(x) = constante nula',
+    wrapInlineMath('k = 0 · x'),
+    wrapInlineMath('R = 1 / 0'),
+    lang === 'en' ? '$f(x) = 0$ (null constant)' : '$f(x) = 0$ (constante nula)',
   ].slice(0, 3);
+  const wrappedFormula = wrapInlineMath(formula);
   const targetIdx = hashIdx(`${id}:q3`);
   const options = [...padDistractors];
-  options.splice(targetIdx, 0, formula);
+  options.splice(targetIdx, 0, wrappedFormula);
   return {
     prompt:
       lang === 'en'
@@ -317,8 +323,8 @@ function buildAutoQ3(
     correctIndex: targetIdx,
     explanation:
       lang === 'en'
-        ? `The core relation for "${title}" is: ${formula}. ${summary}`
-        : `La relación fundamental de «${title}» es: ${formula}. ${summary}`,
+        ? `The core relation for "${title}" is: ${wrappedFormula}. ${summary}`
+        : `La relación fundamental de «${title}» es: ${wrappedFormula}. ${summary}`,
   };
 }
 
