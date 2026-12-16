@@ -1618,8 +1618,8 @@ export const MATH_UNI: TopicTuple[] = [
             en: 'The convolution theorem turns convolution integrals into products in s.',
           },
           {
-            es: 'El teorema del valor final: lim(t→∞) f(t) = lim(s→0) s·F(s) si los polos tienen Re(s) < 0.',
-            en: 'Final value theorem: lim(t→∞) f(t) = lim(s→0) s·F(s) when poles satisfy Re(s) < 0.',
+            es: 'El teorema del valor final: lim(t→∞) f(t) = lim(s→0) s·F(s) si todos los polos de s·F(s) tienen Re(s) < 0.',
+            en: 'Final value theorem: lim(t→∞) f(t) = lim(s→0) s·F(s) when all poles of s·F(s) satisfy Re(s) < 0.',
           },
         ],
         [

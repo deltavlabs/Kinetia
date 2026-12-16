@@ -1161,7 +1161,11 @@ export const PHYSICS_UNI: TopicTuple[] = [
             es: 'Dentro de una corteza esférica hueca uniformemente cargada, E vale:',
             en: 'Inside a uniformly charged hollow spherical shell, electric field E equals:',
           },
-          ['kQ/R²', '0', 'kQ/r²'],
+          [
+            { es: 'kQ/R² (constante)', en: 'kQ/R² (constant)' },
+            '0',
+            { es: 'kQ/r² (crece hacia el centro)', en: 'kQ/r² (grows toward the center)' },
+          ],
           1,
           {
             es: 'Q_enc = 0 para r < R, por simetría E = 0 en el interior.',
@@ -1785,12 +1789,12 @@ export const PHYSICS_UNI: TopicTuple[] = [
           },
           [
             {
-              es: 'Ambas reflexiones sufren cambio de fase π ⇒ interferencia destructiva con 2n·e = λ/2.',
+              es: 'Ambas reflexiones sufren cambio de fase π ⇒ interferencia destructiva con 2n·t = λ/2.',
               en: 'Both reflections undergo a π phase shift ⇒ destructive interference when 2n·t = λ/2.',
             },
             't = λ / (4n) = 552 / (4·1.38) = 100 nm.',
           ],
-          { es: 'e = 100 nm', en: 't = 100 nm' },
+          't = 100 nm',
         ],
         'd\\sin\\theta = m\\lambda \\; ; \\; t = \\frac{\\lambda}{4n}',
         'interference_demo',
@@ -2395,6 +2399,240 @@ export const PHYSICS_UNI: TopicTuple[] = [
           {
             es: 'l recorre enteros desde 0 hasta n − 1.',
             en: 'l takes integer values from 0 up to n − 1.',
+          },
+        ],
+      ],
+    ],
+  ],
+  [
+    'uni-p-12',
+    { es: 'Mecánica de Fluidos', en: 'Fluid Mechanics' },
+    {
+      es: 'Tema 12: Mecánica de Fluidos y Medios Continuos',
+      en: 'Topic 12: Fluid Mechanics & Continuum Dynamics',
+    },
+    {
+      es: 'Hidrostática, principio de Pascal, empuje de Arquímedes, continuidad, teorema de Bernoulli, viscosidad y Navier-Stokes.',
+      en: "Hydrostatics, Pascal's principle, Archimedes' buoyancy, continuity, Bernoulli's theorem, viscosity, and Navier-Stokes.",
+    },
+    'thermo',
+    [
+      [
+        'uni-p-12-1',
+        {
+          es: 'Hidrostática, Principio de Pascal y Empuje de Arquímedes',
+          en: "Hydrostatics, Pascal's Principle & Archimedes' Buoyancy",
+        },
+        {
+          es: 'Ecuación fundamental de la hidrostática, presión manométrica y equilibrio de cuerpos sumergidos.',
+          en: 'Fundamental hydrostatic equation, gauge pressure, and equilibrium of submerged bodies.',
+        },
+        [
+          {
+            es: 'En equilibrio estático ∇P = ρ·g; para un fluido incompresible, P(h) = P₀ + ρgh.',
+            en: 'In static equilibrium ∇P = ρ·g; for an incompressible fluid, P(h) = P₀ + ρgh.',
+          },
+          {
+            es: 'Principio de Pascal: todo aumento ΔP en un fluido confinado se transmite íntegro (F₂/A₂ = F₁/A₁).',
+            en: "Pascal's principle: any pressure increase ΔP in a confined fluid transmits undiminished (F₂/A₂ = F₁/A₁).",
+          },
+          {
+            es: 'Empuje de Arquímedes: E = ρ_fl · V_sum · g, igual al peso del fluido desalojado.',
+            en: "Archimedes' buoyancy force: F_B = ρ_fl · V_sub · g, equal to the weight of displaced fluid.",
+          },
+        ],
+        [
+          {
+            es: 'Un bloque de hielo (ρ_h = 920 kg/m³) flota en agua de mar (ρ_m = 1025 kg/m³). ¿Qué fracción de su volumen queda sumergida?',
+            en: 'An ice block (ρ_ice = 920 kg/m³) floats in seawater (ρ_sea = 1025 kg/m³). What fraction of its volume is submerged?',
+          },
+          [
+            {
+              es: 'En equilibrio, empuje = peso: ρ_m · V_sum · g = ρ_h · V · g.',
+              en: 'At equilibrium, buoyancy = weight: ρ_sea · V_sub · g = ρ_ice · V · g.',
+            },
+            {
+              es: 'V_sum / V = 920 / 1025 ≈ 0,898 (89,8%).',
+              en: 'V_sub / V = 920 / 1025 ≈ 0.898 (89.8%).',
+            },
+          ],
+          { es: 'V_sum / V ≈ 89,8%', en: 'V_sub / V ≈ 89.8%' },
+        ],
+        {
+          es: 'P = P_0 + \\rho g h \\quad ; \\quad E = \\rho_{\\text{fl}} V_{\\text{sum}} g',
+          en: 'P = P_0 + \\rho g h \\quad ; \\quad F_B = \\rho_{\\text{fl}} V_{\\text{sub}} g',
+        },
+        'gas_piston',
+        [
+          {
+            es: 'En una prensa hidráulica con A₂ = 10·A₁, aplicar F₁ = 50 N genera en el pistón grande una fuerza F₂ de:',
+            en: 'In a hydraulic press with A₂ = 10·A₁, applying F₁ = 50 N produces a force F₂ on the large piston of:',
+          },
+          ['5 N', '50 N', '500 N'],
+          2,
+          {
+            es: 'Por Pascal, P₁ = P₂ ⇒ F₂ = F₁·(A₂/A₁) = 50·10 = 500 N.',
+            en: "By Pascal's law, P₁ = P₂ ⇒ F₂ = F₁·(A₂/A₁) = 50·10 = 500 N.",
+          },
+        ],
+        [
+          {
+            es: '¿Cuál es la presión manométrica a 10 m de profundidad en agua dulce (ρ = 1000 kg/m³, g = 9,8 m/s²)?',
+            en: 'What is the gauge pressure at 10 m depth in freshwater (ρ = 1000 kg/m³, g = 9.8 m/s²)?',
+          },
+          ['9.8 kPa', '98 kPa', '980 kPa'],
+          1,
+          {
+            es: 'ΔP = ρgh = 1000 · 9,8 · 10 = 98 000 Pa = 98 kPa.',
+            en: 'ΔP = ρgh = 1000 · 9.8 · 10 = 98,000 Pa = 98 kPa.',
+          },
+        ],
+      ],
+      [
+        'uni-p-12-2',
+        {
+          es: 'Ecuación de Continuidad, Teorema de Bernoulli y Efecto Venturi',
+          en: "Continuity Equation, Bernoulli's Theorem & Venturi Effect",
+        },
+        {
+          es: 'Conservación de masa y energía en flujo estacionario incompresible no viscoso y teorema de Torricelli.',
+          en: "Mass and energy conservation in steady incompressible inviscid flow and Torricelli's theorem.",
+        },
+        [
+          {
+            es: 'Ecuación de continuidad (flujo incompresible): caudal Q = A₁v₁ = A₂v₂ = cte.',
+            en: 'Continuity equation (incompressible flow): volumetric flow rate Q = A₁v₁ = A₂v₂ = const.',
+          },
+          {
+            es: 'Teorema de Bernoulli a lo largo de una línea de corriente: P + ½ρv² + ρgy = cte.',
+            en: "Bernoulli's equation along a streamline: P + ½ρv² + ρgy = const.",
+          },
+          {
+            es: 'Efecto Venturi: al estrecharse el conducto aumenta v y desciende la presión estática P.',
+            en: 'Venturi effect: narrowing a pipe raises speed v and lowers static pressure P.',
+          },
+        ],
+        [
+          {
+            es: 'Agua (ρ = 1000 kg/m³) circula por un tubo horizontal con v₁ = 2 m/s y P₁ = 150 kPa hacia un estrechamiento A₂ = A₁/2. Halla v₂ y P₂.',
+            en: 'Water (ρ = 1000 kg/m³) flows in a horizontal pipe at v₁ = 2 m/s and P₁ = 150 kPa into a constriction A₂ = A₁/2. Find v₂ and P₂.',
+          },
+          [
+            {
+              es: 'Por continuidad: v₂ = v₁·(A₁/A₂) = 2·2 = 4 m/s.',
+              en: 'By continuity: v₂ = v₁·(A₁/A₂) = 2·2 = 4 m/s.',
+            },
+            {
+              es: 'Por Bernoulli (y₁ = y₂): P₂ = P₁ + ½ρ(v₁² − v₂²) = 150 000 + 500·(4 − 16) = 144 kPa.',
+              en: 'By Bernoulli (y₁ = y₂): P₂ = P₁ + ½ρ(v₁² − v₂²) = 150,000 + 500·(4 − 16) = 144 kPa.',
+            },
+          ],
+          'v₂ = 4 m/s, P₂ = 144 kPa',
+        ],
+        {
+          es: 'A_1 v_1 = A_2 v_2 \\quad ; \\quad P + \\frac{1}{2}\\rho v^2 + \\rho g y = \\text{cte}',
+          en: 'A_1 v_1 = A_2 v_2 \\quad ; \\quad P + \\frac{1}{2}\\rho v^2 + \\rho g y = \\text{const}',
+        },
+        'wave_phasor',
+        [
+          {
+            es: 'Según el teorema de Torricelli, la velocidad de salida por un pequeño orificio a profundidad h bajo la superficie libre es:',
+            en: "By Torricelli's theorem, the efflux speed through a small orifice at depth h below the free surface is:",
+          },
+          ['v = √(gh)', 'v = √(2gh)', 'v = 2gh'],
+          1,
+          {
+            es: 'Bernoulli entre la superficie libre y el orificio iguala ρgh = ½ρv² ⇒ v = √(2gh).',
+            en: 'Bernoulli between the free surface and orifice yields ρgh = ½ρv² ⇒ v = √(2gh).',
+          },
+        ],
+        [
+          {
+            es: 'En un tubo de Venturi horizontal, en la zona más estrecha la velocidad es mayor y la presión estática es:',
+            en: 'In a horizontal Venturi tube, inside the narrowest section flow speed is higher and static pressure is:',
+          },
+          [
+            { es: 'Mayor', en: 'Higher' },
+            { es: 'Menor', en: 'Lower' },
+            { es: 'Igual', en: 'Unchanged' },
+          ],
+          1,
+          {
+            es: 'La suma P + ½ρv² se conserva: al subir ½ρv², la presión estática P debe disminuir.',
+            en: 'The sum P + ½ρv² is conserved: as ½ρv² rises, static pressure P must drop.',
+          },
+        ],
+      ],
+      [
+        'uni-p-12-3',
+        {
+          es: 'Viscosidad, Ley de Poiseuille y Ecuaciones de Navier-Stokes',
+          en: "Viscosity, Poiseuille's Law & Navier-Stokes Equations",
+        },
+        {
+          es: 'Flujo laminar frente a turbulento, número de Reynolds y conservación del momento en fluidos viscosos.',
+          en: 'Laminar vs. turbulent regimes, Reynolds number, and momentum balance in viscous fluids.',
+        },
+        [
+          {
+            es: 'Fluido newtoniano: el esfuerzo cortante es proporcional al gradiente de velocidad, τ = μ·(dv/dy).',
+            en: 'Newtonian fluid: shear stress is proportional to velocity gradient, τ = μ·(dv/dy).',
+          },
+          {
+            es: 'Número de Reynolds Re = ρvD/μ: en tuberías, Re < 2300 es régimen laminar y Re > 4000 es turbulento.',
+            en: 'Reynolds number Re = ρvD/μ: in pipes, Re < 2300 is laminar flow and Re > 4000 is turbulent.',
+          },
+          {
+            es: 'Navier-Stokes incompresible: ρ(∂v/∂t + (v·∇)v) = −∇P + μ∇²v + ρg; en tubo laminar conduce a la ley de Poiseuille Q = πR⁴ΔP/(8μL).',
+            en: "Incompressible Navier-Stokes: ρ(∂v/∂t + (v·∇)v) = −∇P + μ∇²v + ρg; in a laminar pipe it yields Poiseuille's law Q = πR⁴ΔP/(8μL).",
+          },
+        ],
+        [
+          {
+            es: 'Agua (ρ = 1000 kg/m³, μ = 10⁻³ Pa·s) circula a v = 0,1 m/s por un tubo de diámetro D = 0,02 m. Halla Re e indica el régimen.',
+            en: 'Water (ρ = 1000 kg/m³, μ = 10⁻³ Pa·s) flows at v = 0.1 m/s through a pipe of diameter D = 0.02 m. Compute Re and state the flow regime.',
+          },
+          [
+            'Re = ρ·v·D / μ = (1000 · 0.1 · 0.02) / 10⁻³ = 2000.',
+            {
+              es: 'Como Re = 2000 < 2300, el flujo en la tubería es laminar.',
+              en: 'Since Re = 2000 < 2300, the pipe flow is laminar.',
+            },
+          ],
+          { es: 'Re = 2000 (flujo laminar)', en: 'Re = 2000 (laminar flow)' },
+        ],
+        '\\text{Re} = \\frac{\\rho v D}{\\mu} \\quad ; \\quad Q = \\frac{\\pi R^4 \\Delta P}{8\\mu L}',
+        'vector_sum',
+        [
+          {
+            es: 'Según la ley de Hagen-Poiseuille en flujo laminar, al duplicar el radio R del conducto (con ΔP, μ y L fijos), el caudal Q:',
+            en: 'By the Hagen-Poiseuille law for laminar flow, doubling pipe radius R (at fixed ΔP, μ, and L) changes flow rate Q by:',
+          },
+          [
+            { es: 'Se duplica (×2)', en: 'Doubles (×2)' },
+            { es: 'Se cuadruplica (×4)', en: 'Quadruples (×4)' },
+            { es: 'Se multiplica por 16 (×16)', en: 'Multiplies by 16 (×16)' },
+          ],
+          2,
+          {
+            es: 'El caudal Q es proporcional a R⁴, de modo que 2⁴ = 16.',
+            en: 'Flow rate Q scales as R⁴, so 2⁴ = 16.',
+          },
+        ],
+        [
+          {
+            es: 'El número de Reynolds Re = ρvD/μ mide la razón adimensional entre:',
+            en: 'The Reynolds number Re = ρvD/μ measures the dimensionless ratio of:',
+          },
+          [
+            { es: 'Fuerzas inerciales y fuerzas viscosas', en: 'Inertial forces to viscous forces' },
+            { es: 'Presión atmosférica y gravedad', en: 'Atmospheric pressure to gravity' },
+            { es: 'Energía térmica y energía cinética', en: 'Thermal energy to kinetic energy' },
+          ],
+          0,
+          {
+            es: 'Valores altos de Re indican predominio de la inercia sobre la disipación viscosa.',
+            en: 'High Re values mean inertia dominates over viscous damping.',
           },
         ],
       ],

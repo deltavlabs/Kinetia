@@ -1412,8 +1412,8 @@ const ELEC_UNI: TopicTuple[] = [
           { es: '$f_c \\approx 1\\text{ kHz}$', en: '$f_c \\approx 1\\text{ kHz}$' },
         ],
         {
-          es: 'Z_C = \\frac{1}{j\\omega C} \\quad\\cdot\\quad Z_L = j\\omega L \\quad\\cdot\\quad f_0 = \\frac{1}{2\\pi\\sqrt{LC}}',
-          en: 'Z_C = \\frac{1}{j\\omega C} \\quad\\cdot\\quad Z_L = j\\omega L \\quad\\cdot\\quad f_0 = \\frac{1}{2\\pi\\sqrt{LC}}',
+          es: 'Z_C = \\frac{1}{j\\omega C} \\quad\\cdot\\quad Z_L = j\\omega L \\quad\\cdot\\quad f_c = \\frac{1}{2\\pi RC} \\quad\\cdot\\quad f_0 = \\frac{1}{2\\pi\\sqrt{LC}}',
+          en: 'Z_C = \\frac{1}{j\\omega C} \\quad\\cdot\\quad Z_L = j\\omega L \\quad\\cdot\\quad f_c = \\frac{1}{2\\pi RC} \\quad\\cdot\\quad f_0 = \\frac{1}{2\\pi\\sqrt{LC}}',
         },
         'wave_phasor',
         [
@@ -2083,6 +2083,258 @@ const ELEC_UNI: TopicTuple[] = [
       ],
     ],
   ],
+  [
+    'uni-el-04',
+    { es: 'Bloque 4 · Análisis de Circuitos y Semiconductores', en: 'Unit 4 · Circuit Analysis & Semiconductors' },
+    {
+      es: 'Tema 4: Análisis Nodal, de Mallas y Física de Semiconductores',
+      en: 'Topic 4: Nodal/Mesh Analysis & Semiconductor Physics',
+    },
+    {
+      es: 'Resuelve redes lineales mediante nodos, mallas y Thévenin/Norton, y modela diodos y transistores en pequeña señal.',
+      en: 'Solve linear networks via nodal, mesh, and Thévenin/Norton methods, and model diodes and transistors in small signal.',
+    },
+    'circuits',
+    [
+      [
+        'uni-el-04-1',
+        {
+          es: 'Análisis Nodal, de Mallas y Equivalentes de Thévenin/Norton',
+          en: 'Nodal & Mesh Analysis and Thévenin/Norton Equivalents',
+        },
+        {
+          es: 'Formula ecuaciones matriciales sistemáticas para cualquier red lineal y reduce subcircuitos a una fuente y resistencia equivalentes.',
+          en: 'Formulate systematic matrix equations for any linear network and reduce subcircuits to one equivalent source and resistance.',
+        },
+        [
+          {
+            es: 'El análisis nodal aplica LCK ($\\sum I = 0$) en los $N - 1$ nodos no de referencia, formando $G\\cdot\\mathbf{v} = \\mathbf{i}$.',
+            en: 'Nodal analysis applies KCL ($\\sum I = 0$) at the $N - 1$ non-reference nodes, yielding $G\\cdot\\mathbf{v} = \\mathbf{i}$.',
+          },
+          {
+            es: 'El análisis de mallas aplica LTK ($\\sum V = 0$) alrededor de cada lazo independiente en circuitos planos.',
+            en: 'Mesh analysis applies KVL ($\\sum V = 0$) around each independent loop in planar circuits.',
+          },
+          {
+            es: 'Cualquier red lineal vista desde dos terminales equivale a $V_{\\text{th}} = V_{\\text{oc}}$ en serie con $R_{\\text{th}} = V_{\\text{oc}}/I_{\\text{sc}}$ (o $I_N = I_{\\text{sc}}$ en paralelo con $R_{\\text{th}}$).',
+            en: 'Any linear two-terminal network is equivalent to $V_{\\text{th}} = V_{\\text{oc}}$ in series with $R_{\\text{th}} = V_{\\text{oc}}/I_{\\text{sc}}$ (or $I_N = I_{\\text{sc}}$ in parallel with $R_{\\text{th}}$).',
+          },
+        ],
+        [
+          {
+            es: 'Un divisor de tensión con $V_s = 12\\text{ V}$, $R_1 = 6\\,\\Omega$ y $R_2 = 3\\,\\Omega$ alimenta un puerto de salida sobre $R_2$. Halla $V_{\\text{th}}$, $R_{\\text{th}}$ e $I_N$.',
+            en: 'A voltage divider with $V_s = 12\\text{ V}$, $R_1 = 6\\,\\Omega$, and $R_2 = 3\\,\\Omega$ drives an output port across $R_2$. Find $V_{\\text{th}}$, $R_{\\text{th}}$, and $I_N$.',
+          },
+          [
+            {
+              es: 'Tensión en circuito abierto: $V_{\\text{th}} = 12 \\cdot \\frac{3}{6 + 3} = 4\\text{ V}$.',
+              en: 'Open-circuit voltage: $V_{\\text{th}} = 12 \\cdot \\frac{3}{6 + 3} = 4\\text{ V}$.',
+            },
+            {
+              es: 'Anulando $V_s$ (cortocircuito): $R_{\\text{th}} = R_1 \\parallel R_2 = \\frac{6 \\cdot 3}{6 + 3} = 2\\,\\Omega$.',
+              en: 'Deactivating $V_s$ (short circuit): $R_{\\text{th}} = R_1 \\parallel R_2 = \\frac{6 \\cdot 3}{6 + 3} = 2\\,\\Omega$.',
+            },
+            {
+              es: 'Corriente de Norton: $I_N = V_{\\text{th}} / R_{\\text{th}} = 4 / 2 = 2\\text{ A}$.',
+              en: 'Norton current: $I_N = V_{\\text{th}} / R_{\\text{th}} = 4 / 2 = 2\\text{ A}$.',
+            },
+          ],
+          {
+            es: '$V_{\\text{th}} = 4\\text{ V},\\; R_{\\text{th}} = 2\\,\\Omega,\\; I_N = 2\\text{ A}$',
+            en: '$V_{\\text{th}} = 4\\text{ V},\\; R_{\\text{th}} = 2\\,\\Omega,\\; I_N = 2\\text{ A}$',
+          },
+        ],
+        {
+          es: 'G \\cdot \\mathbf{v} = \\mathbf{i} \\quad\\cdot\\quad R_{\\text{th}} = \\frac{V_{\\text{oc}}}{I_{\\text{sc}}} \\quad\\cdot\\quad P_{\\max} = \\frac{V_{\\text{th}}^2}{4 R_{\\text{th}}}',
+          en: 'G \\cdot \\mathbf{v} = \\mathbf{i} \\quad\\cdot\\quad R_{\\text{th}} = \\frac{V_{\\text{oc}}}{I_{\\text{sc}}} \\quad\\cdot\\quad P_{\\max} = \\frac{V_{\\text{th}}^2}{4 R_{\\text{th}}}',
+        },
+        'ohm_slider',
+        [
+          {
+            es: '¿Qué ley fundamental se plantea en cada nodo no de referencia durante el análisis nodal?',
+            en: 'Which fundamental law is written at each non-reference node in nodal analysis?',
+          },
+          [
+            { es: 'Ley de Corrientes de Kirchhoff (LCK: $\\sum I = 0$)', en: 'Kirchhoff’s Current Law (KCL: $\\sum I = 0$)' },
+            { es: 'Ley de Inducción de Faraday', en: 'Faraday’s Law of Induction' },
+            { es: 'Ley de Tensiones de Kirchhoff exclusivamente en mallas', en: 'Kirchhoff’s Voltage Law around meshes only' },
+            { es: 'Teorema de Nyquist', en: 'Nyquist Sampling Theorem' },
+          ],
+          0,
+          {
+            es: 'El análisis nodal expresa las corrientes de rama mediante tensiones de nodo y aplica LCK en cada nodo.',
+            en: 'Nodal analysis expresses branch currents in terms of node voltages and applies KCL at every node.',
+          },
+        ],
+        [
+          {
+            es: 'Para calcular $R_{\\text{th}}$ de una red resistiva con fuentes independientes, estas se sustituyen por:',
+            en: 'To find $R_{\\text{th}}$ of a resistive network with independent sources, independent sources are replaced by:',
+          },
+          [
+            { es: 'Todas por circuitos abiertos', en: 'All open circuits' },
+            { es: 'Fuentes de tensión por cortocircuito ($V = 0$) y de corriente por circuito abierto ($I = 0$)', en: 'Voltage sources by short circuits ($V = 0$) and current sources by open circuits ($I = 0$)' },
+            { es: 'Todas por cortocircuitos', en: 'All short circuits' },
+            { es: 'Resistencias de $1\\,\\Omega$', en: '$1\\,\\Omega$ resistors' },
+          ],
+          1,
+          {
+            es: 'Anular una fuente de tensión fija $V = 0$ (cable ideal); anular una fuente de corriente fija $I = 0$ (rama abierta).',
+            en: 'Zeroing a voltage source forces $V = 0$ (ideal wire); zeroing a current source forces $I = 0$ (open branch).',
+          },
+        ],
+        [
+          {
+            es: 'Si un circuito tiene $V_{\\text{th}} = 10\\text{ V}$ y $R_{\\text{th}} = 5\\,\\Omega$, ¿qué carga $R_L$ recibe la potencia máxima y cuánto vale $P_{\\max}$?',
+            en: 'If a circuit has $V_{\\text{th}} = 10\\text{ V}$ and $R_{\\text{th}} = 5\\,\\Omega$, which load $R_L$ receives maximum power and what is $P_{\\max}$?',
+          },
+          [
+            { es: '$R_L = 5\\,\\Omega$ y $P_{\\max} = 5\\text{ W}$', en: '$R_L = 5\\,\\Omega$ and $P_{\\max} = 5\\text{ W}$' },
+            { es: '$R_L = 10\\,\\Omega$ y $P_{\\max} = 10\\text{ W}$', en: '$R_L = 10\\,\\Omega$ and $P_{\\max} = 10\\text{ W}$' },
+            { es: '$R_L = 0\\,\\Omega$ y $P_{\\max} = 20\\text{ W}$', en: '$R_L = 0\\,\\Omega$ and $P_{\\max} = 20\\text{ W}$' },
+            { es: '$R_L = 2.5\\,\\Omega$ y $P_{\\max} = 2.5\\text{ W}$', en: '$R_L = 2.5\\,\\Omega$ and $P_{\\max} = 2.5\\text{ W}$' },
+          ],
+          0,
+          {
+            es: 'La transferencia máxima ocurre en $R_L = R_{\\text{th}} = 5\\,\\Omega$, dando $P_{\\max} = 10^2 / (4 \\cdot 5) = 5\\text{ W}$.',
+            en: 'Maximum power transfer occurs at $R_L = R_{\\text{th}} = 5\\,\\Omega$, yielding $P_{\\max} = 10^2 / (4 \\cdot 5) = 5\\text{ W}$.',
+          },
+        ],
+        [
+          {
+            es: 'Un circuito con $4$ nodos en total (incluyendo el nodo de tierra) requiere cuántas ecuaciones nodales independientes:',
+            en: 'A circuit with $4$ total nodes (including ground) requires how many independent nodal equations?',
+          },
+          [
+            { es: '$4$', en: '$4$' },
+            { es: '$2$', en: '$2$' },
+            { es: '$3$', en: '$3$' },
+            { es: '$6$', en: '$6$' },
+          ],
+          2,
+          {
+            es: 'Elegido un nodo de referencia ($0\\text{ V}$), quedan $N - 1 = 4 - 1 = 3$ incógnitas nodales.',
+            en: 'Once one reference node ($0\\text{ V}$) is chosen, $N - 1 = 4 - 1 = 3$ independent node voltages remain.',
+          },
+        ],
+      ],
+      [
+        'uni-el-04-2',
+        {
+          es: 'Semiconductores: Unión p-n, Diodo Shockley y Pequeña Señal',
+          en: 'Semiconductors: p-n Junction, Shockley Diode & Small-Signal Models',
+        },
+        {
+          es: 'Comprende la física de portadores en la unión p-n, la ecuación exponencial del diodo y la transconductancia $g_m$ en amplificadores.',
+          en: 'Understand carrier physics in p-n junctions, the exponential diode equation, and transconductance $g_m$ in amplifiers.',
+        },
+        [
+          {
+            es: 'Al unir silicio tipo p (huecos) y tipo n (electrones) aparece una región de agotamiento con barrera de potencial interna ($\\approx 0.7\\text{ V}$).',
+            en: 'Joining p-type (holes) and n-type (electrons) silicon forms a depletion region with a built-in barrier ($\\approx 0.7\\text{ V}$).',
+          },
+          {
+            es: 'La ecuación de Shockley describe la corriente del diodo: $I_D = I_S(e^{V_D/(n V_T)} - 1)$, con tensión térmica $V_T = k_B T / q \\approx 26\\text{ mV}$ a $300\\text{ K}$.',
+            en: 'Shockley’s equation models diode current: $I_D = I_S(e^{V_D/(n V_T)} - 1)$, with thermal voltage $V_T = k_B T / q \\approx 26\\text{ mV}$ at $300\\text{ K}$.',
+          },
+          {
+            es: 'Linealizando alrededor del punto de polarización Q, un BJT tiene transconductancia $g_m = I_C / V_T$ y un MOSFET $g_m = \\sqrt{2 k_n I_D}$.',
+            en: 'Linearizing around the Q-point, a BJT has transconductance $g_m = I_C / V_T$ and a MOSFET has $g_m = \\sqrt{2 k_n I_D}$.',
+          },
+        ],
+        [
+          {
+            es: 'Un amplificador BJT en emisor común se polariza a $I_C = 2.6\\text{ mA}$ ($V_T = 26\\text{ mV}$) con resistencia de colector $R_C = 2\\text{ k}\\Omega$. Calcula $g_m$ y la ganancia en pequeña señal $A_v = -g_m R_C$.',
+            en: 'A common-emitter BJT amplifier is biased at $I_C = 2.6\\text{ mA}$ ($V_T = 26\\text{ mV}$) with collector load $R_C = 2\\text{ k}\\Omega$. Compute $g_m$ and small-signal gain $A_v = -g_m R_C$.',
+          },
+          [
+            {
+              es: '$g_m = I_C / V_T = 2.6\\text{ mA} / 26\\text{ mV} = 0.1\\text{ S} = 100\\text{ mS}$.',
+              en: '$g_m = I_C / V_T = 2.6\\text{ mA} / 26\\text{ mV} = 0.1\\text{ S} = 100\\text{ mS}$.',
+            },
+            {
+              es: '$A_v = -g_m R_C = -0.1 \\cdot 2000 = -200$ (inversora de alta ganancia).',
+              en: '$A_v = -g_m R_C = -0.1 \\cdot 2000 = -200$ (high-gain inverting stage).',
+            },
+          ],
+          { es: '$g_m = 100\\text{ mS},\\; A_v = -200$', en: '$g_m = 100\\text{ mS},\\; A_v = -200$' },
+        ],
+        {
+          es: 'I_D = I_S\\left(e^{V_D/(n V_T)} - 1\\right) \\quad\\cdot\\quad g_m = \\frac{I_C}{V_T}',
+          en: 'I_D = I_S\\left(e^{V_D/(n V_T)} - 1\\right) \\quad\\cdot\\quad g_m = \\frac{I_C}{V_T}',
+        },
+        'ohm_slider',
+        [
+          {
+            es: '¿Cuánto vale aproximadamente la tensión térmica $V_T = k_B T / q$ a temperatura ambiente ($300\\text{ K}$)?',
+            en: 'What is the approximate value of thermal voltage $V_T = k_B T / q$ at room temperature ($300\\text{ K}$)?',
+          },
+          [
+            { es: '$25.9\\text{ mV}$ ($\\approx 26\\text{ mV}$)', en: '$25.9\\text{ mV}$ ($\\approx 26\\text{ mV}$)' },
+            { es: '$0.7\\text{ V}$', en: '$0.7\\text{ V}$' },
+            { es: '$5\\text{ V}$', en: '$5\\text{ V}$' },
+            { es: '$1.6\\text{ mV}$', en: '$1.6\\text{ mV}$' },
+          ],
+          0,
+          {
+            es: '$V_T = (1.38\\times 10^{-23} \\cdot 300) / (1.602\\times 10^{-19}) \\approx 25.85\\text{ mV}$.',
+            en: '$V_T = (1.38\\times 10^{-23} \\cdot 300) / (1.602\\times 10^{-19}) \\approx 25.85\\text{ mV}$.',
+          },
+        ],
+        [
+          {
+            es: '¿Qué ocurre con la zona de agotamiento de una unión p-n cuando se aplica polarización inversa?',
+            en: 'What happens to the depletion region of a p-n junction when reverse bias is applied?',
+          },
+          [
+            { es: 'Desaparece por completo y circula corriente ilimitada', en: 'It disappears completely and unlimited current flows' },
+            { es: 'Se ensancha, aumentando la barrera y bloqueando los portadores mayoritarios', en: 'It widens, increasing the barrier and blocking majority carriers' },
+            { es: 'Convierte el silicio en metal superconductor', en: 'It turns silicon into a superconductor' },
+            { es: 'Emite luz láser automáticamente', en: 'It automatically emits laser light' },
+          ],
+          1,
+          {
+            es: 'La tensión inversa aleja huecos y electrones de la unión, ensanchando la barrera hasta que solo fluye la minúscula corriente de saturación $I_S$.',
+            en: 'Reverse voltage pulls holes and electrons away from the junction, widening the barrier so only tiny saturation current $I_S$ flows.',
+          },
+        ],
+        [
+          {
+            es: 'En un MOSFET polarizado en saturación, la transconductancia $g_m = \\partial I_D / \\partial V_{GS}$ aumenta si:',
+            en: 'In a MOSFET biased in saturation, transconductance $g_m = \\partial I_D / \\partial V_{GS}$ increases when:',
+          },
+          [
+            { es: 'Aumenta la tensión de sobreexcitación $(V_{GS} - V_{\\text{th}})$ o la relación $W/L$', en: 'Overdrive voltage $(V_{GS} - V_{\\text{th}})$ or aspect ratio $W/L$ increases' },
+            { es: 'Se reduce la corriente de drenador $I_D$ a cero', en: 'Drain current $I_D$ drops to zero' },
+            { es: 'Se desconecta la puerta', en: 'The gate is disconnected' },
+            { es: 'Disminuye el ancho del canal $W$', en: 'Channel width $W$ decreases' },
+          ],
+          0,
+          {
+            es: 'Como $I_D = \\tfrac{1}{2}\\mu_n C_{\\text{ox}}(W/L)(V_{GS}-V_{\\text{th}})^2$, derivando resulta $g_m = \\mu_n C_{\\text{ox}}(W/L)(V_{GS}-V_{\\text{th}})$.',
+            en: 'Since $I_D = \\tfrac{1}{2}\\mu_n C_{\\text{ox}}(W/L)(V_{GS}-V_{\\text{th}})^2$, differentiating gives $g_m = \\mu_n C_{\\text{ox}}(W/L)(V_{GS}-V_{\\text{th}})$.',
+          },
+        ],
+        [
+          {
+            es: '¿Por qué un diodo de silicio presenta una caída directa casi constante de $\\approx 0.7\\text{ V}$ al conducir?',
+            en: 'Why does a silicon diode exhibit a nearly constant forward drop of $\\approx 0.7\\text{ V}$ while conducting?',
+          },
+          [
+            { es: 'Porque obedece a la ley de Ohm lineal con $R = 0.7\\,\\Omega$', en: 'Because it obeys linear Ohm’s law with $R = 0.7\\,\\Omega$' },
+            { es: 'Porque su corriente disminuye al aumentar el voltaje', en: 'Because its current decreases as voltage increases' },
+            { es: 'Porque su relación $I$-$V$ exponencial crece muy rápido una vez superada la barrera de la unión', en: 'Because its exponential $I$-$V$ curve rises steeply once the junction barrier is overcome' },
+            { es: 'Porque el silicio es un aislante perfecto', en: 'Because silicon is a perfect insulator' },
+          ],
+          2,
+          {
+            es: 'Un incremento de apenas $60\\text{ mV}$ multiplica $I_D$ por $10$, fijando la caída típica alrededor de $0.65\\text{–}0.75\\text{ V}$.',
+            en: 'A rise of just $60\\text{ mV}$ multiplies $I_D$ by $10$, pinning the typical drop near $0.65\\text{–}0.75\\text{ V}$.',
+          },
+        ],
+      ],
+    ],
+  ],
 ];
 
 export function getElectronicsCoursesByLevel(
@@ -2130,8 +2382,8 @@ export function getElectronicsCoursesByLevel(
       levelId: 'universidad',
       title,
       tagline: isEn
-        ? 'AC impedance, Nyquist/DSP, sequential logic, power converters, and PID control.'
-        : 'Impedancia AC, Nyquist/DSP, lógica secuencial, potencia y PID.',
+        ? 'Nodal/mesh analysis, semiconductors, AC impedance, Nyquist/DSP, sequential logic, power converters, and PID.'
+        : 'Análisis nodal/mallas, semiconductores, impedancia AC, Nyquist/DSP, lógica secuencial, potencia y PID.',
       accent: 'amber',
       isBilingual: true,
       branches: buildTopicsFromTuples(

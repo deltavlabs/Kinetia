@@ -49,8 +49,8 @@ const AERO_PRI: TopicTuple[] = [
           { es: 'Marte', en: 'Mars' },
         ],
         {
-          es: 'Mercurio → Venus → Tierra → Marte → Júpiter → Saturno → Urano → Neptuno',
-          en: 'Mercury → Venus → Earth → Mars → Jupiter → Saturn → Uranus → Neptune',
+          es: '\\text{Mercurio} \\rightarrow \\text{Venus} \\rightarrow \\text{Tierra} \\rightarrow \\text{Marte} \\rightarrow \\text{Júpiter} \\rightarrow \\text{Saturno} \\rightarrow \\text{Urano} \\rightarrow \\text{Neptuno}',
+          en: '\\text{Mercury} \\rightarrow \\text{Venus} \\rightarrow \\text{Earth} \\rightarrow \\text{Mars} \\rightarrow \\text{Jupiter} \\rightarrow \\text{Saturn} \\rightarrow \\text{Uranus} \\rightarrow \\text{Neptune}',
         },
         'gravity_compare',
         [
@@ -144,7 +144,7 @@ const AERO_PRI: TopicTuple[] = [
           ],
           { es: 'Luna Llena', en: 'Full Moon' },
         ],
-        { es: 'Ciclo lunar ≈ 29.5 días', en: 'Lunar cycle ≈ 29.5 days' },
+        { es: '\\text{Ciclo lunar} \\approx 29.5\\text{ días}', en: '\\text{Lunar cycle} \\approx 29.5\\text{ days}' },
         'gravity_compare',
         [
           { es: '¿Por qué brilla la Luna en el cielo nocturno?', en: 'Why does the Moon shine in the night sky?' },
@@ -252,7 +252,7 @@ const AERO_PRI: TopicTuple[] = [
           ],
           { es: 'Hacia arriba', en: 'Upward' },
         ],
-        { es: 'F_{thrust} = -F_{gas}', en: 'F_{thrust} = -F_{gas}' },
+        { es: 'F_{\\text{empuje}} = -F_{\\text{gas}}', en: 'F_{\\text{thrust}} = -F_{\\text{gas}}' },
         'ballistic_decomp',
         [
           {
@@ -358,8 +358,8 @@ const AERO_PRI: TopicTuple[] = [
           { es: '~27 600 km/h', en: '~27,600 km/h' },
         ],
         {
-          es: 'Órbita = Caída libre + Gran velocidad horizontal',
-          en: 'Orbit = Free Fall + High Horizontal Speed',
+          es: '\\text{Órbita} = \\text{Caída libre} + \\text{Gran velocidad horizontal}',
+          en: '\\text{Orbit} = \\text{Free Fall} + \\text{High Horizontal Speed}',
         },
         'ballistic_decomp',
         [
@@ -570,7 +570,7 @@ const AERO_PRI: TopicTuple[] = [
           ],
           { es: '12.5 minutos', en: '12.5 minutes' },
         ],
-        't_{signal} = d / c',
+        { es: 't_{\\text{señal}} = \\frac{d}{c}', en: 't_{\\text{signal}} = \\frac{d}{c}' },
         'gravity_compare',
         [
           {
@@ -1420,7 +1420,7 @@ const AERO_BACH: TopicTuple[] = [
           ['a_t = (r₁ + r₂) / 2 = (7000 + 13000) / 2 = 10 000 km'],
           'a_t = 10 000 km',
         ],
-        'a_t = \\frac{r_1 + r_2}{2} \\quad \\cdot \\quad \\Delta v_{total} = \\Delta v_1 + \\Delta v_2',
+        'a_t = \\frac{r_1 + r_2}{2} \\quad \\cdot \\quad \\Delta v_{\\text{total}} = \\Delta v_1 + \\Delta v_2',
         'gravity_compare',
         [
           {
@@ -1842,7 +1842,10 @@ const AERO_BACH: TopicTuple[] = [
           ],
           { es: 'Separa la onda de choque y disipa calor al aire', en: 'Detaches bow shock and dumps heat into air' },
         ],
-        'v_{reentry} \\approx 7.8\\text{ km/s} \\quad \\cdot \\quad T_{plasma} > 1600^{\\circ}\\text{C}',
+        {
+          es: 'v_{\\text{reentrada}} \\approx 7.8\\text{ km/s} \\quad \\cdot \\quad T_{\\text{plasma}} > 1600^{\\circ}\\text{C}',
+          en: 'v_{\\text{re-entry}} \\approx 7.8\\text{ km/s} \\quad \\cdot \\quad T_{\\text{plasma}} > 1600^{\\circ}\\text{C}',
+        },
         'gas_piston',
         [
           {
@@ -2067,7 +2070,10 @@ const AERO_UNI: TopicTuple[] = [
           ],
           { es: 'Bloqueo térmico continuo en L2 (~1.5 millones km)', en: 'Continuous thermal shielding at L2 (~1.5 million km)' },
         ],
-        'L_1\\text{–}L_3\\text{ collinear} \\quad \\cdot \\quad L_4, L_5\\text{ triangular}',
+        {
+          es: 'L_1\\text{–}L_3\\text{ colineales} \\quad \\cdot \\quad L_4, L_5\\text{ triangulares}',
+          en: 'L_1\\text{–}L_3\\text{ collinear} \\quad \\cdot \\quad L_4, L_5\\text{ triangular}',
+        },
         'gravity_compare',
         [
           {
@@ -2137,11 +2143,11 @@ const AERO_UNI: TopicTuple[] = [
   ],
   [
     'uni-ae-02',
-    { es: 'Bloque 2 · Dinámica de Vuelo y Propulsión', en: 'Unit 2 · Attitude Dynamics & Propulsion' },
-    { es: 'Tema 2: Control de Actitud (ADCS) y Ciclos de Motores Cohete', en: 'Topic 2: Attitude Control (ADCS) & Rocket Engine Cycles' },
+    { es: 'Bloque 2 · Dinámica de Vuelo, Propulsión y Aerodinámica', en: 'Unit 2 · Attitude Dynamics, Propulsion & Aerodynamics' },
+    { es: 'Tema 2: Control de Actitud (ADCS), Propulsión Cohete y Aerodinámica', en: 'Topic 2: Attitude Control (ADCS), Rocket Propulsion & Aerodynamics' },
     {
-      es: 'Estabiliza satélites con ruedas de reacción y cuaterniones, y compara ciclos de propulsión líquida.',
-      en: 'Point spacecraft using reaction wheels and quaternions, and compare liquid rocket power cycles.',
+      es: 'Estabiliza satélites con ruedas de reacción, compara ciclos de motores cohete y modela sustentación, resistencia, Mach y Reynolds.',
+      en: 'Point spacecraft using reaction wheels, compare liquid rocket cycles, and model lift, drag, Mach, and Reynolds numbers.',
     },
     'balance',
     [
@@ -2345,6 +2351,125 @@ const AERO_UNI: TopicTuple[] = [
           },
         ],
       ],
+      [
+        'uni-ae-02-3',
+        {
+          es: 'Aerodinámica: Sustentación, Resistencia, Mach y Reynolds',
+          en: 'Aerodynamics: Lift, Drag, Mach & Reynolds Numbers',
+        },
+        {
+          es: 'Calcula fuerzas aerodinámicas en perfiles alares, caracteriza el régimen viscoso con Reynolds y optimiza la eficiencia $L/D$.',
+          en: 'Compute aerodynamic forces on airfoils, characterize viscous flow via Reynolds number, and optimize $L/D$ efficiency.',
+        },
+        [
+          {
+            es: 'Las fuerzas aerodinámicas escalan con la presión dinámica $q = \\frac{1}{2}\\rho v^2$: sustentación $L = q S C_L$ y resistencia $D = q S C_D$.',
+            en: 'Aerodynamic forces scale with dynamic pressure $q = \\frac{1}{2}\\rho v^2$: lift $L = q S C_L$ and drag $D = q S C_D$.',
+          },
+          {
+            es: 'El número de Reynolds $\\text{Re} = \\rho v c / \\mu$ compara inercia frente a viscosidad y gobierna la transición de capa límite laminar a turbulenta.',
+            en: 'Reynolds number $\\text{Re} = \\rho v c / \\mu$ compares inertial to viscous forces and governs laminar-to-turbulent boundary-layer transition.',
+          },
+          {
+            es: 'La polar aerodinámica $C_D = C_{D0} + \\frac{C_L^2}{\\pi e AR}$ separa la resistencia parásita de la inducida por vórtices de punta de ala.',
+            en: 'The drag polar $C_D = C_{D0} + \\frac{C_L^2}{\\pi e AR}$ separates parasitic drag from lift-induced wingtip-vortex drag.',
+          },
+        ],
+        [
+          {
+            es: 'Un ala de superficie $S = 20\\text{ m}^2$ vuela a $v = 100\\text{ m/s}$ en aire con $\\rho = 1.2\\text{ kg/m}^3$, $C_L = 0.5$ y $C_D = 0.04$. Halla $L$, $D$ y la fineza $L/D$.',
+            en: 'A wing of area $S = 20\\text{ m}^2$ flies at $v = 100\\text{ m/s}$ in air with $\\rho = 1.2\\text{ kg/m}^3$, $C_L = 0.5$, and $C_D = 0.04$. Compute $L$, $D$, and $L/D$.',
+          },
+          [
+            {
+              es: 'Presión dinámica: $q = \\frac{1}{2}(1.2)(100^2) = 6000\\text{ Pa}$.',
+              en: 'Dynamic pressure: $q = \\frac{1}{2}(1.2)(100^2) = 6{,}000\\text{ Pa}$.',
+            },
+            {
+              es: '$L = 6000 \\cdot 20 \\cdot 0.5 = 60\\text{ kN}$ y $D = 6000 \\cdot 20 \\cdot 0.04 = 4.8\\text{ kN}$.',
+              en: '$L = 6{,}000 \\cdot 20 \\cdot 0.5 = 60\\text{ kN}$ and $D = 6{,}000 \\cdot 20 \\cdot 0.04 = 4.8\\text{ kN}$.',
+            },
+            {
+              es: 'Fineza aerodinámica: $L/D = C_L / C_D = 0.5 / 0.04 = 12.5$.',
+              en: 'Lift-to-drag ratio: $L/D = C_L / C_D = 0.5 / 0.04 = 12.5$.',
+            },
+          ],
+          { es: '$L = 60\\text{ kN},\\; D = 4.8\\text{ kN},\\; L/D = 12.5$', en: '$L = 60\\text{ kN},\\; D = 4.8\\text{ kN},\\; L/D = 12.5$' },
+        ],
+        {
+          es: 'L = \\frac{1}{2}\\rho v^2 S C_L \\quad \\cdot \\quad D = \\frac{1}{2}\\rho v^2 S C_D \\quad \\cdot \\quad \\text{Re} = \\frac{\\rho v c}{\\mu}',
+          en: 'L = \\frac{1}{2}\\rho v^2 S C_L \\quad \\cdot \\quad D = \\frac{1}{2}\\rho v^2 S C_D \\quad \\cdot \\quad \\text{Re} = \\frac{\\rho v c}{\\mu}',
+        },
+        'ballistic_decomp',
+        [
+          {
+            es: '¿Qué relación física expresa el número adimensional de Reynolds $\\text{Re} = \\rho v c / \\mu$?',
+            en: 'What physical ratio does the dimensionless Reynolds number $\\text{Re} = \\rho v c / \\mu$ express?',
+          },
+          [
+            { es: 'Fuerzas de inercia frente a fuerzas viscosas', en: 'Inertial forces relative to viscous forces' },
+            { es: 'Velocidad del avión frente a la velocidad de la luz', en: 'Aircraft speed relative to the speed of light' },
+            { es: 'Peso del ala frente al empuje del motor', en: 'Wing weight relative to engine thrust' },
+            { es: 'Temperatura exterior frente a la humedad', en: 'Ambient temperature relative to humidity' },
+          ],
+          0,
+          {
+            es: 'Valores altos de $\\text{Re}$ indican dominio inercial y capa límite turbulenta; valores bajos, flujo laminar viscoso.',
+            en: 'High $\\text{Re}$ values indicate inertial dominance and turbulent boundary layers; low values indicate laminar viscous flow.',
+          },
+        ],
+        [
+          {
+            es: 'Según la polar $C_D = C_{D0} + \\frac{C_L^2}{\\pi e AR}$, aumentar el alargamiento alar $AR = b^2/S$ (alas largas y estilizadas):',
+            en: 'According to $C_D = C_{D0} + \\frac{C_L^2}{\\pi e AR}$, increasing wing aspect ratio $AR = b^2/S$ (long, slender wings):',
+          },
+          [
+            { es: 'Aumenta la resistencia inducida', en: 'Increases induced drag' },
+            { es: 'Reduce la resistencia inducida por vórtices de punta de ala', en: 'Reduces lift-induced drag from wingtip vortices' },
+            { es: 'Elimina el número de Mach', en: 'Eliminates Mach number' },
+            { es: 'Anula la sustentación $L$', en: 'Eliminates lift $L$' },
+          ],
+          1,
+          {
+            es: 'Por eso los planeadores de alto rendimiento tienen alas muy largas y estrechas ($AR$ elevado).',
+            en: 'That is why high-performance gliders feature very long, narrow wings (high $AR$).',
+          },
+        ],
+        [
+          {
+            es: 'Si un avión duplica su velocidad aerodinámica ($2v$) manteniendo densidad y ángulo de ataque constantes, la sustentación $L$:',
+            en: 'If an aircraft doubles its airspeed ($2v$) at constant air density and angle of attack, lift $L$:',
+          },
+          [
+            { es: 'Se cuadruplica ($\\times 4$)', en: 'Quadruples ($\\times 4$)' },
+            { es: 'Se duplica ($\\times 2$)', en: 'Doubles ($\\times 2$)' },
+            { es: 'Permanece igual', en: 'Remains unchanged' },
+            { es: 'Se reduce a la mitad', en: 'Drops by half' },
+          ],
+          0,
+          {
+            es: 'La sustentación $L = \\frac{1}{2}\\rho v^2 S C_L$ crece con el cuadrado de la velocidad.',
+            en: 'Lift $L = \\frac{1}{2}\\rho v^2 S C_L$ scales quadratically with airspeed.',
+          },
+        ],
+        [
+          {
+            es: 'Un planeador con fineza aerodinámica $L/D = 25$ a $1\\text{ km}$ de altura en aire en calma puede planear como máximo:',
+            en: 'A glider with lift-to-drag ratio $L/D = 25$ at $1\\text{ km}$ altitude in still air can glide a maximum distance of:',
+          },
+          [
+            { es: '$5\\text{ km}$', en: '$5\\text{ km}$' },
+            { es: '$12.5\\text{ km}$', en: '$12.5\\text{ km}$' },
+            { es: '$25\\text{ km}$', en: '$25\\text{ km}$' },
+            { es: '$100\\text{ km}$', en: '$100\\text{ km}$' },
+          ],
+          2,
+          {
+            es: 'En planeo estacionario, la relación distancia horizontal / altura perdida es igual a $L/D = 25 \\Rightarrow 25\\text{ km}$.',
+            en: 'In steady glide, horizontal range per unit altitude lost equals $L/D = 25 \\Rightarrow 25\\text{ km}$.',
+          },
+        ],
+      ],
     ],
   ],
   [
@@ -2386,7 +2511,10 @@ const AERO_UNI: TopicTuple[] = [
           ['Δd = c · Δt = (3×10⁸ m/s) · (38×10⁻⁶ s) = 11 400 m = 11.4 km'],
           { es: '11.4 km/día', en: '11.4 km/day' },
         ],
-        '\\Delta t_{net} \\approx +45\\,\\mu\\text{s} - 7\\,\\mu\\text{s} = +38\\,\\mu\\text{s/day}',
+        {
+          es: '\\Delta t_{\\text{neto}} \\approx +45\\,\\mu\\text{s} - 7\\,\\mu\\text{s} = +38\\,\\mu\\text{s/día}',
+          en: '\\Delta t_{\\text{net}} \\approx +45\\,\\mu\\text{s} - 7\\,\\mu\\text{s} = +38\\,\\mu\\text{s/day}',
+        },
         'gravity_compare',
         [
           {
@@ -2596,8 +2724,8 @@ export function getAerospaceCoursesByLevel(lang: LanguageCode = 'es'): Record<Ac
       title,
       tagline:
         lang === 'en'
-          ? 'Orbital elements & J2, Lagrange points, ADCS, rocket cycles & GPS relativity.'
-          : 'Elementos orbitales J2, Lagrange, ADCS, ciclos cohete y relatividad GPS.',
+          ? 'Orbital elements & J2, Lagrange points, ADCS, rocket cycles, aerodynamics & GPS relativity.'
+          : 'Elementos orbitales J2, Lagrange, ADCS, ciclos cohete, aerodinámica y relatividad GPS.',
       accent: 'rose',
       isBilingual: true,
       branches: buildTopicsFromTuples('universidad', 'aerospace', AERO_UNI, 'MIT 16.07 / DeltaV Labs', lang),

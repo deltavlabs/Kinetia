@@ -67,8 +67,8 @@ export function getPhysicsCoursesByLevel(
       levelId: 'universidad',
       title: isEn ? 'University Physics' : 'Física Universitaria',
       tagline: isEn
-        ? 'Classical & analytical mechanics, waves, thermodynamics, Maxwell electromagnetism, optics, relativity & quantum.'
-        : 'Mecánica clásica y analítica, Ondas, Termodinámica, Electromagnetismo de Maxwell, Óptica, Relatividad y Cuántica.',
+        ? 'Classical & analytical mechanics, waves, thermodynamics, fluid mechanics, Maxwell electromagnetism, optics, relativity & quantum.'
+        : 'Mecánica clásica y analítica, Ondas, Termodinámica, Mecánica de Fluidos, Electromagnetismo de Maxwell, Óptica, Relatividad y Cuántica.',
       accent: 'sky',
       isBilingual: true,
       branches: buildTopicsFromTuples(

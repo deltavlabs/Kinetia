@@ -243,12 +243,12 @@ const DS_BACH: TopicTuple[] = [
     'bac-ds-02',
     { es: 'Bloque 2 · Probabilidad y Distribuciones', en: 'Unit 2 · Probability & Distributions' },
     {
-      es: 'Tema 2: Teorema de Bayes y Distribución Normal (Campana de Gauss)',
-      en: 'Topic 2: Bayes’ Theorem & Normal Distribution (Bell Curve)',
+      es: 'Tema 2: Teorema de Bayes, Distribución Binomial y Normal (Gauss)',
+      en: 'Topic 2: Bayes’ Theorem, Binomial & Normal Distributions',
     },
     {
-      es: 'Actualiza probabilidades con evidencia nueva y aplica la regla empírica 68-95-99.7.',
-      en: 'Update probabilities with new evidence and apply the 68-95-99.7 empirical rule.',
+      es: 'Actualiza probabilidades con evidencia nueva y modela experimentos discretos $B(n, p)$ y continuos $N(\\mu, \\sigma)$.',
+      en: 'Update probabilities with new evidence and model discrete $B(n, p)$ and continuous $N(\\mu, \\sigma)$ distributions.',
     },
     'quiz',
     [
@@ -465,6 +465,125 @@ const DS_BACH: TopicTuple[] = [
           {
             es: 'Por simetría exacta alrededor de $0$, la mitad del área está a la derecha.',
             en: 'By exact symmetry about $0$, half of the probability mass lies to the right.',
+          },
+        ],
+      ],
+      [
+        'bac-ds-02-3',
+        {
+          es: 'Distribución Binomial $B(n, p)$ y Esperanza Matemática',
+          en: 'Binomial Distribution $B(n, p)$ & Expected Value',
+        },
+        {
+          es: 'Modela el número de éxitos en $n$ ensayos independientes de Bernoulli con probabilidad constante $p$.',
+          en: 'Model the count of successes across $n$ independent Bernoulli trials with constant success probability $p$.',
+        },
+        [
+          {
+            es: 'Cada ensayo tiene solo dos resultados posibles (éxito con probabilidad $p$, fracaso con $1-p$) y es independiente de los demás.',
+            en: 'Each trial has exactly two outcomes (success with probability $p$, failure with $1-p$) and is independent of all others.',
+          },
+          {
+            es: 'La probabilidad exacta de $k$ éxitos es $P(X = k) = \\binom{n}{k} p^k (1 - p)^{n - k}$.',
+            en: 'The exact probability of $k$ successes is $P(X = k) = \\binom{n}{k} p^k (1 - p)^{n - k}$.',
+          },
+          {
+            es: 'Su media (esperanza) es $\\mu = np$ y su desviación típica es $\\sigma = \\sqrt{np(1 - p)}$.',
+            en: 'Its expected value (mean) is $\\mu = np$ and its standard deviation is $\\sigma = \\sqrt{np(1 - p)}$.',
+          },
+        ],
+        [
+          {
+            es: 'Se lanza una moneda equilibrada ($p = 0.5$) $n = 4$ veces. Calcula $P(X = 3)$ caras, la esperanza $\\mu$ y la desviación típica $\\sigma$.',
+            en: 'A fair coin ($p = 0.5$) is tossed $n = 4$ times. Find $P(X = 3)$ heads, mean $\\mu$, and standard deviation $\\sigma$.',
+          },
+          [
+            {
+              es: 'Coeficiente binomial: $\\binom{4}{3} = 4$.',
+              en: 'Binomial coefficient: $\\binom{4}{3} = 4$.',
+            },
+            {
+              es: '$P(X = 3) = 4 \\cdot (0.5)^3 (0.5)^1 = 4 / 16 = 0.25$ ($25\\%$).',
+              en: '$P(X = 3) = 4 \\cdot (0.5)^3 (0.5)^1 = 4 / 16 = 0.25$ ($25\\%$).',
+            },
+            {
+              es: '$\\mu = 4 \\cdot 0.5 = 2$ y $\\sigma = \\sqrt{4 \\cdot 0.5 \\cdot 0.5} = 1$.',
+              en: '$\\mu = 4 \\cdot 0.5 = 2$ and $\\sigma = \\sqrt{4 \\cdot 0.5 \\cdot 0.5} = 1$.',
+            },
+          ],
+          { es: '$P(X = 3) = 0.25,\\; \\mu = 2,\\; \\sigma = 1$', en: '$P(X = 3) = 0.25,\\; \\mu = 2,\\; \\sigma = 1$' },
+        ],
+        {
+          es: 'P(X = k) = \\binom{n}{k} p^k (1 - p)^{n - k} \\quad\\cdot\\quad \\mu = np \\quad\\cdot\\quad \\sigma = \\sqrt{np(1 - p)}',
+          en: 'P(X = k) = \\binom{n}{k} p^k (1 - p)^{n - k} \\quad\\cdot\\quad \\mu = np \\quad\\cdot\\quad \\sigma = \\sqrt{np(1 - p)}',
+        },
+        'fraction_visual',
+        [
+          {
+            es: 'Para $X \\sim B(100, 0.2)$, ¿cuánto valen su media $\\mu$ y desviación típica $\\sigma$?',
+            en: 'For $X \\sim B(100, 0.2)$, what are its mean $\\mu$ and standard deviation $\\sigma$?',
+          },
+          [
+            { es: '$\\mu = 20$ y $\\sigma = 4$', en: '$\\mu = 20$ and $\\sigma = 4$' },
+            { es: '$\\mu = 20$ y $\\sigma = 16$', en: '$\\mu = 20$ and $\\sigma = 16$' },
+            { es: '$\\mu = 50$ y $\\sigma = 5$', en: '$\\mu = 50$ and $\\sigma = 5$' },
+            { es: '$\\mu = 80$ y $\\sigma = 4$', en: '$\\mu = 80$ and $\\sigma = 4$' },
+          ],
+          0,
+          {
+            es: '$\\mu = 100 \\cdot 0.2 = 20$ y $\\sigma = \\sqrt{100 \\cdot 0.2 \\cdot 0.8} = \\sqrt{16} = 4$.',
+            en: '$\\mu = 100 \\cdot 0.2 = 20$ and $\\sigma = \\sqrt{100 \\cdot 0.2 \\cdot 0.8} = \\sqrt{16} = 4$.',
+          },
+        ],
+        [
+          {
+            es: '¿Qué requisito es indispensable para modelar un experimento con la distribución Binomial $B(n, p)$?',
+            en: 'Which condition is strictly required to model an experiment with a Binomial distribution $B(n, p)$?',
+          },
+          [
+            { es: 'Que la probabilidad $p$ aumente en cada intento', en: 'Probability $p$ increases on each trial' },
+            { es: 'Que los $n$ ensayos sean independientes y con la misma probabilidad de éxito $p$', en: 'The $n$ trials are independent with identical success probability $p$' },
+            { es: 'Que la variable sea continua', en: 'The random variable is continuous' },
+            { es: 'Que haya infinitos resultados posibles en cada ensayo', en: 'Infinitely many outcomes per trial' },
+          ],
+          1,
+          {
+            es: 'Sin independencia ni $p$ constante (por ejemplo, extracciones sin reemplazamiento), aplica la hipergeométrica y no la binomial.',
+            en: 'Without independence and constant $p$ (e.g., sampling without replacement), the hypergeometric distribution applies instead.',
+          },
+        ],
+        [
+          {
+            es: 'Si lanzas $3$ monedas equilibradas ($X \\sim B(3, 0.5)$), ¿cuál es la probabilidad de obtener al menos una cara $P(X \\ge 1)$?',
+            en: 'If you toss $3$ fair coins ($X \\sim B(3, 0.5)$), what is the probability of getting at least one head $P(X \\ge 1)$?',
+          },
+          [
+            { es: '$7/8$ ($0.875$)', en: '$7/8$ ($0.875$)' },
+            { es: '$1/8$ ($0.125$)', en: '$1/8$ ($0.125$)' },
+            { es: '$1/2$ ($0.50$)', en: '$1/2$ ($0.50$)' },
+            { es: '$3/8$ ($0.375$)', en: '$3/8$ ($0.375$)' },
+          ],
+          0,
+          {
+            es: 'Por el suceso complementario: $P(X \\ge 1) = 1 - P(X = 0) = 1 - (0.5)^3 = 1 - 1/8 = 7/8$.',
+            en: 'Using the complement: $P(X \\ge 1) = 1 - P(X = 0) = 1 - (0.5)^3 = 1 - 1/8 = 7/8$.',
+          },
+        ],
+        [
+          {
+            es: 'Cuando $n$ es grande con $np \\ge 5$ y $n(1 - p) \\ge 5$, la distribución $B(n, p)$ se aproxima bien por:',
+            en: 'When $n$ is large with $np \\ge 5$ and $n(1 - p) \\ge 5$, $B(n, p)$ is closely approximated by:',
+          },
+          [
+            { es: 'Una distribución uniforme discreta', en: 'A discrete uniform distribution' },
+            { es: 'Una recta determinista', en: 'A deterministic line' },
+            { es: 'La distribución Normal $N\\!\\left(np,\\, \\sqrt{np(1 - p)}\\right)$ (Teorema de De Moivre–Laplace)', en: 'The Normal distribution $N\\!\\left(np,\\, \\sqrt{np(1 - p)}\\right)$ (De Moivre–Laplace Theorem)' },
+            { es: 'Una exponencial negativa', en: 'A negative exponential distribution' },
+          ],
+          2,
+          {
+            es: 'Es un caso particular clásico del Teorema Central del Límite para sumas de variables Bernoulli.',
+            en: 'This is a classic special case of the Central Limit Theorem for sums of Bernoulli random variables.',
           },
         ],
       ],
@@ -977,18 +1096,137 @@ const DS_UNI: TopicTuple[] = [
           },
         ],
       ],
+      [
+        'uni-ds-01-3',
+        {
+          es: 'Intervalos de Confianza y Tamaño Muestral',
+          en: 'Confidence Intervals & Sample Size',
+        },
+        {
+          es: 'Cuantifica la incertidumbre de una estimación puntual mediante intervalos de confianza $z$ y $t$-Student y diseña tamaños de muestra.',
+          en: 'Quantify uncertainty around a point estimate using $z$ and Student-$t$ confidence intervals and size experiments properly.',
+        },
+        [
+          {
+            es: 'Con $\\sigma$ conocida (o $n$ grande), el intervalo de confianza para la media es $\\bar{x} \\pm z_{\\alpha/2}\\frac{\\sigma}{\\sqrt{n}}$ (para $95\\%$, $z = 1.96$).',
+            en: 'With known $\\sigma$ (or large $n$), the confidence interval for the mean is $\\bar{x} \\pm z_{\\alpha/2}\\frac{\\sigma}{\\sqrt{n}}$ (for $95\\%$, $z = 1.96$).',
+          },
+          {
+            es: 'Cuando $\\sigma$ es desconocida y $n$ es pequeño en población normal, se usa $t_{n-1, \\alpha/2}\\frac{s}{\\sqrt{n}}$ con colas más pesadas.',
+            en: 'When $\\sigma$ is unknown and $n$ is small under normality, use $t_{n-1, \\alpha/2}\\frac{s}{\\sqrt{n}}$ with heavier tails.',
+          },
+          {
+            es: 'El margen de error $E = z_{\\alpha/2}\\sigma/\\sqrt{n}$ decrece como $1/\\sqrt{n}$: reducir el error a la mitad exige multiplicar $n$ por $4$.',
+            en: 'Margin of error $E = z_{\\alpha/2}\\sigma/\\sqrt{n}$ shrinks as $1/\\sqrt{n}$: halving the error requires quadrupling $n$.',
+          },
+        ],
+        [
+          {
+            es: 'Una muestra de $n = 100$ sensores mide latencia media $\\bar{x} = 50.0\\text{ ms}$ con $\\sigma = 10\\text{ ms}$. Construye el intervalo de confianza al $95\\%$ ($z = 1.96$).',
+            en: 'A sample of $n = 100$ sensors has mean latency $\\bar{x} = 50.0\\text{ ms}$ with $\\sigma = 10\\text{ ms}$. Construct the $95\\%$ confidence interval ($z = 1.96$).',
+          },
+          [
+            {
+              es: 'Error estándar: $SE = \\sigma / \\sqrt{n} = 10 / \\sqrt{100} = 1.0\\text{ ms}$.',
+              en: 'Standard error: $SE = \\sigma / \\sqrt{n} = 10 / \\sqrt{100} = 1.0\\text{ ms}$.',
+            },
+            {
+              es: 'Margen de error: $E = 1.96 \\cdot 1.0 = 1.96\\text{ ms}$.',
+              en: 'Margin of error: $E = 1.96 \\cdot 1.0 = 1.96\\text{ ms}$.',
+            },
+            {
+              es: '$\\text{IC}_{95\\%} = [50.0 - 1.96,\\; 50.0 + 1.96] = [48.04,\\; 51.96]\\text{ ms}$.',
+              en: '$\\text{CI}_{95\\%} = [50.0 - 1.96,\\; 50.0 + 1.96] = [48.04,\\; 51.96]\\text{ ms}$.',
+            },
+          ],
+          { es: '$[48.04,\\; 51.96]\\text{ ms}$', en: '$[48.04,\\; 51.96]\\text{ ms}$' },
+        ],
+        {
+          es: '\\text{IC} = \\bar{x} \\pm z_{\\alpha/2}\\frac{\\sigma}{\\sqrt{n}} \\quad\\cdot\\quad n = \\left(\\frac{z_{\\alpha/2}\\,\\sigma}{E}\\right)^2',
+          en: '\\text{CI} = \\bar{x} \\pm z_{\\alpha/2}\\frac{\\sigma}{\\sqrt{n}} \\quad\\cdot\\quad n = \\left(\\frac{z_{\\alpha/2}\\,\\sigma}{E}\\right)^2',
+        },
+        'slope_tangent',
+        [
+          {
+            es: 'Para reducir a la mitad el margen de error $E$ de un intervalo de confianza (al mismo nivel), el tamaño muestral $n$ debe:',
+            en: 'To cut the margin of error $E$ of a confidence interval in half (at the same confidence level), sample size $n$ must be:',
+          },
+          [
+            { es: 'Multiplicarse por $4$', en: 'Multiplied by $4$' },
+            { es: 'Multiplicarse por $2$', en: 'Multiplied by $2$' },
+            { es: 'Dividirse entre $2$', en: 'Divided by $2$' },
+            { es: 'Permanecer igual', en: 'Kept unchanged' },
+          ],
+          0,
+          {
+            es: 'Como $E \\propto 1/\\sqrt{n}$, obtener $E/2$ exige $4n$ observaciones.',
+            en: 'Since $E \\propto 1/\\sqrt{n}$, achieving $E/2$ requires $4n$ observations.',
+          },
+        ],
+        [
+          {
+            es: 'Cuando se desconoce la desviación poblacional $\\sigma$ y el tamaño muestral $n$ es pequeño (población normal), ¿qué distribución sustituye a la Normal estándar $z$?',
+            en: 'When population $\\sigma$ is unknown and sample size $n$ is small (normal population), which distribution replaces standard Normal $z$?',
+          },
+          [
+            { es: 'Distribución Binomial', en: 'Binomial distribution' },
+            { es: 'Distribución $t$ de Student con $n - 1$ grados de libertad', en: 'Student’s $t$ distribution with $n - 1$ degrees of freedom' },
+            { es: 'Distribución Uniforme', en: 'Uniform distribution' },
+            { es: 'Distribución de Poisson', en: 'Poisson distribution' },
+          ],
+          1,
+          {
+            es: 'La $t$ de Student incorpora la incertidumbre adicional de estimar $\\sigma$ mediante $s$.',
+            en: 'Student’s $t$ accounts for the extra uncertainty introduced by estimating $\\sigma$ with sample $s$.',
+          },
+        ],
+        [
+          {
+            es: 'Si aumentamos el nivel de confianza del $95\\%$ al $99\\%$ manteniendo fijos $n$ y $\\sigma$, el intervalo de confianza se vuelve:',
+            en: 'If we raise the confidence level from $95\\%$ to $99\\%$ keeping $n$ and $\\sigma$ fixed, the confidence interval becomes:',
+          },
+          [
+            { es: 'Más ancho ($z$ sube de $1.96$ a $2.576$)', en: 'Wider ($z$ rises from $1.96$ to $2.576$)' },
+            { es: 'Más estrecho', en: 'Narrower' },
+            { es: 'Idéntico', en: 'Unchanged' },
+            { es: 'De longitud cero', en: 'Zero width' },
+          ],
+          0,
+          {
+            es: 'Mayor garantía de cobertura exige un valor crítico $z_{\\alpha/2}$ más grande, ampliando el intervalo.',
+            en: 'Higher coverage guarantee requires a larger critical value $z_{\\alpha/2}$, widening the interval.',
+          },
+        ],
+        [
+          {
+            es: '¿Cuál es la interpretación frecuentista correcta de un intervalo de confianza al $95\\%$?',
+            en: 'What is the correct frequentist interpretation of a $95\\%$ confidence interval?',
+          },
+          [
+            { es: 'El $95\\%$ de los datos individuales cae dentro del intervalo', en: '$95\\%$ of individual data points lie inside the interval' },
+            { es: 'La media real cambia aleatoriamente el $5\\%$ de las veces', en: 'The true mean randomly jumps $5\\%$ of the time' },
+            { es: 'Si repetimos el muestreo muchas veces, el $95\\%$ de los intervalos construidos así contendrán el parámetro real fijo $\\mu$', en: 'Under repeated sampling, $95\\%$ of intervals built by this procedure contain the true fixed parameter $\\mu$' },
+            { es: 'Significa que el $p$-valor es $0.95$', en: 'It means the $p$-value equals $0.95$' },
+          ],
+          2,
+          {
+            es: 'El parámetro $\\mu$ es fijo; lo aleatorio es el intervalo calculado a partir de cada muestra.',
+            en: 'The parameter $\\mu$ is fixed; the randomness lies in the interval computed from each sample.',
+          },
+        ],
+      ],
     ],
   ],
   [
     'uni-ds-02',
     { es: 'Bloque 2 · Machine Learning Supervisado', en: 'Unit 2 · Supervised Machine Learning' },
     {
-      es: 'Tema 2: Overfitting, Regularización y Métricas de Clasificación',
-      en: 'Topic 2: Overfitting, Regularization & Classification Metrics',
+      es: 'Tema 2: Overfitting, Métricas de Clasificación y Regresión Matricial',
+      en: 'Topic 2: Overfitting, Classification Metrics & Matrix Regression',
     },
     {
-      es: 'Controla el dilema sesgo-varianza con validación cruzada, $L_1/L_2$ y matrices de confusión.',
-      en: 'Manage the bias–variance tradeoff using cross-validation, $L_1/L_2$ penalties, and ROC/F1 metrics.',
+      es: 'Controla el dilema sesgo-varianza con $L_1/L_2$, métricas ROC/F1 y la ecuación normal matricial $\\hat{\\boldsymbol{\\beta}} = (X^T X)^{-1} X^T \\mathbf{y}$.',
+      en: 'Manage the bias–variance tradeoff using $L_1/L_2$ penalties, ROC/F1 metrics, and the matrix normal equation $\\hat{\\boldsymbol{\\beta}} = (X^T X)^{-1} X^T \\mathbf{y}$.',
     },
     'quiz',
     [
@@ -1218,6 +1456,125 @@ const DS_UNI: TopicTuple[] = [
           {
             es: 'La media armónica es baja si cualquiera de las dos métricas es baja.',
             en: 'The harmonic mean drops sharply whenever either metric is low.',
+          },
+        ],
+      ],
+      [
+        'uni-ds-02-3',
+        {
+          es: 'Regresión Lineal Múltiple y Ecuación Normal Matricial',
+          en: 'Multiple Linear Regression & the Matrix Normal Equation',
+        },
+        {
+          es: 'Formula mínimos cuadrados en álgebra matricial, interpreta la proyección ortogonal y evita la multicolinealidad con regularización.',
+          en: 'Formulate least squares in matrix algebra, interpret orthogonal projection, and stabilize multicollinearity with regularization.',
+        },
+        [
+          {
+            es: 'Con $n$ observaciones y $p$ variables predictoras, el modelo lineal se escribe $\\mathbf{y} = X\\boldsymbol{\\beta} + \\boldsymbol{\\varepsilon}$.',
+            en: 'With $n$ observations and $p$ predictors, the linear model is written $\\mathbf{y} = X\\boldsymbol{\\beta} + \\boldsymbol{\\varepsilon}$.',
+          },
+          {
+            es: 'Minimizar $\\|\\mathbf{y} - X\\boldsymbol{\\beta}\\|_2^2$ da las ecuaciones normales $X^T X \\hat{\\boldsymbol{\\beta}} = X^T \\mathbf{y} \\Rightarrow \\hat{\\boldsymbol{\\beta}} = (X^T X)^{-1} X^T \\mathbf{y}$.',
+            en: 'Minimizing $\\|\\mathbf{y} - X\\boldsymbol{\\beta}\\|_2^2$ yields the normal equations $X^T X \\hat{\\boldsymbol{\\beta}} = X^T \\mathbf{y} \\Rightarrow \\hat{\\boldsymbol{\\beta}} = (X^T X)^{-1} X^T \\mathbf{y}$.',
+          },
+          {
+            es: 'Si existen columnas colineales, $X^T X$ es singular o mal condicionada; Ridge añade $\\lambda I$ garantizando invertibilidad.',
+            en: 'If columns are collinear, $X^T X$ is singular or ill-conditioned; Ridge adds $\\lambda I$ to guarantee invertibility.',
+          },
+        ],
+        [
+          {
+            es: 'Ajusta $\\hat{y} = \\beta_0 + \\beta_1 x$ por ecuación normal a los puntos $(0, 1)$, $(1, 3)$ y $(2, 5)$.',
+            en: 'Fit $\\hat{y} = \\beta_0 + \\beta_1 x$ via the normal equation to $(0, 1)$, $(1, 3)$, and $(2, 5)$.',
+          },
+          [
+            {
+              es: 'Matriz de diseño $X = \\begin{pmatrix}1 & 0\\\\ 1 & 1\\\\ 1 & 2\\end{pmatrix}$, vector $\\mathbf{y} = (1, 3, 5)^T$.',
+              en: 'Design matrix $X = \\begin{pmatrix}1 & 0\\\\ 1 & 1\\\\ 1 & 2\\end{pmatrix}$, target vector $\\mathbf{y} = (1, 3, 5)^T$.',
+            },
+            {
+              es: '$X^T X = \\begin{pmatrix}3 & 3\\\\ 3 & 5\\end{pmatrix}$ ($\\det = 6$) y $X^T \\mathbf{y} = \\begin{pmatrix}9\\\\ 13\\end{pmatrix}$.',
+              en: '$X^T X = \\begin{pmatrix}3 & 3\\\\ 3 & 5\\end{pmatrix}$ ($\\det = 6$) and $X^T \\mathbf{y} = \\begin{pmatrix}9\\\\ 13\\end{pmatrix}$.',
+            },
+            {
+              es: '$\\hat{\\boldsymbol{\\beta}} = \\frac{1}{6}\\begin{pmatrix}5 & -3\\\\ -3 & 3\\end{pmatrix}\\begin{pmatrix}9\\\\ 13\\end{pmatrix} = \\begin{pmatrix}1\\\\ 2\\end{pmatrix} \\Rightarrow \\hat{y} = 1 + 2x$.',
+              en: '$\\hat{\\boldsymbol{\\beta}} = \\frac{1}{6}\\begin{pmatrix}5 & -3\\\\ -3 & 3\\end{pmatrix}\\begin{pmatrix}9\\\\ 13\\end{pmatrix} = \\begin{pmatrix}1\\\\ 2\\end{pmatrix} \\Rightarrow \\hat{y} = 1 + 2x$.',
+            },
+          ],
+          { es: '$\\hat{\\boldsymbol{\\beta}} = (1, 2)^T \\;\\Rightarrow\\; \\hat{y} = 1 + 2x$', en: '$\\hat{\\boldsymbol{\\beta}} = (1, 2)^T \\;\\Rightarrow\\; \\hat{y} = 1 + 2x$' },
+        ],
+        {
+          es: '\\mathbf{y} = X\\boldsymbol{\\beta} + \\boldsymbol{\\varepsilon} \\quad\\cdot\\quad \\hat{\\boldsymbol{\\beta}} = (X^T X)^{-1} X^T \\mathbf{y}',
+          en: '\\mathbf{y} = X\\boldsymbol{\\beta} + \\boldsymbol{\\varepsilon} \\quad\\cdot\\quad \\hat{\\boldsymbol{\\beta}} = (X^T X)^{-1} X^T \\mathbf{y}',
+        },
+        'matrix_scale',
+        [
+          {
+            es: '¿Qué solución matricial cerrada minimiza $\\|\\mathbf{y} - X\\boldsymbol{\\beta}\\|_2^2$ cuando $X$ tiene rango completo por columnas?',
+            en: 'Which closed-form matrix equation minimizes $\\|\\mathbf{y} - X\\boldsymbol{\\beta}\\|_2^2$ when $X$ has full column rank?',
+          },
+          [
+            { es: '$\\hat{\\boldsymbol{\\beta}} = (X^T X)^{-1} X^T \\mathbf{y}$', en: '$\\hat{\\boldsymbol{\\beta}} = (X^T X)^{-1} X^T \\mathbf{y}$' },
+            { es: '$\\hat{\\boldsymbol{\\beta}} = X \\mathbf{y}$', en: '$\\hat{\\boldsymbol{\\beta}} = X \\mathbf{y}$' },
+            { es: '$\\hat{\\boldsymbol{\\beta}} = (X X^T)^{-1} \\mathbf{y}$', en: '$\\hat{\\boldsymbol{\\beta}} = (X X^T)^{-1} \\mathbf{y}$' },
+            { es: '$\\hat{\\boldsymbol{\\beta}} = X^T \\mathbf{y}$', en: '$\\hat{\\boldsymbol{\\beta}} = X^T \\mathbf{y}$' },
+          ],
+          0,
+          {
+            es: 'Al igualar a cero el gradiente $-2X^T(\\mathbf{y} - X\\boldsymbol{\\beta}) = 0$ se obtiene directamente $(X^T X)^{-1} X^T \\mathbf{y}$.',
+            en: 'Setting the gradient $-2X^T(\\mathbf{y} - X\\boldsymbol{\\beta}) = 0$ directly yields $(X^T X)^{-1} X^T \\mathbf{y}$.',
+          },
+        ],
+        [
+          {
+            es: '¿Qué sucede con la matriz $X^T X$ cuando dos variables predictoras son perfectamente colineales (una es múltiplo exacto de la otra)?',
+            en: 'What happens to $X^T X$ when two predictor features are perfectly collinear (one is an exact multiple of the other)?',
+          },
+          [
+            { es: 'Se convierte en la matriz identidad', en: 'It becomes the identity matrix' },
+            { es: 'Es singular ($\\det(X^T X) = 0$) y no existe su inversa exacta', en: 'It becomes singular ($\\det(X^T X) = 0$) and has no exact inverse' },
+            { es: 'Su determinante se hace infinito', en: 'Its determinant becomes infinite' },
+            { es: 'Mejora la precisión de los coeficientes', en: 'It improves coefficient stability' },
+          ],
+          1,
+          {
+            es: 'La dependencia lineal entre columnas deja $X$ sin rango completo, impidiendo invertir $X^T X$.',
+            en: 'Linear dependence between columns reduces column rank, making $X^T X$ non-invertible.',
+          },
+        ],
+        [
+          {
+            es: '¿Cómo modifica la regresión Ridge ($L_2$ con hiperparámetro $\\lambda > 0$) la ecuación normal para resolver la multicolinealidad?',
+            en: 'How does Ridge regression ($L_2$ penalty $\\lambda > 0$) modify the normal equation to fix multicollinearity?',
+          },
+          [
+            { es: '$\\hat{\\boldsymbol{\\beta}}_{\\text{Ridge}} = (X^T X + \\lambda I)^{-1} X^T \\mathbf{y}$', en: '$\\hat{\\boldsymbol{\\beta}}_{\\text{Ridge}} = (X^T X + \\lambda I)^{-1} X^T \\mathbf{y}$' },
+            { es: '$\\hat{\\boldsymbol{\\beta}}_{\\text{Ridge}} = (X^T X - \\lambda I)^{-1} X^T \\mathbf{y}$', en: '$\\hat{\\boldsymbol{\\beta}}_{\\text{Ridge}} = (X^T X - \\lambda I)^{-1} X^T \\mathbf{y}$' },
+            { es: '$\\hat{\\boldsymbol{\\beta}}_{\\text{Ridge}} = \\lambda X^T \\mathbf{y}$', en: '$\\hat{\\boldsymbol{\\beta}}_{\\text{Ridge}} = \\lambda X^T \\mathbf{y}$' },
+            { es: 'Elimina el término $X^T \\mathbf{y}$', en: 'It drops the $X^T \\mathbf{y}$ term' },
+          ],
+          0,
+          {
+            es: 'Sumar $\\lambda I$ desplaza todos los autovalores en $+\\lambda > 0$, haciendo la matriz estrictamente definida positiva.',
+            en: 'Adding $\\lambda I$ shifts every eigenvalue up by $+\\lambda > 0$, making the matrix strictly positive definite.',
+          },
+        ],
+        [
+          {
+            es: 'Geométricamente, el vector de predicciones $\\hat{\\mathbf{y}} = X\\hat{\\boldsymbol{\\beta}}$ de mínimos cuadrados es:',
+            en: 'Geometrically, the least-squares prediction vector $\\hat{\\mathbf{y}} = X\\hat{\\boldsymbol{\\beta}}$ is:',
+          },
+          [
+            { es: 'Un vector perpendicular al espacio columna $\\operatorname{Col}(X)$', en: 'A vector perpendicular to the column space $\\operatorname{Col}(X)$' },
+            { es: 'Siempre el vector nulo', en: 'Always the zero vector' },
+            { es: 'La proyección ortogonal de $\\mathbf{y}$ sobre el espacio columna $\\operatorname{Col}(X)$', en: 'The orthogonal projection of $\\mathbf{y}$ onto the column space $\\operatorname{Col}(X)$' },
+            { es: 'El autovector mínimo de $X^T X$', en: 'The smallest eigenvector of $X^T X$' },
+          ],
+          2,
+          {
+            es: 'El residuo $\\mathbf{e} = \\mathbf{y} - \\hat{\\mathbf{y}}$ satisface $X^T \\mathbf{e} = \\mathbf{0}$, es decir, es ortogonal a toda columna de $X$.',
+            en: 'The residual $\\mathbf{e} = \\mathbf{y} - \\hat{\\mathbf{y}}$ satisfies $X^T \\mathbf{e} = \\mathbf{0}$, orthogonal to every column of $X$.',
           },
         ],
       ],
@@ -1486,8 +1843,8 @@ export function getDataScienceCoursesByLevel(
       levelId: 'bachillerato',
       title,
       tagline: isEn
-        ? 'Descriptive statistics, Bayes’ theorem, Gaussian bell curve, and linear regression.'
-        : 'Estadística descriptiva, Bayes, Campana de Gauss y regresión lineal.',
+        ? 'Descriptive statistics, Bayes’ theorem, Binomial & Normal distributions, and linear regression.'
+        : 'Estadística descriptiva, Bayes, distribuciones Binomial y Normal, y regresión lineal.',
       accent: 'indigo',
       isBilingual: true,
       branches: buildTopicsFromTuples(
@@ -1503,8 +1860,8 @@ export function getDataScienceCoursesByLevel(
       levelId: 'universidad',
       title,
       tagline: isEn
-        ? 'A/B testing, p-values, MLE/Bayes, supervised ML, overfitting, gradient descent, and PCA.'
-        : 'Tests A/B, p-valor, MLE/Bayes, ML, overfitting, gradiente y PCA.',
+        ? 'Confidence intervals, A/B testing, MLE/Bayes, matrix regression, overfitting, gradient descent, and PCA.'
+        : 'Intervalos de confianza, tests A/B, MLE/Bayes, regresión matricial, overfitting, gradiente y PCA.',
       accent: 'indigo',
       isBilingual: true,
       branches: buildTopicsFromTuples(

@@ -669,10 +669,11 @@ export const OFFICIAL_EXAMS: OfficialExam[] = [
         formulasUsed: ['d/dx ∫_(g(x))^(h(x)) f(t)dt = f(h(x))h′(x) − f(g(x))g′(x)'],
         solutionSteps: [
           'F′(x) = e^(−(x²)²)·(2x) − e^(−x²)·(1) = 2x·e^(−x⁴) − e^(−x²).',
-          'Puntos críticos: 2x·e^(−x⁴) = e^(−x²) ⇒ 2x = e^(x⁴ − x²).',
-          'Por inspección en x = 1: lado izquierdo 2, lado derecho e⁰ = 1 (no igual); para x ≈ 0,53 existe punto crítico donde F′(x) = 0.',
+          'Puntos críticos en (0, ∞): 2x·e^(−x⁴) = e^(−x²) ⇒ 2x = e^(x⁴ − x²).',
+          'Sea h(x) = 2x − e^(x⁴ − x²). En x → 0⁺, h(x) → −1 < 0; en x = 1, h(1) = 2 − 1 = +1 > 0; en x = 2, h(2) = 4 − e¹² < 0.',
+          'Por el Teorema de Bolzano existen exactamente dos puntos críticos positivos: x₁ ≈ 0,430 (mínimo local) y x₂ ≈ 1,258 (máximo local).',
         ],
-        finalAnswer: 'F′(x) = 2x·e^(−x⁴) − e^(−x²)',
+        finalAnswer: 'F′(x) = 2x·e^(−x⁴) − e^(−x²) · Puntos críticos en (0, ∞): x₁ ≈ 0,430 y x₂ ≈ 1,258',
       },
       {
         id: 'mit-c1-3',
@@ -1378,10 +1379,10 @@ export const OFFICIAL_EXAMS: OfficialExam[] = [
         hint: 'v_esc = √(2GM/R) = √(2gR).',
         formulasUsed: ['g = GM/R²', 'v_esc = √(2GM/R)'],
         solutionSteps: [
-          'g = (6,67×10⁻¹¹ · 6,42×10²³) / (3,39×10⁶)² ≈ 3,72 m/s².',
-          'v_esc = √(2 · 3,72 · 3,39×10⁶) ≈ 5024 m/s ≈ 5,02 km/s.',
+          'g = (6,67×10⁻¹¹ · 6,42×10²³) / (3,39×10⁶)² = 3,726 m/s² ≈ 3,73 m/s².',
+          'v_esc = √(2GM/R) = √[(2 · 6,67×10⁻¹¹ · 6,42×10²³) / (3,39×10⁶)] ≈ 5026 m/s ≈ 5,03 km/s.',
         ],
-        finalAnswer: 'g_Marte ≈ 3,72 m/s² · v_esc ≈ 5,02 km/s',
+        finalAnswer: 'g_Marte ≈ 3,73 m/s² · v_esc ≈ 5,03 km/s',
       },
       {
         id: 'ucm-fis23-4',

@@ -51,8 +51,8 @@ const CS_PRI: TopicTuple[] = [
           },
         ],
         {
-          es: 'Algoritmo = Inicio → Pasos ordenados → Fin',
-          en: 'Algorithm = Start → Ordered steps → End',
+          es: '\\text{Algoritmo} = \\text{Inicio} \\rightarrow \\text{Pasos ordenados} \\rightarrow \\text{Fin}',
+          en: '\\text{Algorithm} = \\text{Start} \\rightarrow \\text{Ordered steps} \\rightarrow \\text{End}',
         },
         'vector_sum',
         [
@@ -160,8 +160,8 @@ const CS_PRI: TopicTuple[] = [
           },
         ],
         {
-          es: 'Repetir N veces { Instrucción }',
-          en: 'Repeat N times { Instruction }',
+          es: '\\text{Repetir } N \\text{ veces } \\{ \\text{Instrucción} \\}',
+          en: '\\text{Repeat } N \\text{ times } \\{ \\text{Instruction} \\}',
         },
         'fraction_visual',
         [
@@ -257,8 +257,8 @@ const CS_PRI: TopicTuple[] = [
           { es: 'Gana trofeo', en: 'Wins trophy' },
         ],
         {
-          es: 'SI (condición) ENTONCES A SINO B',
-          en: 'IF (condition) THEN A ELSE B',
+          es: '\\text{SI } (\\text{condición}) \\text{ ENTONCES } A \\text{ SINO } B',
+          en: '\\text{IF } (\\text{condition}) \\text{ THEN } A \\text{ ELSE } B',
         },
         'fraction_visual',
         [
@@ -555,8 +555,8 @@ const CS_PRI: TopicTuple[] = [
           { es: 'Corregir * por + → resultado 5', en: 'Replace * with + → result 5' },
         ],
         {
-          es: 'Debug = Observar → Aislar → Corregir → Probar',
-          en: 'Debug = Observe → Isolate → Fix → Test',
+          es: '\\text{Depurar} = \\text{Observar} \\rightarrow \\text{Aislar} \\rightarrow \\text{Corregir} \\rightarrow \\text{Probar}',
+          en: '\\text{Debug} = \\text{Observe} \\rightarrow \\text{Isolate} \\rightarrow \\text{Fix} \\rightarrow \\text{Test}',
         },
         'fraction_visual',
         [
@@ -954,7 +954,10 @@ const CS_ESO: TopicTuple[] = [
           ],
           '15',
         ],
-        'function f(x) { return result; }',
+        {
+          es: '\\text{función } f(x)\\;\\{\\;\\text{devolver resultado};\\;\\}',
+          en: '\\text{function } f(x)\\;\\{\\;\\text{return result};\\;\\}',
+        },
         'slope_tangent',
         [
           {
@@ -1146,7 +1149,10 @@ const CS_ESO: TopicTuple[] = [
           ['2×16 + 10×1 = 32 + 10 = 42.'],
           '42',
         ],
-        '\\text{1 hex digit} = 4\\text{ bits} \\quad \\cdot \\quad \\text{FF}_{16} = 255_{10}',
+        {
+          es: '\\text{1 dígito hex} = 4\\text{ bits} \\quad \\cdot \\quad \\text{FF}_{16} = 255_{10}',
+          en: '\\text{1 hex digit} = 4\\text{ bits} \\quad \\cdot \\quad \\text{FF}_{16} = 255_{10}',
+        },
         'fraction_visual',
         [
           {
@@ -1727,7 +1733,10 @@ const CS_BACH: TopicTuple[] = [
           ['SELECT * FROM products WHERE price < 20;'],
           'WHERE price < 20',
         ],
-        'SELECT cols FROM table WHERE cond ORDER BY col',
+        {
+          es: '\\text{SELECT } \\textit{cols} \\text{ FROM } \\textit{tabla} \\text{ WHERE } \\textit{cond} \\text{ ORDER BY } \\textit{col}',
+          en: '\\text{SELECT } \\textit{cols} \\text{ FROM } \\textit{table} \\text{ WHERE } \\textit{cond} \\text{ ORDER BY } \\textit{col}',
+        },
         'matrix_scale',
         [
           {
@@ -1796,10 +1805,10 @@ const CS_UNI: TopicTuple[] = [
   [
     'uni-cs-01',
     { es: 'Bloque 1 · Estructuras de Datos Avanzadas', en: 'Unit 1 · Advanced Data Structures' },
-    { es: 'Tema 1: Árboles Balanceados, Heaps y Grafos', en: 'Topic 1: Balanced Trees, Heaps & Graphs' },
+    { es: 'Tema 1: Árboles Balanceados, Heaps, Grafos y Hashing', en: 'Topic 1: Balanced Trees, Heaps, Graphs & Hashing' },
     {
-      es: 'Domina BST, árboles AVL/Red-Black, colas de prioridad y recorridos BFS/DFS en grafos.',
-      en: 'Master BSTs, AVL/Red-Black trees, priority queues, and graph traversal (BFS/DFS/Dijkstra).',
+      es: 'Domina BST, árboles AVL/Red-Black, grafos (BFS/DFS/Dijkstra), tablas hash y cotas de ordenación.',
+      en: 'Master BSTs, AVL/Red-Black trees, graphs (BFS/DFS/Dijkstra), hash tables, and sorting bounds.',
     },
     'quiz',
     [
@@ -1835,7 +1844,10 @@ const CS_UNI: TopicTuple[] = [
           ],
           '1, 2, 3, 5, 8',
         ],
-        '\\text{AVL height: } h \\le 1.44\\log_2(n) \\cdot \\text{Heap pop: } O(\\log n)',
+        {
+          es: '\\text{Altura AVL: } h \\le 1.44\\log_2(n) \\quad \\cdot \\quad \\text{Extraer Heap: } O(\\log n)',
+          en: '\\text{AVL height: } h \\le 1.44\\log_2(n) \\quad \\cdot \\quad \\text{Heap pop: } O(\\log n)',
+        },
         'matrix_scale',
         [
           {
@@ -2001,6 +2013,121 @@ const CS_UNI: TopicTuple[] = [
           },
         ],
       ],
+      [
+        'uni-cs-01-3',
+        {
+          es: 'Tablas Hash, Análisis Amortizado y Cota $\\Omega(n\\log n)$',
+          en: 'Hash Tables, Amortized Analysis & $\\Omega(n\\log n)$ Lower Bound',
+        },
+        {
+          es: 'Analiza el coste esperado en tablas hash, el redimensionado amortizado y por qué ordenar por comparaciones requiere $\\Omega(n\\log n)$.',
+          en: 'Analyze expected hash-table lookup cost, amortized dynamic-array resizing, and why comparison sorting requires $\\Omega(n\\log n)$.',
+        },
+        [
+          {
+            es: 'Con factor de carga $\\alpha = n/m = O(1)$ y dispersión uniforme, búsqueda e inserción en tabla hash son $O(1)$ esperados.',
+            en: 'With load factor $\\alpha = n/m = O(1)$ and uniform hashing, hash-table lookup and insertion take $O(1)$ expected time.',
+          },
+          {
+            es: 'Duplicar la capacidad de un array dinámico cuesta $O(n)$ ocasionalmente, pero el coste amortizado por inserción es $O(1)$.',
+            en: 'Doubling a dynamic array costs $O(n)$ occasionally, yet the amortized cost per append stays $O(1)$.',
+          },
+          {
+            es: 'Un árbol de decisión para ordenar $n$ elementos distintos tiene $n!$ hojas, luego su altura mínima es $\\lceil \\log_2(n!) \\rceil = \\Omega(n\\log n)$.',
+            en: 'A decision tree sorting $n$ distinct keys has $n!$ leaves, so its minimum height is $\\lceil \\log_2(n!) \\rceil = \\Omega(n\\log n)$.',
+          },
+        ],
+        [
+          {
+            es: 'Calcula el número mínimo teórico de comparaciones en el peor caso para ordenar $n = 8$ elementos distintos.',
+            en: 'Compute the theoretical worst-case minimum number of comparisons needed to sort $n = 8$ distinct elements.',
+          },
+          [
+            {
+              es: 'Existen $8! = 40\\,320$ permutaciones posibles.',
+              en: 'There are $8! = 40\\,320$ possible permutations.',
+            },
+            {
+              es: 'Como $2^{15} = 32\\,768 < 40\\,320 < 65\\,536 = 2^{16}$, se cumple $\\lceil \\log_2(8!) \\rceil = 16$.',
+              en: 'Since $2^{15} = 32\\,768 < 40\\,320 < 65\\,536 = 2^{16}$, we get $\\lceil \\log_2(8!) \\rceil = 16$.',
+            },
+          ],
+          { es: 'Al menos $16$ comparaciones', en: 'At least $16$ comparisons' },
+        ],
+        {
+          es: '\\alpha = \\frac{n}{m} \\quad \\cdot \\quad T_{\\text{comp}}(n) = \\Omega(n\\log n)',
+          en: '\\alpha = \\frac{n}{m} \\quad \\cdot \\quad T_{\\text{cmp}}(n) = \\Omega(n\\log n)',
+        },
+        'matrix_scale',
+        [
+          {
+            es: '¿Cuál es el tiempo esperado de búsqueda en una tabla hash con factor de carga constante $\\alpha = O(1)$?',
+            en: 'What is the expected lookup time in a hash table with constant load factor $\\alpha = O(1)$?',
+          },
+          [
+            { es: '$O(1)$', en: '$O(1)$' },
+            { es: '$O(\\log n)$', en: '$O(\\log n)$' },
+            { es: '$O(n)$', en: '$O(n)$' },
+            { es: '$O(n\\log n)$', en: '$O(n\\log n)$' },
+          ],
+          0,
+          {
+            es: 'Con dispersión uniforme y encadenamiento, la longitud esperada de cada cubo es $\\alpha = O(1)$.',
+            en: 'Under uniform hashing with chaining, the expected bucket length is $\\alpha = O(1)$.',
+          },
+        ],
+        [
+          {
+            es: 'Por el argumento del árbol de decisión, la cota inferior en el peor caso de cualquier ordenación por comparaciones es:',
+            en: 'By the decision-tree argument, the worst-case lower bound for any comparison-based sort is:',
+          },
+          [
+            { es: '$\\Omega(n)$', en: '$\\Omega(n)$' },
+            { es: '$\\Omega(n\\log n)$', en: '$\\Omega(n\\log n)$' },
+            { es: '$\\Omega(n^2)$', en: '$\\Omega(n^2)$' },
+            { es: '$\\Omega(\\log n)$', en: '$\\Omega(\\log n)$' },
+          ],
+          1,
+          {
+            es: 'Por la aproximación de Stirling, $\\log_2(n!) = \\Theta(n\\log n)$.',
+            en: 'By Stirling’s approximation, $\\log_2(n!) = \\Theta(n\\log n)$.',
+          },
+        ],
+        [
+          {
+            es: '¿Cuál es el coste amortizado de añadir un elemento al final de un array dinámico que duplica su capacidad al llenarse?',
+            en: 'What is the amortized cost of appending an element to a dynamic array that doubles capacity when full?',
+          },
+          [
+            { es: '$O(1)$ amortizado', en: '$O(1)$ amortized' },
+            { es: '$O(n)$ amortizado', en: '$O(n)$ amortized' },
+            { es: '$O(\\log n)$ amortizado', en: '$O(\\log n)$ amortized' },
+            { es: '$O(n^2)$ amortizado', en: '$O(n^2)$ amortized' },
+          ],
+          0,
+          {
+            es: 'Las copias tras $n$ inserciones suman $1 + 2 + 4 + \\dots + n < 2n$, lo que promedia menos de $3$ operaciones por inserción.',
+            en: 'Copies across $n$ inserts sum to $1 + 2 + 4 + \\dots + n < 2n$, averaging under $3$ operations per append.',
+          },
+        ],
+        [
+          {
+            es: '¿Por qué Counting Sort o Radix Sort pueden ordenar enteros acotados en $O(n)$, superando $\\Omega(n\\log n)$?',
+            en: 'Why can Counting Sort or Radix Sort sort bounded integers in $O(n)$, beating $\\Omega(n\\log n)$?',
+          },
+          [
+            { es: 'Porque usan recursión de cola infinita', en: 'Because they use infinite tail recursion' },
+            { es: 'Porque ignoran elementos duplicados', en: 'Because they discard duplicate keys' },
+            { es: 'Porque no se basan solo en comparaciones por pares, sino en indexación por dígitos/claves', en: 'Because they do not rely solely on pairwise comparisons, using direct key/digit indexing instead' },
+            { es: 'Porque ejecutan MergeSort en paralelo', en: 'Because they run MergeSort in parallel' },
+          ],
+          2,
+          {
+            es: 'La cota $\\Omega(n\\log n)$ aplica exclusivamente al modelo de árbol de comparaciones binarias.',
+            en: 'The $\\Omega(n\\log n)$ lower bound applies strictly to the binary comparison-tree model.',
+          },
+        ],
+      ],
     ],
   ],
   [
@@ -2051,7 +2178,10 @@ const CS_UNI: TopicTuple[] = [
           ],
           { es: 'Complejidad O(n · W)', en: 'Complexity O(n · W)' },
         ],
-        'dp[i] = \\operatorname{opt}(dp[j] + \\text{cost})',
+        {
+          es: 'dp[i] = \\operatorname{opt}(dp[j] + \\text{coste})',
+          en: 'dp[i] = \\operatorname{opt}(dp[j] + \\text{cost})',
+        },
         'slope_tangent',
         [
           {
@@ -2264,7 +2394,10 @@ const CS_UNI: TopicTuple[] = [
           ],
           { es: 'Deadlock (interbloqueo)', en: 'Deadlock' },
         ],
-        '\\text{Mutex lock()} \\rightarrow \\text{Critical Section} \\rightarrow \\text{unlock()}',
+        {
+          es: '\\text{Mutex lock()} \\rightarrow \\text{Sección Crítica} \\rightarrow \\text{unlock()}',
+          en: '\\text{Mutex lock()} \\rightarrow \\text{Critical Section} \\rightarrow \\text{unlock()}',
+        },
         'ohm_slider',
         [
           {
@@ -2369,7 +2502,10 @@ const CS_UNI: TopicTuple[] = [
           ],
           { es: 'Clave de idempotencia', en: 'Idempotency key' },
         ],
-        '\\text{CAP: Partition } (P) \\Rightarrow \\text{Choose } C \\text{ or } A',
+        {
+          es: '\\text{CAP: Partición } (P) \\Rightarrow \\text{Elegir } C \\text{ o } A',
+          en: '\\text{CAP: Partition } (P) \\Rightarrow \\text{Choose } C \\text{ or } A',
+        },
         'wave_phasor',
         [
           {
@@ -2459,7 +2595,13 @@ export function getComputerScienceCoursesByLevel(
           : 'Secuencias visuales, bucles, condicionales, binario y caza de bugs.',
       accent: 'indigo',
       isBilingual: true,
-      branches: buildTopicsFromTuples('primaria', 'computer_science', CS_PRI, 'Kinetia CS · Primaria', lang),
+      branches: buildTopicsFromTuples(
+        'primaria',
+        'computer_science',
+        CS_PRI,
+        lang === 'en' ? 'Kinetia CS · Primary' : 'Kinetia CS · Primaria',
+        lang
+      ),
     },
     secundaria: {
       id: 'computer_science',
@@ -2471,7 +2613,13 @@ export function getComputerScienceCoursesByLevel(
           : 'Variables, álgebra booleana, bucles, funciones, arrays y hexadecimal.',
       accent: 'indigo',
       isBilingual: true,
-      branches: buildTopicsFromTuples('secundaria', 'computer_science', CS_ESO, 'Kinetia CS · ESO', lang),
+      branches: buildTopicsFromTuples(
+        'secundaria',
+        'computer_science',
+        CS_ESO,
+        lang === 'en' ? 'Kinetia CS · Middle School' : 'Kinetia CS · ESO',
+        lang
+      ),
     },
     bachillerato: {
       id: 'computer_science',
@@ -2483,7 +2631,13 @@ export function getComputerScienceCoursesByLevel(
           : 'Complejidad Big-O, ordenación, recursividad, pilas/colas, HTTP y SQL.',
       accent: 'indigo',
       isBilingual: true,
-      branches: buildTopicsFromTuples('bachillerato', 'computer_science', CS_BACH, 'Kinetia CS · Bachillerato', lang),
+      branches: buildTopicsFromTuples(
+        'bachillerato',
+        'computer_science',
+        CS_BACH,
+        lang === 'en' ? 'Kinetia CS · High School' : 'Kinetia CS · Bachillerato',
+        lang
+      ),
     },
     universidad: {
       id: 'computer_science',
@@ -2491,8 +2645,8 @@ export function getComputerScienceCoursesByLevel(
       title,
       tagline:
         lang === 'en'
-          ? 'Balanced trees, graphs, dynamic programming, P/NP, concurrency & CAP.'
-          : 'Árboles, grafos, programación dinámica, P/NP, concurrencia y CAP.',
+          ? 'Balanced trees, graphs, hashing, sorting bounds, DP, P/NP, concurrency & CAP.'
+          : 'Árboles, grafos, hashing, ordenación, programación dinámica, P/NP, concurrencia y CAP.',
       accent: 'indigo',
       isBilingual: true,
       branches: buildTopicsFromTuples('universidad', 'computer_science', CS_UNI, 'MIT 6.006 / Kinetia CS', lang),

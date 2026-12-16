@@ -563,7 +563,12 @@ export const BACH_FIS: TopicTuple[] = [
             es: 'Altura h donde g = g₀/4.',
             en: 'Altitude h where g = g₀/4.',
           },
-          ['R²/(R+h)² = 1/4 ⇒ h = R_E.'],
+          [
+            {
+              es: 'R_T²/(R_T+h)² = 1/4 ⇒ h = R_T.',
+              en: 'R_E²/(R_E+h)² = 1/4 ⇒ h = R_E.',
+            },
+          ],
           { es: 'h = R_T', en: 'h = R_E' },
         ],
         'g = \\frac{GM}{r^2} \\; ; \\; \\vec{F} = -\\frac{GMm}{r^2}\\hat{u}_r',
@@ -1595,7 +1600,10 @@ export const BACH_FIS: TopicTuple[] = [
           en: 'Each photon E = hf ejects an electron if it exceeds the work function W₀.',
         },
         [
-          'h·f = W₀ + E_c,max (h = 6.63×10⁻³⁴ J·s).',
+          {
+            es: 'h·f = W₀ + E_c,max (h = 6.63×10⁻³⁴ J·s).',
+            en: 'h·f = W₀ + K_max (h = 6.63×10⁻³⁴ J·s).',
+          },
           {
             es: 'W₀ = h·f₀ (frecuencia umbral).',
             en: 'W₀ = h·f₀ (threshold frequency).',
@@ -1610,7 +1618,12 @@ export const BACH_FIS: TopicTuple[] = [
             es: 'Fotón 5 eV, metal W₀ = 3.2 eV.',
             en: '5 eV photon hitting a metal with W₀ = 3.2 eV.',
           },
-          ['K_max = 1.8 eV ⇒ V_s = 1.8 V.'],
+          [
+            {
+              es: 'E_c,max = 5 − 3.2 = 1.8 eV ⇒ V_f = 1.8 V.',
+              en: 'K_max = 5 − 3.2 = 1.8 eV ⇒ V_s = 1.8 V.',
+            },
+          ],
           {
             es: 'E_c,max = 1.8 eV, V_f = 1.8 V',
             en: 'K_max = 1.8 eV, V_s = 1.8 V',
@@ -1627,7 +1640,7 @@ export const BACH_FIS: TopicTuple[] = [
             en: 'Higher light intensity (for f > f₀) increases:',
           },
           [
-            'K_max',
+            { es: 'E_c,max', en: 'K_max' },
             { es: 'Número de electrones/s', en: 'Number of electrons/s' },
             'W₀',
           ],

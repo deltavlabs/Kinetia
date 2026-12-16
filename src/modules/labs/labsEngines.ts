@@ -607,7 +607,7 @@ export const LIVE_FORMULAS: LiveFormulaDef[] = [
       },
       m: {
         rearrangedLatex: 'm = \\frac{F}{a}',
-        computeSi: ({ F, a }) => F / a,
+        computeSi: ({ F, a }) => (a === 0 ? NaN : F / a),
         buildStepsLatex: ({ F, a }, res) => [
           `m = \\frac{${fmtNum(F)}\\,\\text{N}}{${fmtNum(a)}\\,\\text{m/s}^2}`,
           `m = ${fmtNum(res)}\\,\\text{kg}`,
@@ -615,7 +615,7 @@ export const LIVE_FORMULAS: LiveFormulaDef[] = [
       },
       a: {
         rearrangedLatex: 'a = \\frac{F}{m}',
-        computeSi: ({ F, m }) => F / m,
+        computeSi: ({ F, m }) => (m <= 0 ? NaN : F / m),
         buildStepsLatex: ({ F, m }, res) => [
           `a = \\frac{${fmtNum(F)}\\,\\text{N}}{${fmtNum(m)}\\,\\text{kg}}`,
           `a = ${fmtNum(res)}\\,\\text{m/s}^2`,
@@ -648,7 +648,7 @@ export const LIVE_FORMULAS: LiveFormulaDef[] = [
     solveFor: {
       P: {
         rearrangedLatex: 'P = \\frac{n R T}{V}',
-        computeSi: ({ n, T, V }) => (n * 8.31446 * T) / V,
+        computeSi: ({ n, T, V }) => (V <= 0 || n <= 0 || T <= 0 ? NaN : (n * 8.31446 * T) / V),
         buildStepsLatex: ({ n, T, V }, res) => [
           `P = \\frac{${fmtNum(n)} \\cdot 8.314 \\cdot ${fmtNum(T)}}{${fmtNum(V)}}`,
           `P = ${fmtNum(res)}\\,\\text{Pa}`,
@@ -656,7 +656,7 @@ export const LIVE_FORMULAS: LiveFormulaDef[] = [
       },
       V: {
         rearrangedLatex: 'V = \\frac{n R T}{P}',
-        computeSi: ({ n, T, P }) => (n * 8.31446 * T) / P,
+        computeSi: ({ n, T, P }) => (P <= 0 || n <= 0 || T <= 0 ? NaN : (n * 8.31446 * T) / P),
         buildStepsLatex: ({ n, T, P }, res) => [
           `V = \\frac{${fmtNum(n)} \\cdot 8.314 \\cdot ${fmtNum(T)}}{${fmtNum(P)}}`,
           `V = ${fmtNum(res)}\\,\\text{m}^3`,
@@ -664,7 +664,7 @@ export const LIVE_FORMULAS: LiveFormulaDef[] = [
       },
       n: {
         rearrangedLatex: 'n = \\frac{P V}{R T}',
-        computeSi: ({ P, V, T }) => (P * V) / (8.31446 * T),
+        computeSi: ({ P, V, T }) => (P <= 0 || V <= 0 || T <= 0 ? NaN : (P * V) / (8.31446 * T)),
         buildStepsLatex: ({ P, V, T }, res) => [
           `n = \\frac{${fmtNum(P)} \\cdot ${fmtNum(V)}}{8.314 \\cdot ${fmtNum(T)}}`,
           `n = ${fmtNum(res)}\\,\\text{mol}`,
@@ -672,7 +672,7 @@ export const LIVE_FORMULAS: LiveFormulaDef[] = [
       },
       T: {
         rearrangedLatex: 'T = \\frac{P V}{n R}',
-        computeSi: ({ P, V, n }) => (P * V) / (n * 8.31446),
+        computeSi: ({ P, V, n }) => (P <= 0 || V <= 0 || n <= 0 ? NaN : (P * V) / (n * 8.31446)),
         buildStepsLatex: ({ P, V, n }, res) => [
           `T = \\frac{${fmtNum(P)} \\cdot ${fmtNum(V)}}{${fmtNum(n)} \\cdot 8.314}`,
           `T = ${fmtNum(res)}\\,\\text{K}`,
@@ -702,7 +702,7 @@ export const LIVE_FORMULAS: LiveFormulaDef[] = [
       },
       I: {
         rearrangedLatex: 'I = \\frac{V}{R}',
-        computeSi: ({ V, R }) => V / R,
+        computeSi: ({ V, R }) => (R <= 0 ? NaN : V / R),
         buildStepsLatex: ({ V, R }, res) => [
           `I = \\frac{${fmtNum(V)}\\,\\text{V}}{${fmtNum(R)}\\,\\Omega}`,
           `I = ${fmtNum(res)}\\,\\text{A}`,
@@ -710,7 +710,7 @@ export const LIVE_FORMULAS: LiveFormulaDef[] = [
       },
       R: {
         rearrangedLatex: 'R = \\frac{V}{I}',
-        computeSi: ({ V, I }) => V / I,
+        computeSi: ({ V, I }) => (I === 0 ? NaN : V / I),
         buildStepsLatex: ({ V, I }, res) => [
           `R = \\frac{${fmtNum(V)}\\,\\text{V}}{${fmtNum(I)}\\,\\text{A}}`,
           `R = ${fmtNum(res)}\\,\\Omega`,
@@ -733,7 +733,7 @@ export const LIVE_FORMULAS: LiveFormulaDef[] = [
     solveFor: {
       dv: {
         rearrangedLatex: '\\Delta v = I_{\\text{sp}} \\, g_0 \\, \\ln\\!\\left(\\frac{m_0}{m_f}\\right)',
-        computeSi: ({ isp, m0, mf }) => isp * 9.80665 * Math.log(m0 / mf),
+        computeSi: ({ isp, m0, mf }) => (isp <= 0 || m0 <= 0 || mf <= 0 || m0 < mf ? NaN : isp * 9.80665 * Math.log(m0 / mf)),
         buildStepsLatex: ({ isp, m0, mf }, res) => [
           `\\Delta v = ${fmtNum(isp)} \\cdot 9.807 \\cdot \\ln\\!\\left(\\frac{${fmtNum(m0)}}{${fmtNum(mf)}}\\right)`,
           `\\Delta v = ${fmtNum(res)}\\,\\text{m/s}`,
@@ -741,7 +741,7 @@ export const LIVE_FORMULAS: LiveFormulaDef[] = [
       },
       isp: {
         rearrangedLatex: 'I_{\\text{sp}} = \\frac{\\Delta v}{g_0 \\, \\ln(m_0 / m_f)}',
-        computeSi: ({ dv, m0, mf }) => dv / (9.80665 * Math.log(m0 / mf)),
+        computeSi: ({ dv, m0, mf }) => (dv < 0 || m0 <= 0 || mf <= 0 || m0 <= mf ? NaN : dv / (9.80665 * Math.log(m0 / mf))),
         buildStepsLatex: ({ dv, m0, mf }, res) => [
           `I_{\\text{sp}} = \\frac{${fmtNum(dv)}}{9.807 \\cdot \\ln(${fmtNum(m0 / mf)})}`,
           `I_{\\text{sp}} = ${fmtNum(res)}\\,\\text{s}`,
@@ -749,7 +749,7 @@ export const LIVE_FORMULAS: LiveFormulaDef[] = [
       },
       m0: {
         rearrangedLatex: 'm_0 = m_f \\, e^{\\frac{\\Delta v}{I_{\\text{sp}} g_0}}',
-        computeSi: ({ mf, dv, isp }) => mf * Math.exp(dv / (isp * 9.80665)),
+        computeSi: ({ mf, dv, isp }) => (mf <= 0 || isp <= 0 || dv < 0 ? NaN : mf * Math.exp(dv / (isp * 9.80665))),
         buildStepsLatex: ({ mf, dv, isp }, res) => [
           `m_0 = ${fmtNum(mf)} \\cdot e^{\\frac{${fmtNum(dv)}}{${fmtNum(isp)} \\cdot 9.807}}`,
           `m_0 = ${fmtNum(res)}\\,\\text{kg}`,
@@ -757,7 +757,7 @@ export const LIVE_FORMULAS: LiveFormulaDef[] = [
       },
       mf: {
         rearrangedLatex: 'm_f = m_0 \\, e^{-\\frac{\\Delta v}{I_{\\text{sp}} g_0}}',
-        computeSi: ({ m0, dv, isp }) => m0 * Math.exp(-dv / (isp * 9.80665)),
+        computeSi: ({ m0, dv, isp }) => (m0 <= 0 || isp <= 0 || dv < 0 ? NaN : m0 * Math.exp(-dv / (isp * 9.80665))),
         buildStepsLatex: ({ m0, dv, isp }, res) => [
           `m_f = ${fmtNum(m0)} \\cdot e^{-\\frac{${fmtNum(dv)}}{${fmtNum(isp)} \\cdot 9.807}}`,
           `m_f = ${fmtNum(res)}\\,\\text{kg}`,
@@ -779,7 +779,7 @@ export const LIVE_FORMULAS: LiveFormulaDef[] = [
     solveFor: {
       Ec: {
         rearrangedLatex: 'E_c = \\frac{1}{2} m v^2',
-        computeSi: ({ m, v }) => 0.5 * m * v * v,
+        computeSi: ({ m, v }) => (m <= 0 ? NaN : 0.5 * m * v * v),
         buildStepsLatex: ({ m, v }, res) => [
           `E_c = \\frac{1}{2} (${fmtNum(m)}) (${fmtNum(v)})^2`,
           `E_c = ${fmtNum(res)}\\,\\text{J}`,
@@ -787,7 +787,7 @@ export const LIVE_FORMULAS: LiveFormulaDef[] = [
       },
       m: {
         rearrangedLatex: 'm = \\frac{2 E_c}{v^2}',
-        computeSi: ({ Ec, v }) => (2 * Ec) / (v * v),
+        computeSi: ({ Ec, v }) => (Ec < 0 || v === 0 ? NaN : (2 * Ec) / (v * v)),
         buildStepsLatex: ({ Ec, v }, res) => [
           `m = \\frac{2 \\cdot ${fmtNum(Ec)}}{(${fmtNum(v)})^2}`,
           `m = ${fmtNum(res)}\\,\\text{kg}`,
@@ -795,7 +795,7 @@ export const LIVE_FORMULAS: LiveFormulaDef[] = [
       },
       v: {
         rearrangedLatex: 'v = \\sqrt{\\frac{2 E_c}{m}}',
-        computeSi: ({ Ec, m }) => Math.sqrt((2 * Ec) / m),
+        computeSi: ({ Ec, m }) => (Ec < 0 || m <= 0 ? NaN : Math.sqrt((2 * Ec) / m)),
         buildStepsLatex: ({ Ec, m }, res) => [
           `v = \\sqrt{\\frac{2 \\cdot ${fmtNum(Ec)}}{${fmtNum(m)}}}`,
           `v = ${fmtNum(res)}\\,\\text{m/s}`,
@@ -825,7 +825,7 @@ export const LIVE_FORMULAS: LiveFormulaDef[] = [
       },
       lam: {
         rearrangedLatex: '\\lambda = \\frac{v}{f}',
-        computeSi: ({ v, f }) => v / f,
+        computeSi: ({ v, f }) => (v < 0 || f <= 0 ? NaN : v / f),
         buildStepsLatex: ({ v, f }, res) => [
           `\\lambda = \\frac{${fmtNum(v)}}{${fmtNum(f)}}`,
           `\\lambda = ${fmtNum(res)}\\,\\text{m}`,
@@ -833,7 +833,7 @@ export const LIVE_FORMULAS: LiveFormulaDef[] = [
       },
       f: {
         rearrangedLatex: 'f = \\frac{v}{\\lambda}',
-        computeSi: ({ v, lam }) => v / lam,
+        computeSi: ({ v, lam }) => (v < 0 || lam <= 0 ? NaN : v / lam),
         buildStepsLatex: ({ v, lam }, res) => [
           `f = \\frac{${fmtNum(v)}}{${fmtNum(lam)}}`,
           `f = ${fmtNum(res)}\\,\\text{Hz}`,
@@ -867,7 +867,7 @@ export function solveLiveFormula(
   const resultSi = solver.computeSi(valsSi);
   const targetVar = def.variables.find((v) => v.id === targetVarId) ?? def.variables[0];
   const targetUnit = targetVar.units[selectedUnitIdx[targetVar.id] ?? 0] ?? targetVar.units[0];
-  const resultInSelectedUnit = targetUnit.fromSi(resultSi);
+  const resultInSelectedUnit = Number.isFinite(resultSi) ? targetUnit.fromSi(resultSi) : NaN;
 
   return {
     rearrangedLatex: solver.rearrangedLatex,
