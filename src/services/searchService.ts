@@ -1,6 +1,6 @@
 import { getCoursesByLevel } from '../data/curriculum';
-import { EXAM_STAGE_LABELS, OFFICIAL_EXAMS } from '../data/examenes';
-import { FLASHCARDS } from '../data/flashcards';
+import { EXAM_STAGE_LABELS, getOfficialExams } from '../data/examenes';
+import { getFlashcards } from '../data/flashcards';
 import { ACADEMIC_LEVELS } from '../data/academicLevels';
 import { MODULES_META } from '../engine/progress';
 import type { LanguageCode } from '../locales/translations';
@@ -257,17 +257,23 @@ export function searchCatalog(
     }
   }
 
+  const isEn = lang === 'en';
+
   // 1. Minigames / Simulators
   for (const mod of MODULES_META) {
-    const hay = `${mod.title} ${mod.subtitle} ${mod.description} ${mod.subject}`;
+    const title = isEn ? (mod.titleEn ?? mod.title) : mod.title;
+    const subtitle = isEn ? (mod.subtitleEn ?? mod.subtitle) : mod.subtitle;
+    const description = isEn ? (mod.descriptionEn ?? mod.description) : mod.description;
+    const area = isEn ? (mod.areaEn ?? mod.area) : mod.area;
+    const hay = `${title} ${subtitle} ${description} ${area} ${mod.subject} ${mod.title} ${mod.subtitle}`;
     if (matchesAllTokens(hay)) {
-      const titleHit = normalizeText(mod.title).includes(q) ? 30 : 0;
+      const titleHit = normalizeText(title).includes(q) ? 30 : 0;
       results.push({
         id: `mod-${mod.id}`,
         kind: 'minigame',
-        title: mod.title,
-        subtitle: mod.description,
-        badge: lang === 'en' ? 'Simulator' : 'Simulador',
+        title,
+        subtitle: description,
+        badge: isEn ? 'Simulator' : 'Simulador',
         moduleId: mod.id,
         score: 80 + titleHit,
       });
@@ -278,10 +284,12 @@ export function searchCatalog(
   const coursesMap = getCoursesByLevel(lang);
   for (const levelMeta of ACADEMIC_LEVELS) {
     const levelBoost = levelMeta.id === preferredLevel ? 22 : 0;
+    const levelShort = isEn ? levelMeta.shortLabelEn : levelMeta.shortLabel;
+    const levelLabel = isEn ? levelMeta.labelEn : levelMeta.label;
     const subjects = coursesMap[levelMeta.id];
     for (const subject of subjects) {
       for (const branch of subject.branches) {
-        const branchHay = `${branch.title} ${branch.description} ${subject.title} ${levelMeta.label}`;
+        const branchHay = `${branch.title} ${branch.description} ${subject.title} ${levelLabel}`;
         if (matchesAllTokens(branchHay)) {
           const titleHit = normalizeText(branch.title).includes(q) ? 25 : 0;
           results.push({
@@ -289,7 +297,7 @@ export function searchCatalog(
             kind: 'branch',
             title: branch.title,
             subtitle: `${subject.title} · ${branch.description}`,
-            badge: levelMeta.shortLabel,
+            badge: levelShort,
             academicLevel: levelMeta.id,
             subjectId: subject.id,
             branchId: branch.id,
@@ -307,7 +315,7 @@ export function searchCatalog(
               kind: 'lesson',
               title: lesson.title,
               subtitle: `${branch.title} · ${lesson.summary}`,
-              badge: `${lang === 'en' ? 'Lesson' : 'Lección'} · ${levelMeta.shortLabel}`,
+              badge: `${isEn ? 'Lesson' : 'Lección'} · ${levelShort}`,
               academicLevel: levelMeta.id,
               subjectId: subject.id,
               branchId: branch.id,
@@ -317,31 +325,39 @@ export function searchCatalog(
           }
         }
       }
+
+      // 3. Localized Flashcards for this level & subject
+      for (const fc of getFlashcards(levelMeta.id, subject.id, lang)) {
+        if (fc.id.startsWith('fc-auto-')) continue;
+        const fcHay = `${fc.topic} ${fc.front} ${fc.back} ${fc.formula ?? ''}`;
+        if (matchesAllTokens(fcHay)) {
+          results.push({
+            id: `fc-${fc.id}`,
+            kind: 'flashcard',
+            title: fc.front,
+            subtitle: `${fc.topic} · ${fc.back}`,
+            badge: `Flashcard · ${levelShort}`,
+            academicLevel: fc.levelId,
+            subjectId: fc.subjectId,
+            score: 48 + (fc.levelId === preferredLevel ? 18 : 0),
+          });
+        }
+      }
     }
   }
 
-  // 3. Flashcards
-  for (const fc of FLASHCARDS) {
-    const fcHay = `${fc.topic} ${fc.front} ${fc.back} ${fc.formula ?? ''}`;
-    if (matchesAllTokens(fcHay)) {
-      const levelBoost = fc.levelId === preferredLevel ? 18 : 0;
-      results.push({
-        id: `fc-${fc.id}`,
-        kind: 'flashcard',
-        title: fc.front,
-        subtitle: `${fc.topic} · ${fc.back}`,
-        badge: `Flashcard · ${fc.levelId.slice(0, 4).toUpperCase()}`,
-        academicLevel: fc.levelId,
-        subjectId: fc.subjectId,
-        score: 48 + levelBoost,
-      });
-    }
-  }
-
-  // 4. Official Exams
-  for (const exam of OFFICIAL_EXAMS) {
+  // 4. Official Exams (localized)
+  const localizedExams = getOfficialExams(lang);
+  for (const exam of localizedExams) {
     const exTags = exam.exercises.map((e) => `${e.title} ${e.topicTag}`).join(' ');
-    const examHay = `${exam.title} ${exam.subjectLabel} ${exam.institution} ${exam.institutionShort} ${exam.year} ${exam.callLabel} ${EXAM_STAGE_LABELS[exam.stage]} ${exTags}`;
+    const stageTag = isEn
+      ? exam.stage === 'secundaria'
+        ? 'Secondary'
+        : exam.stage === 'bachillerato'
+        ? 'High School / PAU'
+        : 'University'
+      : EXAM_STAGE_LABELS[exam.stage];
+    const examHay = `${exam.title} ${exam.subjectLabel} ${exam.institution} ${exam.institutionShort} ${exam.year} ${exam.callLabel} ${stageTag} ${exTags}`;
     if (matchesAllTokens(examHay)) {
       const titleHit = normalizeText(`${exam.title} ${exam.institutionShort} ${exam.subjectLabel}`).includes(q) ? 28 : 0;
       const levelBoost = exam.stage === preferredLevel ? 20 : 0;
@@ -350,7 +366,7 @@ export function searchCatalog(
         kind: 'exam',
         title: `${exam.title} (${exam.year})`,
         subtitle: `${exam.institution} · ${exam.subjectLabel}`,
-        badge: `${lang === 'en' ? 'Exam' : 'Examen'} · ${exam.institutionShort}`,
+        badge: `${isEn ? 'Exam' : 'Examen'} · ${exam.institutionShort}`,
         academicLevel: exam.stage,
         subjectId: exam.subjectId,
         examId: exam.id,

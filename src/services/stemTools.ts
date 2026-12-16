@@ -260,6 +260,7 @@ export interface UnitDefinition {
   id: string;
   symbol: string;
   label: string;
+  labelEn: string;
   /** Multiplier to convert 1 unit into the category's SI base unit */
   toBase: number;
 }
@@ -273,75 +274,75 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
   {
     id: 'length',
     units: [
-      { id: 'm', symbol: 'm', label: 'Metro (m)', toBase: 1 },
-      { id: 'km', symbol: 'km', label: 'Kilómetro (km)', toBase: 1000 },
-      { id: 'cm', symbol: 'cm', label: 'Centímetro (cm)', toBase: 0.01 },
-      { id: 'mm', symbol: 'mm', label: 'Milímetro (mm)', toBase: 0.001 },
-      { id: 'in', symbol: 'in', label: 'Pulgada (in)', toBase: 0.0254 },
-      { id: 'ft', symbol: 'ft', label: 'Pie (ft)', toBase: 0.3048 },
-      { id: 'mi', symbol: 'mi', label: 'Milla (mi)', toBase: 1609.344 },
+      { id: 'm', symbol: 'm', label: 'Metro (m)', labelEn: 'Meter (m)', toBase: 1 },
+      { id: 'km', symbol: 'km', label: 'Kilómetro (km)', labelEn: 'Kilometer (km)', toBase: 1000 },
+      { id: 'cm', symbol: 'cm', label: 'Centímetro (cm)', labelEn: 'Centimeter (cm)', toBase: 0.01 },
+      { id: 'mm', symbol: 'mm', label: 'Milímetro (mm)', labelEn: 'Millimeter (mm)', toBase: 0.001 },
+      { id: 'in', symbol: 'in', label: 'Pulgada (in)', labelEn: 'Inch (in)', toBase: 0.0254 },
+      { id: 'ft', symbol: 'ft', label: 'Pie (ft)', labelEn: 'Foot (ft)', toBase: 0.3048 },
+      { id: 'mi', symbol: 'mi', label: 'Milla (mi)', labelEn: 'Mile (mi)', toBase: 1609.344 },
     ],
   },
   {
     id: 'mass',
     units: [
-      { id: 'kg', symbol: 'kg', label: 'Kilogramo (kg)', toBase: 1 },
-      { id: 'g', symbol: 'g', label: 'Gramo (g)', toBase: 0.001 },
-      { id: 'mg', symbol: 'mg', label: 'Miligramo (mg)', toBase: 1e-6 },
-      { id: 't', symbol: 't', label: 'Tonelada (t)', toBase: 1000 },
-      { id: 'lb', symbol: 'lb', label: 'Libra (lb)', toBase: 0.45359237 },
-      { id: 'oz', symbol: 'oz', label: 'Onza (oz)', toBase: 0.028349523125 },
+      { id: 'kg', symbol: 'kg', label: 'Kilogramo (kg)', labelEn: 'Kilogram (kg)', toBase: 1 },
+      { id: 'g', symbol: 'g', label: 'Gramo (g)', labelEn: 'Gram (g)', toBase: 0.001 },
+      { id: 'mg', symbol: 'mg', label: 'Miligramo (mg)', labelEn: 'Milligram (mg)', toBase: 1e-6 },
+      { id: 't', symbol: 't', label: 'Tonelada (t)', labelEn: 'Metric ton (t)', toBase: 1000 },
+      { id: 'lb', symbol: 'lb', label: 'Libra (lb)', labelEn: 'Pound (lb)', toBase: 0.45359237 },
+      { id: 'oz', symbol: 'oz', label: 'Onza (oz)', labelEn: 'Ounce (oz)', toBase: 0.028349523125 },
     ],
   },
   {
     id: 'force',
     units: [
-      { id: 'N', symbol: 'N', label: 'Newton (N)', toBase: 1 },
-      { id: 'kN', symbol: 'kN', label: 'Kilonewton (kN)', toBase: 1000 },
-      { id: 'lbf', symbol: 'lbf', label: 'Libra-fuerza (lbf)', toBase: 4.4482216152605 },
-      { id: 'kgf', symbol: 'kgf', label: 'Kilogramo-fuerza (kgf)', toBase: 9.80665 },
-      { id: 'dyn', symbol: 'dyn', label: 'Dina (dyn)', toBase: 1e-5 },
+      { id: 'N', symbol: 'N', label: 'Newton (N)', labelEn: 'Newton (N)', toBase: 1 },
+      { id: 'kN', symbol: 'kN', label: 'Kilonewton (kN)', labelEn: 'Kilonewton (kN)', toBase: 1000 },
+      { id: 'lbf', symbol: 'lbf', label: 'Libra-fuerza (lbf)', labelEn: 'Pound-force (lbf)', toBase: 4.4482216152605 },
+      { id: 'kgf', symbol: 'kgf', label: 'Kilogramo-fuerza (kgf)', labelEn: 'Kilogram-force (kgf)', toBase: 9.80665 },
+      { id: 'dyn', symbol: 'dyn', label: 'Dina (dyn)', labelEn: 'Dyne (dyn)', toBase: 1e-5 },
     ],
   },
   {
     id: 'pressure',
     units: [
-      { id: 'Pa', symbol: 'Pa', label: 'Pascal (Pa)', toBase: 1 },
-      { id: 'kPa', symbol: 'kPa', label: 'Kilopascal (kPa)', toBase: 1000 },
-      { id: 'bar', symbol: 'bar', label: 'Bar (bar)', toBase: 100000 },
-      { id: 'atm', symbol: 'atm', label: 'Atmósfera (atm)', toBase: 101325 },
-      { id: 'psi', symbol: 'psi', label: 'PSI (lbf/in²)', toBase: 6894.757293168 },
-      { id: 'mmHg', symbol: 'mmHg', label: 'Torr / mmHg', toBase: 133.322387415 },
+      { id: 'Pa', symbol: 'Pa', label: 'Pascal (Pa)', labelEn: 'Pascal (Pa)', toBase: 1 },
+      { id: 'kPa', symbol: 'kPa', label: 'Kilopascal (kPa)', labelEn: 'Kilopascal (kPa)', toBase: 1000 },
+      { id: 'bar', symbol: 'bar', label: 'Bar (bar)', labelEn: 'Bar (bar)', toBase: 100000 },
+      { id: 'atm', symbol: 'atm', label: 'Atmósfera (atm)', labelEn: 'Atmosphere (atm)', toBase: 101325 },
+      { id: 'psi', symbol: 'psi', label: 'PSI (lbf/in²)', labelEn: 'PSI (lbf/in²)', toBase: 6894.757293168 },
+      { id: 'mmHg', symbol: 'mmHg', label: 'Torr / mmHg', labelEn: 'Torr / mmHg', toBase: 133.322387415 },
     ],
   },
   {
     id: 'energy',
     units: [
-      { id: 'J', symbol: 'J', label: 'Julio (J)', toBase: 1 },
-      { id: 'kJ', symbol: 'kJ', label: 'Kilojulio (kJ)', toBase: 1000 },
-      { id: 'cal', symbol: 'cal', label: 'Caloría (cal)', toBase: 4.184 },
-      { id: 'kcal', symbol: 'kcal', label: 'Kilocaloría (kcal)', toBase: 4184 },
-      { id: 'kWh', symbol: 'kWh', label: 'Kilovatio-hora (kWh)', toBase: 3600000 },
-      { id: 'eV', symbol: 'eV', label: 'Electronvoltio (eV)', toBase: 1.602176634e-19 },
+      { id: 'J', symbol: 'J', label: 'Julio (J)', labelEn: 'Joule (J)', toBase: 1 },
+      { id: 'kJ', symbol: 'kJ', label: 'Kilojulio (kJ)', labelEn: 'Kilojoule (kJ)', toBase: 1000 },
+      { id: 'cal', symbol: 'cal', label: 'Caloría (cal)', labelEn: 'Calorie (cal)', toBase: 4.184 },
+      { id: 'kcal', symbol: 'kcal', label: 'Kilocaloría (kcal)', labelEn: 'Kilocalorie (kcal)', toBase: 4184 },
+      { id: 'kWh', symbol: 'kWh', label: 'Kilovatio-hora (kWh)', labelEn: 'Kilowatt-hour (kWh)', toBase: 3600000 },
+      { id: 'eV', symbol: 'eV', label: 'Electronvoltio (eV)', labelEn: 'Electronvolt (eV)', toBase: 1.602176634e-19 },
     ],
   },
   {
     id: 'velocity',
     units: [
-      { id: 'ms', symbol: 'm/s', label: 'Metro/segundo (m/s)', toBase: 1 },
-      { id: 'kmh', symbol: 'km/h', label: 'Kilómetro/hora (km/h)', toBase: 1 / 3.6 },
-      { id: 'mph', symbol: 'mph', label: 'Milla/hora (mph)', toBase: 0.44704 },
-      { id: 'kn', symbol: 'kn', label: 'Nudo (kn)', toBase: 1852 / 3600 },
-      { id: 'mach', symbol: 'Mach', label: 'Mach (aire 20 °C)', toBase: 343 },
+      { id: 'ms', symbol: 'm/s', label: 'Metro/segundo (m/s)', labelEn: 'Meter/second (m/s)', toBase: 1 },
+      { id: 'kmh', symbol: 'km/h', label: 'Kilómetro/hora (km/h)', labelEn: 'Kilometer/hour (km/h)', toBase: 1 / 3.6 },
+      { id: 'mph', symbol: 'mph', label: 'Milla/hora (mph)', labelEn: 'Mile/hour (mph)', toBase: 0.44704 },
+      { id: 'kn', symbol: 'kn', label: 'Nudo (kn)', labelEn: 'Knot (kn)', toBase: 1852 / 3600 },
+      { id: 'mach', symbol: 'Mach', label: 'Mach (aire 20 °C)', labelEn: 'Mach (air 20 °C)', toBase: 343 },
     ],
   },
   {
     id: 'angle',
     units: [
-      { id: 'deg', symbol: '°', label: 'Grados (°)', toBase: Math.PI / 180 },
-      { id: 'rad', symbol: 'rad', label: 'Radianes (rad)', toBase: 1 },
-      { id: 'grad', symbol: 'gon', label: 'Gradianes (gon)', toBase: Math.PI / 200 },
-      { id: 'rev', symbol: 'rev', label: 'Revoluciones (rev)', toBase: Math.PI * 2 },
+      { id: 'deg', symbol: '°', label: 'Grados (°)', labelEn: 'Degrees (°)', toBase: Math.PI / 180 },
+      { id: 'rad', symbol: 'rad', label: 'Radianes (rad)', labelEn: 'Radians (rad)', toBase: 1 },
+      { id: 'grad', symbol: 'gon', label: 'Gradianes (gon)', labelEn: 'Gradians (gon)', toBase: Math.PI / 200 },
+      { id: 'rev', symbol: 'rev', label: 'Revoluciones (rev)', labelEn: 'Revolutions (rev)', toBase: Math.PI * 2 },
     ],
   },
 ];

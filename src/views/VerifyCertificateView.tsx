@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import {
   fetchCloudCertificateById,
+  getLocalizedCertificateSubjects,
+  getLocalizedCertificateTitle,
   verifyCertificateById,
   type IssuedCertificate,
 } from '../services/certificatesService';
@@ -198,7 +200,7 @@ export function VerifyCertificateView({
                   {t('verify.credentialLabel')}
                 </dt>
                 <dd className="font-bold text-slate-900 dark:text-white mt-0.5">
-                  {verifiedCert.title}
+                  {getLocalizedCertificateTitle(verifiedCert, lang)}
                 </dd>
               </div>
               <div>
@@ -233,7 +235,7 @@ export function VerifyCertificateView({
                     {t('verify.subjectsLabel')}
                   </dt>
                   <dd className="font-semibold text-slate-800 dark:text-slate-200 mt-0.5">
-                    {verifiedCert.subjectsCompleted.join(' · ')}
+                    {(getLocalizedCertificateSubjects(verifiedCert, lang) ?? []).join(' · ')}
                   </dd>
                 </div>
               )}
@@ -248,6 +250,7 @@ export function VerifyCertificateView({
                     tier: verifiedCert.tier,
                     studentName: verifiedCert.studentName,
                     title: verifiedCert.title,
+                    subjectId: verifiedCert.subjectId,
                     subjectTitle: verifiedCert.subjectTitle,
                     branchTitle: verifiedCert.branchTitle,
                     academicLevel: verifiedCert.academicLevel,
@@ -313,7 +316,7 @@ export function VerifyCertificateView({
               >
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                    {cert.title}
+                    {getLocalizedCertificateTitle(cert, lang)}
                   </p>
                   <p className="text-xs font-mono text-slate-500 dark:text-slate-400">
                     {cert.id} · {cert.studentName} · {cert.issuedAt}

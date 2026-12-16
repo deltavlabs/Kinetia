@@ -21,11 +21,11 @@ export interface GlobalAnnouncement {
 }
 
 export const SHOP_THEMES = [
-  { id: 'theme_classic', name: 'Kinetia Clásico', cost: 0 },
-  { id: 'theme_nebula', name: 'Nebulosa Cuántica', cost: 250 },
-  { id: 'theme_blueprint', name: 'Plano de Ingeniería', cost: 400 },
-  { id: 'theme_solar', name: 'Órbita Solar', cost: 600 },
-  { id: 'theme_cyber', name: 'Laboratorio Neon', cost: 850 },
+  { id: 'theme_classic', name: 'Kinetia Clásico', nameEn: 'Kinetia Classic', cost: 0 },
+  { id: 'theme_nebula', name: 'Nebulosa Cuántica', nameEn: 'Quantum Nebula', cost: 250 },
+  { id: 'theme_blueprint', name: 'Plano de Ingeniería', nameEn: 'Engineering Blueprint', cost: 400 },
+  { id: 'theme_solar', name: 'Órbita Solar', nameEn: 'Solar Orbit', cost: 600 },
+  { id: 'theme_cyber', name: 'Laboratorio Neon', nameEn: 'Neon Lab', cost: 850 },
 ] as const;
 
 export function createDefaultAnnouncement(): GlobalAnnouncement {

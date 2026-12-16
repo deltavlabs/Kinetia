@@ -13,7 +13,7 @@ import type { AcademicLevelId, Difficulty } from '../../types';
 import { LevelSelector } from '../../components/LevelSelector';
 import { FormulaToggle } from '../../components/FormulaToggle';
 import { FeedbackBanner } from '../../components/FeedbackBanner';
-import { ContentFallbackNotice, useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface ChemistryLabProps {
   theme: 'light' | 'dark';
@@ -30,11 +30,13 @@ function MoleculeStageSvg({
   matched,
   targetFormula,
   isDark,
+  isEn,
 }: {
   assembled: Record<string, number>;
   matched: boolean;
   targetFormula: string;
   isDark: boolean;
+  isEn: boolean;
 }) {
   const atomsList: { sym: string; color: string; r: number }[] = [];
   for (const [sym, count] of Object.entries(assembled)) {
@@ -62,7 +64,7 @@ function MoleculeStageSvg({
           <circle cx="248" cy="156" r="20" fill="#0284C7" stroke="#FFFFFF" strokeWidth="3" />
           <text x="248" y="162" textAnchor="middle" fill="#FFFFFF" fontSize="15" fontWeight="800" fontFamily="IBM Plex Mono, monospace">H</text>
           <text x="180" y="196" textAnchor="middle" fill="#10B981" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-            Ángulo H–O–H ≈ 104.5° · Enlace covalente polar
+            {isEn ? 'H–O–H angle ≈ 104.5° · Polar covalent bond' : 'Ángulo H–O–H ≈ 104.5° · Enlace covalente polar'}
           </text>
         </g>
       );
@@ -81,7 +83,7 @@ function MoleculeStageSvg({
           <circle cx="266" cy="121" r="26" fill="#DC2626" stroke="#FFFFFF" strokeWidth="3" />
           <text x="266" y="127" textAnchor="middle" fill="#FFFFFF" fontSize="17" fontWeight="800" fontFamily="IBM Plex Mono, monospace">O</text>
           <text x="180" y="196" textAnchor="middle" fill="#10B981" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-            Geometría lineal 180° · O = C = O
+            {isEn ? 'Linear geometry 180° · O = C = O' : 'Geometría lineal 180° · O = C = O'}
           </text>
         </g>
       );
@@ -104,7 +106,7 @@ function MoleculeStageSvg({
           </g>
         ))}
         <text x="180" y="202" textAnchor="middle" fill="#10B981" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Geometría piramidal trigonal · NH₃
+          {isEn ? 'Trigonal pyramidal geometry · NH₃' : 'Geometría piramidal trigonal · NH₃'}
         </text>
       </g>
     );
@@ -131,7 +133,9 @@ function MoleculeStageSvg({
           fontSize="13"
           fontWeight="600"
         >
-          Pulsa elementos de la Tabla Periódica para añadir átomos
+          {isEn
+            ? 'Click elements from the Periodic Table to add atoms'
+            : 'Pulsa elementos de la Tabla Periódica para añadir átomos'}
         </text>
       ) : (
         <g>
@@ -181,7 +185,8 @@ export function ChemistryLab({
   onCompleteLevel,
   onBack,
 }: ChemistryLabProps) {
-  const { t, stageText } = useLanguage();
+  const { t, lang, stageText } = useLanguage();
+  const isEn = lang === 'en';
   const levelMeta = getAcademicLevelMeta(academicLevel);
   const localizedStage = stageText(academicLevel);
   const [mode, setMode] = useState<ChemMode>(levelMeta.chemistryDefaultMode);
@@ -218,8 +223,8 @@ export function ChemistryLab({
   const [pickedLimiting, setPickedLimiting] = useState<number | null>(null);
 
   const molEval = useMemo(
-    () => evaluateMoleculeAssembly(assembled, molChallenge.targetCounts),
-    [assembled, molChallenge]
+    () => evaluateMoleculeAssembly(assembled, molChallenge.targetCounts, lang),
+    [assembled, molChallenge, lang]
   );
 
   const eqEval = useMemo(
@@ -268,15 +273,19 @@ export function ChemistryLab({
       const xp = onCompleteLevel(molChallenge.id, molChallenge.difficulty);
       setMolFeedback({
         tone: 'success',
-        title: `¡${molChallenge.name} (${molChallenge.formulaDisplay}) ensamblada!`,
-        explanation: molChallenge.explanation,
+        title: isEn
+          ? `${molChallenge.nameEn} (${molChallenge.formulaDisplay}) assembled!`
+          : `¡${molChallenge.name} (${molChallenge.formulaDisplay}) ensamblada!`,
+        explanation: isEn ? molChallenge.explanationEn : molChallenge.explanation,
         xpAwarded: xp,
       });
     } else {
       setMolFeedback({
         tone: 'error',
-        title: 'La proporción de átomos aún no coincide',
-        explanation: `${molEval.missingText}. Pista: ${molChallenge.hint}`,
+        title: isEn ? 'Atom ratio does not match yet' : 'La proporción de átomos aún no coincide',
+        explanation: isEn
+          ? `${molEval.missingText}. Hint: ${molChallenge.hintEn}`
+          : `${molEval.missingText}. Pista: ${molChallenge.hint}`,
       });
     }
   };
@@ -294,20 +303,30 @@ export function ChemistryLab({
       setEqFeedback({
         tone: 'success',
         title: eqEval.isMinimal
-          ? '¡Ecuación balanceada con coeficientes mínimos!'
-          : '¡Átomos balanceados! (Puedes simplificar los coeficientes)',
-        explanation: eqChallenge.explanation,
+          ? (isEn
+              ? 'Equation balanced with minimal coefficients!'
+              : '¡Ecuación balanceada con coeficientes mínimos!')
+          : (isEn
+              ? 'Atoms balanced! (You can simplify the coefficients)'
+              : '¡Átomos balanceados! (Puedes simplificar los coeficientes)'),
+        explanation: isEn ? eqChallenge.explanationEn : eqChallenge.explanation,
         xpAwarded: xp,
       });
     } else {
       const unbalanced = eqEval.rows
         .filter((r) => !r.balanced)
-        .map((r) => `${r.element} (${r.left} izq vs ${r.right} der)`)
+        .map((r) =>
+          isEn
+            ? `${r.element} (${r.left} left vs ${r.right} right)`
+            : `${r.element} (${r.left} izq vs ${r.right} der)`
+        )
         .join(', ');
       setEqFeedback({
         tone: 'error',
-        title: 'Falta equilibrar la conservación de masa',
-        explanation: `Revisa los átomos descompensados: ${unbalanced}. Recuerda que la materia no se crea ni se destruye.`,
+        title: isEn ? 'Mass conservation is not balanced yet' : 'Falta equilibrar la conservación de masa',
+        explanation: isEn
+          ? `Check unbalanced atoms: ${unbalanced}. Remember matter is neither created nor destroyed.`
+          : `Revisa los átomos descompensados: ${unbalanced}. Recuerda que la materia no se crea ni se destruye.`,
       });
     }
   };
@@ -317,13 +336,13 @@ export function ChemistryLab({
       ? MOLECULE_CHALLENGES.map((m) => ({
           id: m.id,
           number: m.number,
-          title: m.name,
+          title: isEn ? m.nameEn : m.name,
           difficulty: m.difficulty,
         }))
       : EQUATION_CHALLENGES.map((e) => ({
           id: e.id,
           number: e.number,
-          title: e.title,
+          title: isEn ? e.titleEn : e.title,
           difficulty: e.difficulty,
         }));
 
@@ -347,12 +366,11 @@ export function ChemistryLab({
             <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300">
               {t('common.level')} {localizedStage.shortLabel}
             </span>
-            <ContentFallbackNotice />
           </div>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             {mode === 'molecules'
-              ? `${t('common.level')} ${molChallenge.number} / 3 · ${molChallenge.name}`
-              : `${t('common.level')} ${eqChallenge.number} / 3 · ${eqChallenge.title}`}
+              ? `${t('common.level')} ${molChallenge.number} / 3 · ${isEn ? molChallenge.nameEn : molChallenge.name}`
+              : `${t('common.level')} ${eqChallenge.number} / 3 · ${isEn ? eqChallenge.titleEn : eqChallenge.title}`}
           </p>
         </div>
 
@@ -375,7 +393,7 @@ export function ChemistryLab({
               : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          Constructor de Moléculas
+          {isEn ? 'Molecule Builder' : 'Constructor de Moléculas'}
         </button>
         <button
           type="button"
@@ -386,7 +404,7 @@ export function ChemistryLab({
               : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          Balanceador Estequiométrico
+          {isEn ? 'Stoichiometric Balancer' : 'Balanceador Estequiométrico'}
         </button>
       </div>
 
@@ -398,10 +416,12 @@ export function ChemistryLab({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="inline-flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
                   <FlaskConical className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-                  <span>Objetivo: {molChallenge.name} ({molChallenge.formulaDisplay})</span>
+                  <span>
+                    {isEn ? 'Target:' : 'Objetivo:'} {isEn ? molChallenge.nameEn : molChallenge.name} ({molChallenge.formulaDisplay})
+                  </span>
                 </div>
                 <span className="text-xs font-mono font-semibold text-slate-500 dark:text-slate-400">
-                  {molChallenge.bondType}
+                  {isEn ? molChallenge.bondTypeEn : molChallenge.bondType}
                 </span>
               </div>
 
@@ -410,23 +430,26 @@ export function ChemistryLab({
                 matched={molEval.matched}
                 targetFormula={molChallenge.formulaDisplay}
                 isDark={theme === 'dark'}
+                isEn={isEn}
               />
 
               {/* Active atoms strip */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    En tu mesa:
+                    {isEn ? 'On your bench:' : 'En tu mesa:'}
                   </span>
                   {Object.keys(assembled).length === 0 ? (
-                    <span className="text-xs text-slate-400">Ningún átomo añadido todavía</span>
+                    <span className="text-xs text-slate-400">
+                      {isEn ? 'No atoms added yet' : 'Ningún átomo añadido todavía'}
+                    </span>
                   ) : (
                     Object.entries(assembled).map(([sym, count]) => (
                       <button
                         key={sym}
                         type="button"
                         onClick={() => removeAtom(sym)}
-                        title="Pulsa para quitar un átomo"
+                        title={isEn ? 'Click to remove one atom' : 'Pulsa para quitar un átomo'}
                         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-mono font-bold text-slate-800 dark:text-slate-100 hover:border-rose-400"
                       >
                         <span>
@@ -472,15 +495,17 @@ export function ChemistryLab({
           {/* Right Mini Periodic Table + Controls */}
           <div className="lg:col-span-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5 shadow-xs">
             <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">Misión</h2>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                {isEn ? 'Mission' : 'Misión'}
+              </h2>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {molChallenge.brief}
+                {isEn ? molChallenge.briefEn : molChallenge.brief}
               </p>
             </div>
 
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
-                Mini Tabla Periódica (pulsa para añadir)
+                {isEn ? 'Mini Periodic Table (click to add)' : 'Mini Tabla Periódica (pulsa para añadir)'}
               </p>
               <div className="grid grid-cols-4 gap-2">
                 {PERIODIC_ELEMENTS.map((el) => (
@@ -496,7 +521,7 @@ export function ChemistryLab({
                       <span>v{el.valence}</span>
                     </div>
                     <div className="text-lg font-extrabold font-mono leading-tight">{el.symbol}</div>
-                    <div className="text-[10px] truncate opacity-90">{el.name}</div>
+                    <div className="text-[10px] truncate opacity-90">{isEn ? el.nameEn : el.name}</div>
                   </button>
                 ))}
               </div>
@@ -509,7 +534,7 @@ export function ChemistryLab({
                 className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm transition-colors"
               >
                 <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                <span>Verificar molécula</span>
+                <span>{isEn ? 'Verify molecule' : 'Verificar molécula'}</span>
               </button>
               <button
                 type="button"
@@ -517,7 +542,7 @@ export function ChemistryLab({
                   setAssembled({});
                   setMolFeedback(null);
                 }}
-                aria-label="Limpiar átomos"
+                aria-label={isEn ? 'Clear atoms' : 'Limpiar átomos'}
                 className="px-3.5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200"
               >
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
@@ -526,7 +551,11 @@ export function ChemistryLab({
 
             {levelMeta.showFormulas && (
               <FormulaToggle
-                formula={`Regla del octeto: los átomos comparten electrones según su valencia. ${molChallenge.hint}`}
+                formula={
+                  isEn
+                    ? `Octet rule: atoms share electrons according to their valence. ${molChallenge.hintEn}`
+                    : `Regla del octeto: los átomos comparten electrones según su valencia. ${molChallenge.hint}`
+                }
               />
             )}
           </div>
@@ -538,10 +567,10 @@ export function ChemistryLab({
             <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-6 shadow-xs">
               <div>
                 <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
-                  {eqChallenge.title}
+                  {isEn ? eqChallenge.titleEn : eqChallenge.title}
                 </h2>
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                  {eqChallenge.brief}
+                  {isEn ? eqChallenge.briefEn : eqChallenge.brief}
                 </p>
               </div>
 
@@ -550,43 +579,47 @@ export function ChemistryLab({
                 data-testid="chemistry-equation-board"
                 className="rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex flex-wrap items-center justify-center gap-3 sm:gap-4"
               >
-                {eqChallenge.reactants.map((sp, i) => (
-                  <div key={`r-${sp.formula}-${i}`} className="flex items-center gap-2 sm:gap-3">
-                    {i > 0 && <span className="text-xl font-bold text-slate-400">+</span>}
-                    <div className="flex flex-col items-center gap-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2.5 shadow-2xs">
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          aria-label={`Reducir coeficiente de ${sp.name}`}
-                          onClick={() => updateCoeff(i, -1)}
-                          className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200"
-                        >
-                          <Minus className="w-3.5 h-3.5" />
-                        </button>
-                        <span className="w-6 text-center font-mono text-lg font-extrabold text-teal-700 dark:text-teal-400">
-                          {coeffs[i]}
+                {eqChallenge.reactants.map((sp, i) => {
+                  const spName = isEn ? sp.nameEn : sp.name;
+                  return (
+                    <div key={`r-${sp.formula}-${i}`} className="flex items-center gap-2 sm:gap-3">
+                      {i > 0 && <span className="text-xl font-bold text-slate-400">+</span>}
+                      <div className="flex flex-col items-center gap-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2.5 shadow-2xs">
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            aria-label={isEn ? `Decrease coefficient of ${spName}` : `Reducir coeficiente de ${spName}`}
+                            onClick={() => updateCoeff(i, -1)}
+                            className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="w-6 text-center font-mono text-lg font-extrabold text-teal-700 dark:text-teal-400">
+                            {coeffs[i]}
+                          </span>
+                          <button
+                            type="button"
+                            aria-label={isEn ? `Increase coefficient of ${spName}` : `Aumentar coeficiente de ${spName}`}
+                            onClick={() => updateCoeff(i, 1)}
+                            className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                        <span className="font-mono text-lg font-extrabold text-slate-900 dark:text-white">
+                          {sp.formula}
                         </span>
-                        <button
-                          type="button"
-                          aria-label={`Aumentar coeficiente de ${sp.name}`}
-                          onClick={() => updateCoeff(i, 1)}
-                          className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400">{spName}</span>
                       </div>
-                      <span className="font-mono text-lg font-extrabold text-slate-900 dark:text-white">
-                        {sp.formula}
-                      </span>
-                      <span className="text-[11px] text-slate-500 dark:text-slate-400">{sp.name}</span>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
 
                 <span className="text-2xl font-extrabold text-teal-600 dark:text-teal-400 px-1">→</span>
 
                 {eqChallenge.products.map((sp, i) => {
                   const idx = eqChallenge.reactants.length + i;
+                  const spName = isEn ? sp.nameEn : sp.name;
                   return (
                     <div key={`p-${sp.formula}-${i}`} className="flex items-center gap-2 sm:gap-3">
                       {i > 0 && <span className="text-xl font-bold text-slate-400">+</span>}
@@ -594,7 +627,7 @@ export function ChemistryLab({
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
-                            aria-label={`Reducir coeficiente de ${sp.name}`}
+                            aria-label={isEn ? `Decrease coefficient of ${spName}` : `Reducir coeficiente de ${spName}`}
                             onClick={() => updateCoeff(idx, -1)}
                             className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200"
                           >
@@ -605,7 +638,7 @@ export function ChemistryLab({
                           </span>
                           <button
                             type="button"
-                            aria-label={`Aumentar coeficiente de ${sp.name}`}
+                            aria-label={isEn ? `Increase coefficient of ${spName}` : `Aumentar coeficiente de ${spName}`}
                             onClick={() => updateCoeff(idx, 1)}
                             className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200"
                           >
@@ -615,7 +648,7 @@ export function ChemistryLab({
                         <span className="font-mono text-lg font-extrabold text-slate-900 dark:text-white">
                           {sp.formula}
                         </span>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400">{sp.name}</span>
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400">{spName}</span>
                       </div>
                     </div>
                   );
@@ -625,7 +658,9 @@ export function ChemistryLab({
               {/* Live Atom Conservation Bars */}
               <div className="space-y-3">
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Balanza de conservación de átomos (Reactivos vs Productos)
+                  {isEn
+                    ? 'Atom conservation balance (Reactants vs Products)'
+                    : 'Balanza de conservación de átomos (Reactivos vs Productos)'}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {eqEval.rows.map((row) => {
@@ -640,7 +675,9 @@ export function ChemistryLab({
                         }`}
                       >
                         <div className="flex items-center justify-between text-xs font-mono font-bold mb-2">
-                          <span className="text-slate-900 dark:text-white">Átomo {row.element}</span>
+                          <span className="text-slate-900 dark:text-white">
+                            {isEn ? `Atom ${row.element}` : `Átomo ${row.element}`}
+                          </span>
                           <span
                             className={
                               row.balanced
@@ -653,7 +690,7 @@ export function ChemistryLab({
                         </div>
                         <div className="space-y-1.5 text-[11px] font-mono">
                           <div className="flex items-center gap-2">
-                            <span className="w-16 text-slate-500">Reactivos</span>
+                            <span className="w-16 text-slate-500">{isEn ? 'Reactants' : 'Reactivos'}</span>
                             <div className="flex-1 h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                               <div
                                 className="h-full bg-teal-500 rounded-full transition-all"
@@ -663,7 +700,7 @@ export function ChemistryLab({
                             <span className="w-5 text-right font-bold">{row.left}</span>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="w-16 text-slate-500">Productos</span>
+                            <span className="w-16 text-slate-500">{isEn ? 'Products' : 'Productos'}</span>
                             <div className="flex-1 h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                               <div
                                 className="h-full bg-sky-500 rounded-full transition-all"
@@ -725,7 +762,7 @@ export function ChemistryLab({
                 </button>
               </div>
 
-              <FormulaToggle formula={eqChallenge.formulaHint} />
+              <FormulaToggle formula={isEn ? eqChallenge.formulaHintEn : eqChallenge.formulaHint} />
             </div>
 
             {/* University / Advanced Limiting Reagent Analysis */}
@@ -736,10 +773,10 @@ export function ChemistryLab({
               >
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300">
                   <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Reto Universitario: Reactivo Limitante</span>
+                  <span>{isEn ? 'University Challenge: Limiting Reagent' : 'Reto Universitario: Reactivo Limitante'}</span>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                  {eqChallenge.limitingProblem.prompt}
+                  {isEn ? eqChallenge.limitingProblem.promptEn : eqChallenge.limitingProblem.prompt}
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   {eqChallenge.reactants.map((sp, i) => {
@@ -766,8 +803,12 @@ export function ChemistryLab({
                 {pickedLimiting !== null && (
                   <p className="text-xs font-mono leading-relaxed text-slate-700 dark:text-slate-300">
                     {pickedLimiting === limitingResult.limitingIndex
-                      ? `¡Correcto! ${eqChallenge.reactants[limitingResult.limitingIndex].formula} tiene la menor razón n/coef (${limitingResult.ratios[limitingResult.limitingIndex].toFixed(2)}) y produce ${limitingResult.productMoles} mol de ${eqChallenge.products[0].formula}.`
-                      : `No es limitante: compara n / coeficiente estequiométrico para cada reactivo.`}
+                      ? (isEn
+                          ? `Correct! ${eqChallenge.reactants[limitingResult.limitingIndex].formula} has the lowest n/coeff ratio (${limitingResult.ratios[limitingResult.limitingIndex].toFixed(2)}) and yields ${limitingResult.productMoles} mol of ${eqChallenge.products[0].formula}.`
+                          : `¡Correcto! ${eqChallenge.reactants[limitingResult.limitingIndex].formula} tiene la menor razón n/coef (${limitingResult.ratios[limitingResult.limitingIndex].toFixed(2)}) y produce ${limitingResult.productMoles} mol de ${eqChallenge.products[0].formula}.`)
+                      : (isEn
+                          ? 'Not the limiting reagent: compare n / stoichiometric coefficient for each reactant.'
+                          : 'No es limitante: compara n / coeficiente estequiométrico para cada reactivo.')}
                   </p>
                 )}
               </div>

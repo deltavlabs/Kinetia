@@ -168,7 +168,7 @@ export function LandingView({
             <div className="text-xs font-mono tabular-nums">
               <p className="text-slate-500 dark:text-slate-400">{t('landing.statusLabel')}</p>
               <p className="font-bold text-slate-900 dark:text-white">
-                {t('landing.leaguePrefix')} {leagueName(league.name)} · {progress.xp} {t('common.xp')} · {progress.coins} {t('common.coins')}
+                {t('landing.leaguePrefix')} {leagueName(league.id)} · {progress.xp} {t('common.xp')} · {progress.coins} {t('common.coins')}
               </p>
             </div>
             <button

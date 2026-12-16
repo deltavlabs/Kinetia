@@ -1,4 +1,5 @@
 import type { SubjectId } from '../types';
+import { OFFICIAL_EXAMS_EN, OFFICIAL_EXAM_REPOSITORIES_EN } from './examenesEn';
 
 export type ExamStageId = 'secundaria' | 'bachillerato' | 'universidad';
 export type ExamDifficulty = 'Estándar' | 'Alto' | 'Exigente';
@@ -1458,6 +1459,54 @@ export const OFFICIAL_EXAM_REPOSITORIES: OfficialExamRepository[] = [
     url: 'https://isaacphysics.org/',
   },
 ];
+
+export function getOfficialExams(lang: 'es' | 'en' = 'es'): OfficialExam[] {
+  if (lang !== 'en') return OFFICIAL_EXAMS;
+  return OFFICIAL_EXAMS.map((exam) => {
+    const tr = OFFICIAL_EXAMS_EN[exam.id];
+    if (!tr) return exam;
+    return {
+      ...exam,
+      subjectLabel: tr.subjectLabel,
+      title: tr.title,
+      institution: tr.institution,
+      institutionShort: tr.institutionShort ?? exam.institutionShort,
+      callLabel: tr.callLabel,
+      instructions: tr.instructions,
+      sourceReference: tr.sourceReference,
+      exercises: exam.exercises.map((ex) => {
+        const exTr = tr.exercises[ex.id];
+        if (!exTr) return ex;
+        return {
+          ...ex,
+          title: exTr.title,
+          topicTag: exTr.topicTag,
+          statement: exTr.statement,
+          subquestions: exTr.subquestions,
+          hint: exTr.hint,
+          formulasUsed: exTr.formulasUsed ?? ex.formulasUsed,
+          solutionSteps: exTr.solutionSteps,
+          finalAnswer: exTr.finalAnswer,
+        };
+      }),
+    };
+  });
+}
+
+export function getOfficialExamRepositories(lang: 'es' | 'en' = 'es'): OfficialExamRepository[] {
+  if (lang !== 'en') return OFFICIAL_EXAM_REPOSITORIES;
+  return OFFICIAL_EXAM_REPOSITORIES.map((repo) => {
+    const tr = OFFICIAL_EXAM_REPOSITORIES_EN[repo.id];
+    if (!tr) return repo;
+    return {
+      ...repo,
+      title: tr.title,
+      institution: tr.institution,
+      stageLabel: tr.stageLabel,
+      description: tr.description,
+    };
+  });
+}
 
 export function getExamFilterOptions(exams: OfficialExam[] = OFFICIAL_EXAMS) {
   const years = Array.from(new Set(exams.map((e) => e.year))).sort((a, b) => b - a);

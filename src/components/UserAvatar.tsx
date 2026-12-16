@@ -1,22 +1,22 @@
 import { Atom, Compass, Orbit, Rocket, Waves, Zap } from 'lucide-react';
 import type { AvatarColorId, AvatarConfig, AvatarIconId } from '../types';
 
-export const AVATAR_COLORS: { id: AvatarColorId; label: string; bg: string }[] = [
-  { id: 'sky', label: 'Azul', bg: 'bg-sky-600' },
-  { id: 'emerald', label: 'Esmeralda', bg: 'bg-emerald-600' },
-  { id: 'amber', label: 'Ámbar', bg: 'bg-amber-500' },
-  { id: 'rose', label: 'Coral', bg: 'bg-rose-600' },
-  { id: 'indigo', label: 'Índigo', bg: 'bg-indigo-600' },
-  { id: 'violet', label: 'Violeta', bg: 'bg-violet-600' },
+export const AVATAR_COLORS: { id: AvatarColorId; label: string; labelEn: string; bg: string }[] = [
+  { id: 'sky', label: 'Azul', labelEn: 'Sky Blue', bg: 'bg-sky-600' },
+  { id: 'emerald', label: 'Esmeralda', labelEn: 'Emerald', bg: 'bg-emerald-600' },
+  { id: 'amber', label: 'Ámbar', labelEn: 'Amber', bg: 'bg-amber-500' },
+  { id: 'rose', label: 'Coral', labelEn: 'Coral', bg: 'bg-rose-600' },
+  { id: 'indigo', label: 'Índigo', labelEn: 'Indigo', bg: 'bg-indigo-600' },
+  { id: 'violet', label: 'Violeta', labelEn: 'Violet', bg: 'bg-violet-600' },
 ];
 
-export const AVATAR_ICONS: { id: AvatarIconId; label: string; Icon: typeof Orbit }[] = [
-  { id: 'orbit', label: 'Órbita', Icon: Orbit },
-  { id: 'bolt', label: 'Rayo', Icon: Zap },
-  { id: 'wave', label: 'Onda', Icon: Waves },
-  { id: 'compass', label: 'Compás', Icon: Compass },
-  { id: 'atom', label: 'Átomo', Icon: Atom },
-  { id: 'rocket', label: 'Cohete', Icon: Rocket },
+export const AVATAR_ICONS: { id: AvatarIconId; label: string; labelEn: string; Icon: typeof Orbit }[] = [
+  { id: 'orbit', label: 'Órbita', labelEn: 'Orbit', Icon: Orbit },
+  { id: 'bolt', label: 'Rayo', labelEn: 'Bolt', Icon: Zap },
+  { id: 'wave', label: 'Onda', labelEn: 'Wave', Icon: Waves },
+  { id: 'compass', label: 'Compás', labelEn: 'Compass', Icon: Compass },
+  { id: 'atom', label: 'Átomo', labelEn: 'Atom', Icon: Atom },
+  { id: 'rocket', label: 'Cohete', labelEn: 'Rocket', Icon: Rocket },
 ];
 
 interface UserAvatarProps {

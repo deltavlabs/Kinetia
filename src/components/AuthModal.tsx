@@ -255,7 +255,7 @@ export function AuthModal({
                       <button
                         key={c.id}
                         type="button"
-                        aria-label={`Color ${c.label}`}
+                        aria-label={lang === 'en' ? `Color ${c.labelEn}` : `Color ${c.label}`}
                         onClick={() => setAvatar((a) => ({ ...a, color: c.id }))}
                         className={`w-6 h-6 rounded-full ${c.bg} cursor-pointer ${
                           avatar.color === c.id ? 'ring-2 ring-offset-2 ring-sky-500 dark:ring-offset-slate-900' : ''
@@ -268,7 +268,7 @@ export function AuthModal({
                       <button
                         key={ic.id}
                         type="button"
-                        aria-label={`Icono ${ic.label}`}
+                        aria-label={lang === 'en' ? `Icon ${ic.labelEn}` : `Icono ${ic.label}`}
                         onClick={() => setAvatar((a) => ({ ...a, icon: ic.id }))}
                         className={`p-1.5 rounded-lg border cursor-pointer ${
                           avatar.icon === ic.id

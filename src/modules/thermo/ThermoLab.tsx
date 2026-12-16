@@ -10,7 +10,7 @@ import type { AcademicLevelId, Difficulty } from '../../types';
 import { LevelSelector } from '../../components/LevelSelector';
 import { FormulaToggle } from '../../components/FormulaToggle';
 import { FeedbackBanner } from '../../components/FeedbackBanner';
-import { ContentFallbackNotice, useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface ThermoLabProps {
   theme: 'light' | 'dark';
@@ -42,7 +42,8 @@ export function ThermoLab({
   onCompleteLevel,
   onBack,
 }: ThermoLabProps) {
-  const { t, stageText } = useLanguage();
+  const { t, lang, stageText } = useLanguage();
+  const isEn = lang === 'en';
   const levelMeta = getAcademicLevelMeta(academicLevel);
   const localizedStage = stageText(academicLevel);
   const [missionIdx, setMissionIdx] = useState(0);
@@ -113,27 +114,38 @@ export function ThermoLab({
       const xp = onCompleteLevel(mission.id, mission.difficulty);
       setFeedback({
         tone: 'success',
-        title: `¡Equilibrio térmico logrado (${gasState.pressureAtm.toFixed(2)} atm)!`,
-        explanation: mission.successExplanation,
+        title: isEn
+          ? `Thermal equilibrium achieved (${gasState.pressureAtm.toFixed(2)} atm)!`
+          : `¡Equilibrio térmico logrado (${gasState.pressureAtm.toFixed(2)} atm)!`,
+        explanation: isEn ? mission.successExplanationEn : mission.successExplanation,
         xpAwarded: xp,
       });
     } else if (missionCheck.tempViolation) {
       setFeedback({
         tone: 'error',
-        title: 'Límite térmico superado (T ≥ 450 K)',
-        explanation:
-          'Has alcanzado una presión cercana, pero la temperatura supera el límite seguro de 450 K. Prueba reduciendo el volumen o añadiendo más moles n.',
+        title: isEn ? 'Thermal limit exceeded (T ≥ 450 K)' : 'Límite térmico superado (T ≥ 450 K)',
+        explanation: isEn
+          ? 'Pressure is close, but temperature exceeds the safe 450 K limit. Try reducing volume or adding more moles n.'
+          : 'Has alcanzado una presión cercana, pero la temperatura supera el límite seguro de 450 K. Prueba reduciendo el volumen o añadiendo más moles n.',
       });
     } else {
       const dir =
-        gasState.pressureAtm < mission.targetPressureAtm ? 'muy baja' : 'demasiado alta';
+        gasState.pressureAtm < mission.targetPressureAtm
+          ? (isEn ? 'too low' : 'muy baja')
+          : (isEn ? 'too high' : 'demasiado alta');
       setFeedback({
         tone: 'error',
-        title: `Presión ${dir} (${gasState.pressureAtm.toFixed(2)} atm frente a ${mission.targetPressureAtm.toFixed(2)} atm)`,
+        title: isEn
+          ? `Pressure ${dir} (${gasState.pressureAtm.toFixed(2)} atm vs ${mission.targetPressureAtm.toFixed(2)} atm)`
+          : `Presión ${dir} (${gasState.pressureAtm.toFixed(2)} atm frente a ${mission.targetPressureAtm.toFixed(2)} atm)`,
         explanation:
           gasState.pressureAtm < mission.targetPressureAtm
-            ? 'Para subir la presión necesitas reducir el volumen V, calentar el gas (T) o inyectar más moles (n).'
-            : 'Para bajar la presión expande el pistón (mayor V), enfría el gas o reduce los moles.',
+            ? (isEn
+                ? 'To raise pressure, reduce volume V, heat the gas (T), or inject more moles (n).'
+                : 'Para subir la presión necesitas reducir el volumen V, calentar el gas (T) o inyectar más moles (n).')
+            : (isEn
+                ? 'To lower pressure, expand the piston (larger V), cool the gas, or reduce moles.'
+                : 'Para bajar la presión expande el pistón (mayor V), enfría el gas o reduce los moles.'),
       });
     }
   };
@@ -400,10 +412,9 @@ export function ThermoLab({
             <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-orange-100 dark:bg-orange-950/70 text-orange-800 dark:text-orange-300">
               PV = nRT · {localizedStage.shortLabel}
             </span>
-            <ContentFallbackNotice />
           </div>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            {t('common.level')} {mission.number} / 3 · {mission.title}
+            {t('common.level')} {mission.number} / 3 · {isEn ? mission.titleEn : mission.title}
           </p>
         </div>
 
@@ -432,7 +443,7 @@ export function ThermoLab({
                   <Snowflake className="w-3.5 h-3.5 text-sky-500" aria-hidden="true" />
                 )}
                 <span>
-                  Objetivo: {mission.targetPressureAtm.toFixed(2)} ± {mission.toleranceAtm} atm
+                  {isEn ? 'Target:' : 'Objetivo:'} {mission.targetPressureAtm.toFixed(2)} ± {mission.toleranceAtm} atm
                 </span>
               </div>
             </div>
@@ -440,7 +451,7 @@ export function ThermoLab({
             {/* Live Thermodynamic Telemetry */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80 text-xs">
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Presión (P)</p>
+                <p className="text-slate-500 dark:text-slate-400">{isEn ? 'Pressure (P)' : 'Presión (P)'}</p>
                 <p className="font-mono tabular-nums font-bold text-orange-700 dark:text-orange-400 text-sm">
                   {gasState.pressureAtm.toFixed(2)} atm
                 </p>
@@ -449,7 +460,7 @@ export function ThermoLab({
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Temperatura (T)</p>
+                <p className="text-slate-500 dark:text-slate-400">{isEn ? 'Temperature (T)' : 'Temperatura (T)'}</p>
                 <p className="font-mono tabular-nums font-bold text-slate-900 dark:text-white text-sm">
                   {tempK} K
                 </p>
@@ -458,7 +469,7 @@ export function ThermoLab({
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Volumen (V)</p>
+                <p className="text-slate-500 dark:text-slate-400">{isEn ? 'Volume (V)' : 'Volumen (V)'}</p>
                 <p className="font-mono tabular-nums font-bold text-sky-700 dark:text-sky-400 text-sm">
                   {volumeL.toFixed(1)} L
                 </p>
@@ -467,7 +478,7 @@ export function ThermoLab({
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Energía interna (U)</p>
+                <p className="text-slate-500 dark:text-slate-400">{isEn ? 'Internal energy (U)' : 'Energía interna (U)'}</p>
                 <p className="font-mono tabular-nums font-bold text-emerald-700 dark:text-emerald-400 text-sm">
                   {gasState.internalEnergyKj.toFixed(2)} kJ
                 </p>
@@ -501,9 +512,11 @@ export function ThermoLab({
         {/* Right Controls */}
         <div className="lg:col-span-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5 shadow-xs">
           <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">Misión</h2>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              {isEn ? 'Mission' : 'Misión'}
+            </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              {mission.brief}
+              {isEn ? mission.briefEn : mission.brief}
             </p>
           </div>
 
@@ -511,9 +524,11 @@ export function ThermoLab({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label htmlFor="thermo-v" className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                Volumen del pistón (V)
+                {isEn ? 'Piston volume (V)' : 'Volumen del pistón (V)'}
                 {mission.lockedVar === 'V' && (
-                  <span className="ml-1.5 text-[11px] font-normal text-slate-400">(fijo)</span>
+                  <span className="ml-1.5 text-[11px] font-normal text-slate-400">
+                    {isEn ? '(fixed)' : '(fijo)'}
+                  </span>
                 )}
               </label>
               <span className="font-mono tabular-nums text-sm font-bold text-sky-700 dark:text-sky-400">
@@ -540,9 +555,11 @@ export function ThermoLab({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label htmlFor="thermo-t" className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                Temperatura (T)
+                {isEn ? 'Temperature (T)' : 'Temperatura (T)'}
                 {mission.lockedVar === 'T' && (
-                  <span className="ml-1.5 text-[11px] font-normal text-slate-400">(fija)</span>
+                  <span className="ml-1.5 text-[11px] font-normal text-slate-400">
+                    {isEn ? '(fixed)' : '(fija)'}
+                  </span>
                 )}
               </label>
               <span className="font-mono tabular-nums text-sm font-bold text-orange-700 dark:text-orange-400">
@@ -569,9 +586,11 @@ export function ThermoLab({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label htmlFor="thermo-n" className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                Cantidad de gas (n)
+                {isEn ? 'Amount of gas (n)' : 'Cantidad de gas (n)'}
                 {mission.number < 3 && (
-                  <span className="ml-1.5 text-[11px] font-normal text-slate-400">(fija)</span>
+                  <span className="ml-1.5 text-[11px] font-normal text-slate-400">
+                    {isEn ? '(fixed)' : '(fija)'}
+                  </span>
                 )}
               </label>
               <span className="font-mono tabular-nums text-sm font-bold text-emerald-700 dark:text-emerald-400">
@@ -613,7 +632,9 @@ export function ThermoLab({
             </button>
           </div>
 
-          {levelMeta.showFormulas && <FormulaToggle formula={mission.formulaHint} />}
+          {levelMeta.showFormulas && (
+            <FormulaToggle formula={isEn ? mission.formulaHintEn : mission.formulaHint} />
+          )}
         </div>
       </div>
     </section>

@@ -26,9 +26,13 @@ export const MODULES_META: ModuleMeta[] = [
   {
     id: 'ballistics',
     title: 'El Laboratorio Balístico',
+    titleEn: 'Ballistics Lab',
     subtitle: 'Física · Mecánica',
+    subtitleEn: 'Physics · Mechanics',
     area: 'Cinemática y Arrastre',
+    areaEn: 'Kinematics & Drag',
     description: 'Ajusta ángulo, velocidad, gravedad planetaria y resistencia del aire para acertar en la diana.',
+    descriptionEn: 'Adjust angle, velocity, planetary gravity, and air drag to hit the target.',
     accent: 'sky',
     levelCount: 3,
     subject: 'fisica',
@@ -36,9 +40,13 @@ export const MODULES_META: ModuleMeta[] = [
   {
     id: 'chemistry',
     title: 'Laboratorio de Química',
+    titleEn: 'Chemistry Lab',
     subtitle: 'Química · Moléculas y Estequiometría',
+    subtitleEn: 'Chemistry · Molecules & Stoichiometry',
     area: 'Tabla Periódica y Reacciones',
+    areaEn: 'Periodic Table & Reactions',
     description: 'Construye moléculas desde la Tabla Periódica o balancea ecuaciones y calcula reactivos limitantes.',
+    descriptionEn: 'Build molecules from the Periodic Table or balance equations and calculate limiting reagents.',
     accent: 'rose',
     levelCount: 3,
     subject: 'quimica',
@@ -46,9 +54,13 @@ export const MODULES_META: ModuleMeta[] = [
   {
     id: 'thermo',
     title: 'Simulador de Termodinámica',
+    titleEn: 'Thermodynamics Simulator',
     subtitle: 'Física y Química · Gases Ideales',
+    subtitleEn: 'Physics & Chemistry · Ideal Gases',
     area: 'Pistón PV = nRT',
+    areaEn: 'PV = nRT Piston',
     description: 'Controla Presión, Volumen y Temperatura viendo colisionar partículas reales a 60 FPS.',
+    descriptionEn: 'Control Pressure, Volume, and Temperature while watching gas particles collide at 60 FPS.',
     accent: 'amber',
     levelCount: 3,
     subject: 'fisica',
@@ -56,9 +68,13 @@ export const MODULES_META: ModuleMeta[] = [
   {
     id: 'circuits',
     title: 'Taller de Corriente',
+    titleEn: 'Current Workshop',
     subtitle: 'Ingeniería · Electrónica',
+    subtitleEn: 'Engineering · Electronics',
     area: 'Ley de Ohm',
+    areaEn: 'Ohm’s Law',
     description: 'Combina baterías, interruptores y resistencias para encender un LED sin quemarlo.',
+    descriptionEn: 'Combine batteries, switches, and resistors to light an LED without burning it out.',
     accent: 'amber',
     levelCount: 3,
     subject: 'ingenieria',
@@ -66,9 +82,13 @@ export const MODULES_META: ModuleMeta[] = [
   {
     id: 'waves',
     title: 'Domando Ondas y Vectores',
+    titleEn: 'Taming Waves & Vectors',
     subtitle: 'Física y Mates · Ondas',
+    subtitleEn: 'Physics & Math · Waves',
     area: 'Señales y Fase',
+    areaEn: 'Signals & Phase',
     description: 'Sincroniza amplitud, frecuencia y fase o cancela señales mediante interferencia destructiva.',
+    descriptionEn: 'Match amplitude, frequency, and phase or cancel noise through destructive interference.',
     accent: 'emerald',
     levelCount: 3,
     subject: 'fisica',
@@ -76,9 +96,13 @@ export const MODULES_META: ModuleMeta[] = [
   {
     id: 'balance',
     title: 'Equilibrio de Vigas',
+    titleEn: 'Beam Equilibrium',
     subtitle: 'Ingeniería · Estructuras',
+    subtitleEn: 'Engineering · Structures',
     area: 'Estática y Momentos',
+    areaEn: 'Statics & Torque',
     description: 'Coloca cargas sobre una palanca articulada hasta igualar los momentos de torsión.',
+    descriptionEn: 'Place loads along a pivoted beam until the counteracting torques balance out.',
     accent: 'rose',
     levelCount: 3,
     subject: 'ingenieria',
@@ -86,9 +110,13 @@ export const MODULES_META: ModuleMeta[] = [
   {
     id: 'vectors',
     title: 'Desafío de Vectores',
+    titleEn: 'Vector Challenge',
     subtitle: 'Matemáticas · Álgebra Visual',
+    subtitleEn: 'Mathematics · Visual Algebra',
     area: 'Suma Vectorial',
+    areaEn: 'Vector Addition',
     description: 'Combina vectores en el plano cartesiano para alcanzar la resultante exacta en magnitud y dirección.',
+    descriptionEn: 'Combine vectors on the Cartesian plane to reach the exact resultant in magnitude and direction.',
     accent: 'indigo',
     levelCount: 3,
     subject: 'matematicas',
@@ -96,9 +124,13 @@ export const MODULES_META: ModuleMeta[] = [
   {
     id: 'quiz',
     title: 'Quiz Relámpago',
+    titleEn: 'Lightning Quiz',
     subtitle: 'Reto Diario Visual',
+    subtitleEn: 'Visual Daily Challenge',
     area: 'Lógica STEM',
+    areaEn: 'STEM Logic',
     description: 'Resuelve 6 preguntas visuales cronometradas de ciencia e ingeniería con diagramas dinámicos.',
+    descriptionEn: 'Solve 6 timed visual science and engineering questions with dynamic diagrams.',
     accent: 'indigo',
     levelCount: 1,
     subject: 'fisica',
@@ -106,9 +138,13 @@ export const MODULES_META: ModuleMeta[] = [
   {
     id: 'trivia',
     title: 'Kinetia Trivia',
+    titleEn: 'Kinetia Trivia',
     subtitle: 'Multijugador por Turnos',
+    subtitleEn: 'Turn-Based Multiplayer',
     area: '8 Personajes STEM',
+    areaEn: '8 STEM Characters',
     description: 'Gira la ruleta de 8 asignaturas, encadena 3 aciertos y colecciona a Sigma, Newton, Alqui, Torque, Bit, Volt, Delta y Gauss.',
+    descriptionEn: 'Spin the 8-subject wheel, chain 3 correct answers, and collect Sigma, Newton, Alqui, Torque, Bit, Volt, Delta, and Gauss.',
     accent: 'sky',
     levelCount: 1,
     subject: 'aerospace',
@@ -116,9 +152,13 @@ export const MODULES_META: ModuleMeta[] = [
   {
     id: 'daily',
     title: 'Kinetia Daily',
+    titleEn: 'Kinetia Daily',
     subtitle: 'Reto Diario estilo Wordle',
+    subtitleEn: 'Wordle-Style Daily Challenge',
     area: '5 Preguntas Globales',
+    areaEn: '5 Global Questions',
     description: 'El mismo reto STEM de 5 preguntas para todo el mundo cada día. Mantén tu racha y comparte tu resultado.',
+    descriptionEn: 'The same 5-question STEM challenge for everyone each day. Keep your streak alive and share your score.',
     accent: 'emerald',
     levelCount: 1,
     subject: 'matematicas',
@@ -126,9 +166,13 @@ export const MODULES_META: ModuleMeta[] = [
   {
     id: 'duel',
     title: 'Duelo 1v1 por Enlace',
+    titleEn: '1v1 Link Duel',
     subtitle: 'Reto Cronometrado',
+    subtitleEn: 'Timed Challenge',
     area: 'Comparte y Compite',
+    areaEn: 'Share & Compete',
     description: 'Juega 5 preguntas con semilla fija y envía un enlace a un amigo para competir cara a cara en aciertos y tiempo.',
+    descriptionEn: 'Play 5 fixed-seed questions and send a link to a friend to compete head-to-head on accuracy and speed.',
     accent: 'amber',
     levelCount: 1,
     subject: 'computer_science',
@@ -139,68 +183,88 @@ export const BADGES: BadgeDefinition[] = [
   {
     id: 'first_spark',
     title: 'Primera Chispa',
+    titleEn: 'First Spark',
     description: 'Completa tu primer reto o lección en Kinetia.',
+    descriptionEn: 'Complete your first challenge or lesson in Kinetia.',
     accent: 'sky',
   },
   {
     id: 'theory_scholar',
     title: 'Mente Curiosa',
+    titleEn: 'Curious Mind',
     description: 'Completa al menos 2 lecciones de teoría interactiva.',
+    descriptionEn: 'Complete at least 2 interactive theory lessons.',
     accent: 'indigo',
   },
   {
     id: 'ballistics_master',
     title: 'Artillero Orbital',
+    titleEn: 'Orbital Marksman',
     description: 'Supera los 3 niveles del Laboratorio Balístico.',
+    descriptionEn: 'Complete all 3 levels of the Ballistics Lab.',
     moduleId: 'ballistics',
     accent: 'sky',
   },
   {
     id: 'chemistry_master',
     title: 'Alquimista Moderno',
+    titleEn: 'Modern Alchemist',
     description: 'Supera los 3 niveles del Laboratorio de Química.',
+    descriptionEn: 'Complete all 3 levels of the Chemistry Lab.',
     moduleId: 'chemistry',
     accent: 'rose',
   },
   {
     id: 'thermo_master',
     title: 'Maestro Térmico',
+    titleEn: 'Thermal Master',
     description: 'Supera los 3 retos del Simulador de Termodinámica.',
+    descriptionEn: 'Complete all 3 missions in the Thermodynamics Simulator.',
     moduleId: 'thermo',
     accent: 'amber',
   },
   {
     id: 'circuits_master',
     title: 'Maestro de Ohm',
+    titleEn: 'Ohm Master',
     description: 'Supera los 3 niveles del Taller de Corriente.',
+    descriptionEn: 'Complete all 3 levels of the Current Workshop.',
     moduleId: 'circuits',
     accent: 'amber',
   },
   {
     id: 'waves_master',
     title: 'Señor de las Ondas',
+    titleEn: 'Wave Master',
     description: 'Supera los 3 niveles de Domando Ondas y Vectores.',
+    descriptionEn: 'Complete all 3 levels of Taming Waves & Vectors.',
     moduleId: 'waves',
     accent: 'emerald',
   },
   {
     id: 'balance_master',
     title: 'Arquitecto en Equilibrio',
+    titleEn: 'Equilibrium Architect',
     description: 'Supera los 3 niveles de Equilibrio de Vigas.',
+    descriptionEn: 'Complete all 3 levels of Beam Equilibrium.',
     moduleId: 'balance',
     accent: 'rose',
   },
   {
     id: 'quiz_ace',
     title: 'Mente Relámpago',
+    titleEn: 'Lightning Mind',
     description: 'Consigue al menos 450 puntos en el Quiz Relámpago.',
+    descriptionEn: 'Score at least 450 points in the Lightning Quiz.',
     moduleId: 'quiz',
     accent: 'indigo',
   },
   {
     id: 'polymath',
     title: 'Polímata de Kinetia',
+    titleEn: 'Kinetia Polymath',
     description: 'Completa los 12 niveles de los 4 laboratorios clásicos.',
+    descriptionEn: 'Complete all 12 levels across the 4 classic labs.',
     accent: 'emerald',
   },
 ];
@@ -258,14 +322,17 @@ export function inferSubjectFromLevelKey(levelKey: string): SubjectId {
   return 'fisica';
 }
 
-export function getRankInfo(xp: number): { level: number; title: string; nextLevelXp: number; progressPct: number } {
+export function getRankInfo(
+  xp: number,
+  lang: 'es' | 'en' = 'es'
+): { level: number; title: string; nextLevelXp: number; progressPct: number } {
   const ranks = [
-    { minXp: 0, title: 'Aprendiz de Taller' },
-    { minXp: 150, title: 'Técnico de Campo' },
-    { minXp: 350, title: 'Ingeniero Junior' },
-    { minXp: 650, title: 'Diseñador de Sistemas' },
-    { minXp: 1000, title: 'Ingeniero Jefe' },
-    { minXp: 1500, title: 'Arquitecto STEM' },
+    { minXp: 0, title: 'Aprendiz de Taller', titleEn: 'Workshop Apprentice' },
+    { minXp: 150, title: 'Técnico de Campo', titleEn: 'Field Technician' },
+    { minXp: 350, title: 'Ingeniero Junior', titleEn: 'Junior Engineer' },
+    { minXp: 650, title: 'Diseñador de Sistemas', titleEn: 'Systems Designer' },
+    { minXp: 1000, title: 'Ingeniero Jefe', titleEn: 'Chief Engineer' },
+    { minXp: 1500, title: 'Arquitecto STEM', titleEn: 'STEM Architect' },
   ];
 
   let currentIdx = 0;
@@ -277,10 +344,11 @@ export function getRankInfo(xp: number): { level: number; title: string; nextLev
 
   const current = ranks[currentIdx];
   const next = ranks[currentIdx + 1];
+  const resolvedTitle = lang === 'en' ? current.titleEn : current.title;
   if (!next) {
     return {
       level: ranks.length,
-      title: current.title,
+      title: resolvedTitle,
       nextLevelXp: current.minXp,
       progressPct: 100,
     };
@@ -291,7 +359,7 @@ export function getRankInfo(xp: number): { level: number; title: string; nextLev
 
   return {
     level: currentIdx + 1,
-    title: current.title,
+    title: resolvedTitle,
     nextLevelXp: next.minXp,
     progressPct,
   };

@@ -212,7 +212,7 @@ export function ArcadeView({
   if (activeGame === 'duel') {
     return (
       <LinkDuelGame
-        playerName={account?.displayName || 'Jugador Kinetia'}
+        playerName={account?.displayName || (isEn ? 'Kinetia Player' : 'Jugador Kinetia')}
         academicLevel={progress.academicLevel}
         incomingToken={initialDuelToken}
         onClearIncomingToken={onClearDuelToken}

@@ -73,7 +73,7 @@ const FORMULA_GROUPS: Record<SubjectId, { items: FormulaEntry[] }> = {
       },
       {
         name: { es: 'Resistencia de LED', en: 'LED current-limiting resistor' },
-        expr: 'R = \\frac{V_{\\text{fuente}} - V_{\\text{LED}}}{I}',
+        expr: 'R = \\frac{V_{\\text{source}} - V_{\\text{LED}}}{I}',
         note: { es: 'LED rojo ≈ 2 V, azul ≈ 3 V', en: 'Red LED ≈ 2 V, blue ≈ 3 V' },
         sampleCalc: '(12-2.2)/0.02',
       },
@@ -471,7 +471,7 @@ function QuickFunctionGrapher({ theme }: { theme: 'light' | 'dark' }) {
 }
 
 function EngineeringUnitConverter() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [catId, setCatId] = useState<UnitCategoryId>('force');
   const [rawValue, setRawValue] = useState('100');
   const currentCategory = useMemo(
@@ -535,7 +535,7 @@ function EngineeringUnitConverter() {
           >
             {currentCategory.units.map((u) => (
               <option key={u.id} value={u.id}>
-                {u.label}
+                {lang === 'en' ? u.labelEn : u.label}
               </option>
             ))}
           </select>
@@ -561,7 +561,7 @@ function EngineeringUnitConverter() {
           >
             {currentCategory.units.map((u) => (
               <option key={u.id} value={u.id}>
-                {u.label}
+                {lang === 'en' ? u.labelEn : u.label}
               </option>
             ))}
           </select>
@@ -605,7 +605,8 @@ function EngineeringUnitConverter() {
 }
 
 function InteractivePeriodicTable() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const isEn = lang === 'en';
   const [selected, setSelected] = useState<PeriodicElement>(
     PERIODIC_ELEMENTS.find((e) => e.z === 26) ?? PERIODIC_ELEMENTS[0]
   );
@@ -629,7 +630,7 @@ function InteractivePeriodicTable() {
           </div>
           <div className="min-w-0">
             <p className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
-              {selected.name} ({selected.symbol})
+              {isEn ? selected.nameEn : selected.name} ({selected.symbol})
             </p>
             <p className="text-[11px] font-mono text-slate-600 dark:text-slate-300">
               Z = {selected.z} · {t('toolbox.ptMass')}: {selected.mass} u · G{selected.group} P{selected.realPeriod}
@@ -658,10 +659,12 @@ function InteractivePeriodicTable() {
         >
           {PERIODIC_ELEMENTS.map((el) => {
             const isSelected = el.z === selected.z;
+            const elName = isEn ? el.nameEn : el.name;
             const matches =
               !normalizedSearch ||
               el.symbol.toLowerCase().includes(normalizedSearch) ||
               el.name.toLowerCase().includes(normalizedSearch) ||
+              el.nameEn.toLowerCase().includes(normalizedSearch) ||
               String(el.z) === normalizedSearch;
             return (
               <button
@@ -670,7 +673,7 @@ function InteractivePeriodicTable() {
                 data-testid={`pt-el-${el.symbol}`}
                 onClick={() => setSelected(el)}
                 style={{ gridColumn: el.group, gridRow: el.period }}
-                title={`${el.z} ${el.name} (${el.mass})`}
+                title={`${el.z} ${elName} (${el.mass})`}
                 className={`h-8 rounded-md border flex flex-col items-center justify-center transition-all cursor-pointer ${
                   CATEGORY_COLORS[el.category]
                 } ${isSelected ? 'ring-2 ring-sky-500 scale-110 z-10' : ''} ${
@@ -709,7 +712,7 @@ export function FloatingToolbox({
 
   const runCalc = (overrideExpr?: string) => {
     const target = overrideExpr ?? expr;
-    const ev = evaluateScientificExpression(target, angleUnit);
+    const ev = evaluateScientificExpression(target, angleUnit, lang);
     if (ev.ok) {
       setResultText(ev.formatted);
       setErrorText(null);
@@ -727,7 +730,7 @@ export function FloatingToolbox({
   const tryFormulaInCalc = (sample: string) => {
     setExpr(sample);
     setTab('calc');
-    const ev = evaluateScientificExpression(sample, angleUnit);
+    const ev = evaluateScientificExpression(sample, angleUnit, lang);
     if (ev.ok) {
       setResultText(ev.formatted);
       setErrorText(null);

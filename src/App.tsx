@@ -235,7 +235,7 @@ function parseInitialUrlState(): {
 }
 
 export default function App() {
-  const { t, stageText, setLang } = useLanguage();
+  const { lang, t, stageText, setLang } = useLanguage();
   const initialUrl = useRef(parseInitialUrlState()).current;
   const [route, setRoute] = useState<RouteId>(() => initialUrl.route);
   const [activeSubject, setActiveSubject] = useState<SubjectId>('fisica');
@@ -508,9 +508,13 @@ export default function App() {
     (badgeIds: string[]) => {
       if (badgeIds.length === 0) return;
       const found = BADGES.find((b) => b.id === badgeIds[0]);
-      if (found) showToast(t('toast.badgeUnlocked', { title: found.title }));
+      if (found) {
+        showToast(
+          t('toast.badgeUnlocked', { title: lang === 'en' ? (found.titleEn ?? found.title) : found.title })
+        );
+      }
     },
-    [showToast, t]
+    [lang, showToast, t]
   );
 
   const navigate = useCallback((nextRoute: RouteId) => {
@@ -869,7 +873,7 @@ export default function App() {
       avatar: AvatarConfig;
       academicLevel: AcademicLevelId;
     }) => {
-      const res = await registerWithFirebaseEmail(params);
+      const res = await registerWithFirebaseEmail({ ...params, lang });
       if (res.ok) {
         cloudHydratedUidRef.current = null;
         setAccount(res.account);
@@ -891,12 +895,12 @@ export default function App() {
       }
       return res;
     },
-    [showToast, t]
+    [lang, showToast, t]
   );
 
   const handleLogin = useCallback(
     async (params: { identifier: string; password: string }) => {
-      const res = await loginWithFirebaseEmail(params);
+      const res = await loginWithFirebaseEmail({ ...params, lang });
       if (res.ok) {
         cloudHydratedUidRef.current = null;
         setAccount(res.account);
@@ -909,12 +913,12 @@ export default function App() {
       }
       return res;
     },
-    [hydrateFromCloud, showToast, t]
+    [hydrateFromCloud, lang, showToast, t]
   );
 
   const handleProviderLogin = useCallback(
     async (provider: 'google' | 'github', academicLevel: AcademicLevelId) => {
-      const res = await loginWithFirebaseProvider(provider, academicLevel);
+      const res = await loginWithFirebaseProvider(provider, academicLevel, lang);
       if (res.ok) {
         cloudHydratedUidRef.current = null;
         setAccount(res.account);
@@ -925,7 +929,7 @@ export default function App() {
       }
       return res;
     },
-    [hydrateFromCloud, showToast, t]
+    [hydrateFromCloud, lang, showToast, t]
   );
 
   const handleContinueGuest = useCallback(() => {
@@ -1009,7 +1013,7 @@ export default function App() {
 
   const handleAddFriend = useCallback(
     (query: string) => {
-      const res = addFriendByQuery(socialState, query, account);
+      const res = addFriendByQuery(socialState, query, account, lang);
       if (res.ok) {
         setSocialState(res.state);
         return {
@@ -1019,7 +1023,7 @@ export default function App() {
       }
       return { ok: false as const, error: res.error };
     },
-    [socialState, account, t]
+    [socialState, account, lang, t]
   );
 
   const handleRemoveFriend = useCallback((playerId: string) => {
@@ -1054,6 +1058,7 @@ export default function App() {
         tier: cert.tier,
         studentName: cert.studentName,
         title: cert.title,
+        subjectId: cert.subjectId,
         subjectTitle: cert.subjectTitle,
         academicLevel: cert.academicLevel,
         subjectsCompleted: cert.subjectsCompleted,

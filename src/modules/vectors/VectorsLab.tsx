@@ -5,7 +5,7 @@ import type { Difficulty } from '../../types';
 import { LevelSelector } from '../../components/LevelSelector';
 import { FormulaToggle } from '../../components/FormulaToggle';
 import { FeedbackBanner } from '../../components/FeedbackBanner';
-import { ContentFallbackNotice, useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface VectorsLabProps {
   theme: 'light' | 'dark';
@@ -20,7 +20,8 @@ export function VectorsLab({
   onCompleteLevel,
   onBack,
 }: VectorsLabProps) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const isEn = lang === 'en';
   const [levelIdx, setLevelIdx] = useState(0);
   const level = VECTOR_LEVELS[levelIdx];
 
@@ -64,8 +65,8 @@ export function VectorsLab({
     setXpAwarded(null);
   };
 
-  const drawRef = useRef({ theme, level, bx, by, evaluation });
-  drawRef.current = { theme, level, bx, by, evaluation };
+  const drawRef = useRef({ theme, level, bx, by, evaluation, isEn });
+  drawRef.current = { theme, level, bx, by, evaluation, isEn };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -123,7 +124,7 @@ export function VectorsLab({
     };
 
     const draw = () => {
-      const { theme: curTheme, level: lvl, bx: curBx, by: curBy, evaluation: ev } = drawRef.current;
+      const { theme: curTheme, level: lvl, bx: curBx, by: curBy, evaluation: ev, isEn: curIsEn } = drawRef.current;
       const isDark = curTheme === 'dark';
 
       ctx.fillStyle = isDark ? '#0B1324' : '#F8FAFC';
@@ -185,7 +186,7 @@ export function VectorsLab({
       ctx.fill();
       ctx.fillStyle = isDark ? '#FDE68A' : '#B45309';
       ctx.font = '700 11px "IBM Plex Mono", monospace';
-      ctx.fillText(`Meta (${lvl.targetSum.x}, ${lvl.targetSum.y})`, tx + 10, ty - 10);
+      ctx.fillText(`${curIsEn ? 'Target' : 'Meta'} (${lvl.targetSum.x}, ${lvl.targetSum.y})`, tx + 10, ty - 10);
       ctx.restore();
 
       // Vector A from origin
@@ -204,7 +205,7 @@ export function VectorsLab({
 
     draw();
     return () => ro.disconnect();
-  }, [theme, level, bx, by, evaluation]);
+  }, [theme, level, bx, by, evaluation, isEn]);
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
@@ -222,10 +223,9 @@ export function VectorsLab({
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               {t('arcade.sim.vectors.title')}
             </h1>
-            <ContentFallbackNotice />
           </div>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            {t('common.level')} {level.number} / 3 · {level.title}
+            {t('common.level')} {level.number} / 3 · {isEn ? level.titleEn : level.title}
           </p>
         </div>
 
@@ -246,25 +246,25 @@ export function VectorsLab({
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80 text-xs">
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Vector A (fijo)</p>
+                <p className="text-slate-500 dark:text-slate-400">{isEn ? 'Vector A (fixed)' : 'Vector A (fijo)'}</p>
                 <p className="font-mono tabular-nums font-bold text-sky-700 dark:text-sky-400 text-sm">
                   ({level.fixedVectorA.x}, {level.fixedVectorA.y})
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Tu Vector B</p>
+                <p className="text-slate-500 dark:text-slate-400">{isEn ? 'Your Vector B' : 'Tu Vector B'}</p>
                 <p className="font-mono tabular-nums font-bold text-emerald-700 dark:text-emerald-400 text-sm">
                   ({bx}, {by})
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Resultante R = A+B</p>
+                <p className="text-slate-500 dark:text-slate-400">{isEn ? 'Resultant R = A+B' : 'Resultante R = A+B'}</p>
                 <p className="font-mono tabular-nums font-bold text-indigo-700 dark:text-indigo-400 text-sm">
                   ({evaluation.sum.x}, {evaluation.sum.y})
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Módulo |B|</p>
+                <p className="text-slate-500 dark:text-slate-400">{isEn ? 'Magnitude |B|' : 'Módulo |B|'}</p>
                 <p className="font-mono tabular-nums font-bold text-slate-900 dark:text-white text-sm">
                   {evaluation.magnitudeB} u ({evaluation.angleBDeg}°)
                 </p>
@@ -276,10 +276,14 @@ export function VectorsLab({
             tone={evaluation.isSolved ? 'success' : 'info'}
             title={
               evaluation.isSolved
-                ? '¡Vector resultante exacto alcanzado!'
-                : `Distancia a la meta: ${evaluation.distanceError} unidades`
+                ? (isEn ? 'Exact resultant vector reached!' : '¡Vector resultante exacto alcanzado!')
+                : (isEn ? `Distance to target: ${evaluation.distanceError} units` : `Distancia a la meta: ${evaluation.distanceError} unidades`)
             }
-            explanation={evaluation.isSolved ? level.successExplanation : level.hintExplanation}
+            explanation={
+              evaluation.isSolved
+                ? (isEn ? level.successExplanationEn : level.successExplanation)
+                : (isEn ? level.hintExplanationEn : level.hintExplanation)
+            }
             xpAwarded={evaluation.isSolved ? xpAwarded : null}
             nextLabel={
               evaluation.isSolved && levelIdx < VECTOR_LEVELS.length - 1
@@ -298,17 +302,17 @@ export function VectorsLab({
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-white inline-flex items-center gap-2">
               <Compass className="w-4 h-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-              Ajuste de componentes
+              {isEn ? 'Component adjustment' : 'Ajuste de componentes'}
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              {level.brief}
+              {isEn ? level.briefEn : level.brief}
             </p>
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label htmlFor="vec-bx" className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                Componente horizontal (Bₓ)
+                {isEn ? 'Horizontal component (Bₓ)' : 'Componente horizontal (Bₓ)'}
               </label>
               <span className="font-mono tabular-nums text-sm font-bold text-emerald-700 dark:text-emerald-400">
                 {bx > 0 ? `+${bx}` : bx}
@@ -334,7 +338,7 @@ export function VectorsLab({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label htmlFor="vec-by" className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                Componente vertical (Bᵧ)
+                {isEn ? 'Vertical component (Bᵧ)' : 'Componente vertical (Bᵧ)'}
               </label>
               <span className="font-mono tabular-nums text-sm font-bold text-indigo-700 dark:text-indigo-400">
                 {by > 0 ? `+${by}` : by}
@@ -368,7 +372,7 @@ export function VectorsLab({
             </button>
           </div>
 
-          <FormulaToggle formula={level.formulaHint} />
+          <FormulaToggle formula={isEn ? level.formulaHintEn : level.formulaHint} />
         </div>
       </div>
     </section>

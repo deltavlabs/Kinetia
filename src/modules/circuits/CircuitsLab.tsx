@@ -9,7 +9,7 @@ import type { Difficulty } from '../../types';
 import { LevelSelector } from '../../components/LevelSelector';
 import { FormulaToggle } from '../../components/FormulaToggle';
 import { FeedbackBanner } from '../../components/FeedbackBanner';
-import { ContentFallbackNotice, useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface CircuitsLabProps {
   theme: 'light' | 'dark';
@@ -24,7 +24,8 @@ export function CircuitsLab({
   onCompleteLevel,
   onBack,
 }: CircuitsLabProps) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const isEn = lang === 'en';
   const [levelIdx, setLevelIdx] = useState(0);
   const level = CIRCUITS_LEVELS[levelIdx];
 
@@ -103,6 +104,7 @@ export function CircuitsLab({
     voltage,
     r1,
     r2,
+    isEn,
     reading: burned ? { ...rawReading, ledState: 'exploded' as const } : reading,
   });
   drawStateRef.current = {
@@ -113,6 +115,7 @@ export function CircuitsLab({
     voltage,
     r1,
     r2,
+    isEn,
     reading: burned ? { ...rawReading, ledState: 'exploded' as const } : reading,
   };
 
@@ -184,6 +187,7 @@ export function CircuitsLab({
         voltage: vVal,
         r1: r1Val,
         r2: r2Val,
+        isEn: drawEn,
         reading: rd,
       } = drawStateRef.current;
 
@@ -330,7 +334,13 @@ export function CircuitsLab({
       ctx.fillStyle = isDark ? '#CBD5E1' : '#334155';
       ctx.font = '600 11px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(swClosed ? 'INTERRUPTOR: CERRADO' : 'INTERRUPTOR: ABIERTO (clic aquí)', midX, bottom + 26);
+      ctx.fillText(
+        swClosed
+          ? (drawEn ? 'SWITCH: CLOSED' : 'INTERRUPTOR: CERRADO')
+          : (drawEn ? 'SWITCH: OPEN (click here)' : 'INTERRUPTOR: ABIERTO (clic aquí)'),
+        midX,
+        bottom + 26
+      );
       ctx.restore();
 
       // Right component: LED
@@ -416,7 +426,9 @@ export function CircuitsLab({
         ctx.fill();
       }
 
-      const ledCaption = isBurned ? '¡LED FUNDIDO!' : lvl.ledColorName;
+      const ledCaption = isBurned
+        ? (drawEn ? 'LED BURNED!' : '¡LED FUNDIDO!')
+        : (drawEn ? lvl.ledColorNameEn : lvl.ledColorName);
       ctx.font = '600 11px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
       const capW = ctx.measureText(ledCaption).width + 12;
@@ -443,7 +455,7 @@ export function CircuitsLab({
       ctx.fillStyle = isDark ? '#94A3B8' : '#64748B';
       ctx.font = '600 10px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('AMPERÍMETRO (I)', midX, midY - 19);
+      ctx.fillText(drawEn ? 'AMMETER (I)' : 'AMPERÍMETRO (I)', midX, midY - 19);
 
       const displayMa = isBurned ? rawReading.currentMa : rd.currentMa;
       ctx.fillStyle = isBurned
@@ -513,44 +525,56 @@ export function CircuitsLab({
     if (burned) {
       return {
         tone: 'error' as const,
-        title: `¡PUM! LED quemado (${rawReading.currentMa.toFixed(1)} mA > ${level.burnThresholdMa} mA)`,
-        explanation: level.explodedExplanation,
+        title: isEn
+          ? `BOOM! LED burned out (${rawReading.currentMa.toFixed(1)} mA > ${level.burnThresholdMa} mA)`
+          : `¡PUM! LED quemado (${rawReading.currentMa.toFixed(1)} mA > ${level.burnThresholdMa} mA)`,
+        explanation: isEn ? level.explodedExplanationEn : level.explodedExplanation,
       };
     }
     if (!switchClosed) {
       return {
         tone: 'info' as const,
-        title: 'Circuito abierto — Sin flujo de electrones',
-        explanation: level.offExplanation,
+        title: isEn
+          ? 'Open circuit — No electron flow'
+          : 'Circuito abierto — Sin flujo de electrones',
+        explanation: isEn ? level.offExplanationEn : level.offExplanation,
       };
     }
     if (reading.isSolved) {
       return {
         tone: 'success' as const,
-        title: `¡LED encendido en zona óptima (${reading.currentMa.toFixed(1)} mA)!`,
-        explanation: level.successExplanation,
+        title: isEn
+          ? `LED lit in optimal zone (${reading.currentMa.toFixed(1)} mA)!`
+          : `¡LED encendido en zona óptima (${reading.currentMa.toFixed(1)} mA)!`,
+        explanation: isEn ? level.successExplanationEn : level.successExplanation,
       };
     }
     if (reading.currentMa === 0) {
       return {
         tone: 'error' as const,
-        title: 'Voltaje insuficiente para el LED',
-        explanation: level.offExplanation,
+        title: isEn ? 'Insufficient voltage for LED' : 'Voltaje insuficiente para el LED',
+        explanation: isEn ? level.offExplanationEn : level.offExplanation,
       };
     }
     if (reading.currentMa > level.maxSafeMa) {
       return {
         tone: 'error' as const,
-        title: `Corriente alta (${reading.currentMa.toFixed(1)} mA) — Cerca del límite`,
-        explanation: `Estás por encima del rango objetivo (${level.minSafeMa}–${level.maxSafeMa} mA). Sube un poco la resistencia para proteger el LED.`,
+        title: isEn
+          ? `High current (${reading.currentMa.toFixed(1)} mA) — Near limit`
+          : `Corriente alta (${reading.currentMa.toFixed(1)} mA) — Cerca del límite`,
+        explanation: isEn
+          ? `You are above the target band (${level.minSafeMa}–${level.maxSafeMa} mA). Increase resistance slightly to protect the LED.`
+          : `Estás por encima del rango objetivo (${level.minSafeMa}–${level.maxSafeMa} mA). Sube un poco la resistencia para proteger el LED.`,
       };
     }
     return {
       tone: 'info' as const,
-      title: `Brillo débil (${reading.currentMa.toFixed(1)} mA)`,
-      explanation: level.dimExplanation,
+      title: isEn
+        ? `Dim glow (${reading.currentMa.toFixed(1)} mA)`
+        : `Brillo débil (${reading.currentMa.toFixed(1)} mA)`,
+      explanation: isEn ? level.dimExplanationEn : level.dimExplanation,
     };
-  }, [burned, switchClosed, reading, rawReading.currentMa, level]);
+  }, [burned, switchClosed, reading, rawReading.currentMa, level, isEn]);
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
@@ -568,10 +592,9 @@ export function CircuitsLab({
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               {t('arcade.sim.circuits.title')}
             </h1>
-            <ContentFallbackNotice />
           </div>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            {t('common.level')} {level.number} / 3 · {level.title}
+            {t('common.level')} {level.number} / 3 · {isEn ? level.titleEn : level.title}
           </p>
         </div>
 
@@ -599,25 +622,25 @@ export function CircuitsLab({
             {/* Live Electrical Measurements */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80 text-xs">
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Objetivo seguro</p>
+                <p className="text-slate-500 dark:text-slate-400">{isEn ? 'Safe target' : 'Objetivo seguro'}</p>
                 <p className="font-mono tabular-nums font-bold text-emerald-700 dark:text-emerald-400 text-sm">
                   {level.minSafeMa}–{level.maxSafeMa} mA
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Resistencia total</p>
+                <p className="text-slate-500 dark:text-slate-400">{isEn ? 'Total resistance' : 'Resistencia total'}</p>
                 <p className="font-mono tabular-nums font-bold text-slate-900 dark:text-white text-sm">
                   {reading.totalResistance} Ω
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Caída en R</p>
+                <p className="text-slate-500 dark:text-slate-400">{isEn ? 'Voltage drop on R' : 'Caída en R'}</p>
                 <p className="font-mono tabular-nums font-bold text-amber-700 dark:text-amber-400 text-sm">
                   {reading.voltageDropResistor.toFixed(1)} V
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Límite de ruptura</p>
+                <p className="text-slate-500 dark:text-slate-400">{isEn ? 'Breakdown limit' : 'Límite de ruptura'}</p>
                 <p className="font-mono tabular-nums font-bold text-rose-700 dark:text-rose-400 text-sm">
                   &gt; {level.burnThresholdMa} mA
                 </p>
@@ -646,9 +669,11 @@ export function CircuitsLab({
         {/* Controls Panel */}
         <div className="lg:col-span-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5 shadow-xs">
           <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">Reto eléctrico</h2>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              {isEn ? 'Electrical Challenge' : 'Reto eléctrico'}
+            </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              {level.brief}
+              {isEn ? level.briefEn : level.brief}
             </p>
           </div>
 
@@ -660,7 +685,7 @@ export function CircuitsLab({
               className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
             >
               <Flame className="w-4 h-4" aria-hidden="true" />
-              <span>Reemplazar LED fundido</span>
+              <span>{isEn ? 'Replace burned LED' : 'Reemplazar LED fundido'}</span>
             </button>
           ) : (
             <button
@@ -737,7 +762,7 @@ export function CircuitsLab({
 
               <div>
                 <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">
-                  Valores comerciales rápidos
+                  {isEn ? 'Quick standard values' : 'Valores comerciales rápidos'}
                 </p>
                 <div className="grid grid-cols-3 gap-2">
                   {level.resistorPalette.map((val) => (
@@ -763,7 +788,7 @@ export function CircuitsLab({
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                    Ranura R₁
+                    {isEn ? 'Slot R₁' : 'Ranura R₁'}
                   </span>
                   <span className="font-mono text-sm font-bold text-sky-700 dark:text-sky-400">
                     {r1} Ω
@@ -790,7 +815,7 @@ export function CircuitsLab({
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                    Ranura R₂
+                    {isEn ? 'Slot R₂' : 'Ranura R₂'}
                   </span>
                   <span className="font-mono text-sm font-bold text-emerald-700 dark:text-emerald-400">
                     {r2} Ω
@@ -835,7 +860,7 @@ export function CircuitsLab({
             </button>
           </div>
 
-          <FormulaToggle formula={level.formulaHint} />
+          <FormulaToggle formula={isEn ? level.formulaHintEn : level.formulaHint} />
         </div>
       </div>
     </section>

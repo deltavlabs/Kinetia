@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, Compass, RotateCcw, Sparkles, X } from 'lucide-react';
 import { PLACEMENT_QUESTIONS, evaluatePlacementTest } from '../data/placementTest';
 import type { AcademicLevelId } from '../types';
-import { ContentFallbackNotice, useLanguage } from '../context/LanguageContext';
+import { useLanguage } from '../context/LanguageContext';
 
 interface PlacementTestModalProps {
   open: boolean;
@@ -15,17 +15,21 @@ export function PlacementTestModal({
   onClose,
   onApplyLevel,
 }: PlacementTestModalProps) {
-  const { t, stageText } = useLanguage();
+  const { lang, t, stageText } = useLanguage();
+  const isEn = lang === 'en';
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [finished, setFinished] = useState(false);
 
-  const result = useMemo(() => evaluatePlacementTest(answers), [answers]);
+  const result = useMemo(() => evaluatePlacementTest(answers, lang), [answers, lang]);
   const recLoc = stageText(result.recommendedLevel);
 
   if (!open) return null;
 
   const currentQ = PLACEMENT_QUESTIONS[step];
+  const currentSubject = isEn ? currentQ.subjectEn : currentQ.subject;
+  const currentPrompt = isEn ? currentQ.promptEn : currentQ.prompt;
+  const currentOptions = isEn ? currentQ.optionsEn : currentQ.options;
 
   const handlePick = (optionIndex: number) => {
     const next = { ...answers, [currentQ.id]: optionIndex };
@@ -63,7 +67,6 @@ export function PlacementTestModal({
             <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
               {t('placement.title')}
             </h2>
-            <ContentFallbackNotice />
           </div>
           <button
             type="button"
@@ -84,7 +87,7 @@ export function PlacementTestModal({
                   <span>
                     {t('placement.questionCounter', { current: step + 1, total: PLACEMENT_QUESTIONS.length })}
                   </span>
-                  <span>{currentQ.subject}</span>
+                  <span>{currentSubject}</span>
                 </div>
                 <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                   <div
@@ -95,11 +98,11 @@ export function PlacementTestModal({
               </div>
 
               <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
-                {currentQ.prompt}
+                {currentPrompt}
               </h3>
 
               <div className="space-y-2.5">
-                {currentQ.options.map((opt, idx) => (
+                {currentOptions.map((opt, idx) => (
                   <button
                     key={opt}
                     type="button"
@@ -136,7 +139,7 @@ export function PlacementTestModal({
                   {recLoc.label} <span className="text-sm font-mono font-semibold text-slate-500">({recLoc.ageRange})</span>
                 </h3>
                 <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                  {recLoc.tagline}
+                  {result.summary}
                 </p>
                 <p className="text-xs font-mono text-slate-500 dark:text-slate-400 pt-1">
                   {result.correctCount} / {result.totalQuestions} · {result.weightedScore}/{result.maxWeightedScore}

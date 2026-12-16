@@ -803,6 +803,7 @@ export function CoursesView({
                         tier: 'subject',
                         studentName,
                         title: `${currentSubjectLabel} — ${stageMeta.label}`,
+                        subjectId: currentSubject.id,
                         subjectTitle: currentSubjectLabel,
                         academicLevel: progress.academicLevel,
                         completedDate: existingCert?.issuedAt,

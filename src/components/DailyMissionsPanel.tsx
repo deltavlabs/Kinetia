@@ -1,7 +1,7 @@
 import { CheckCircle2, Coins, Gift } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import type { TranslationKey } from '../locales/translations';
-import type { DailyMissionsState } from '../services/missionsService';
+import { getLocalizedMissionTitle, type DailyMissionsState } from '../services/missionsService';
 
 interface DailyMissionsPanelProps {
   missionsState: DailyMissionsState;
@@ -9,7 +9,7 @@ interface DailyMissionsPanelProps {
 }
 
 export function DailyMissionsPanel({ missionsState, onClaim }: DailyMissionsPanelProps) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const doneCount = missionsState.missions.filter((m) => m.claimed).length;
 
   return (
@@ -33,7 +33,9 @@ export function DailyMissionsPanel({ missionsState, onClaim }: DailyMissionsPane
         {missionsState.missions.map((mission) => {
           const pct = Math.min(100, Math.round((mission.current / mission.target) * 100));
           const ready = mission.current >= mission.target && !mission.claimed;
-          const localizedTitle = t(`missions.${mission.kind}` as TranslationKey) || mission.title;
+          const localizedTitle =
+            t(`missions.${mission.kind}` as TranslationKey) ||
+            getLocalizedMissionTitle(mission, lang);
 
           return (
             <div

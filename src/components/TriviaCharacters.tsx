@@ -1,5 +1,6 @@
 import React from 'react';
 import type { SubjectId } from '../types';
+import { useLanguage } from '../context/LanguageContext';
 
 export interface TriviaCharacterMeta {
   id: SubjectId;
@@ -9,6 +10,7 @@ export interface TriviaCharacterMeta {
   color: string;
   bgTint: string;
   tagline: string;
+  taglineEn: string;
 }
 
 export const TRIVIA_CHARACTERS: TriviaCharacterMeta[] = [
@@ -20,6 +22,7 @@ export const TRIVIA_CHARACTERS: TriviaCharacterMeta[] = [
     color: '#2563EB',
     bgTint: '#DBEAFE',
     tagline: 'Mini robot geométrico con antenas π',
+    taglineEn: 'Geometric mini robot with π antennas',
   },
   {
     id: 'fisica',
@@ -29,6 +32,7 @@ export const TRIVIA_CHARACTERS: TriviaCharacterMeta[] = [
     color: '#06B6D4',
     bgTint: '#CFFAFE',
     tagline: 'Manzana atómica con electrones orbitando',
+    taglineEn: 'Atomic apple with orbiting electrons',
   },
   {
     id: 'quimica',
@@ -38,6 +42,7 @@ export const TRIVIA_CHARACTERS: TriviaCharacterMeta[] = [
     color: '#10B981',
     bgTint: '#D1FAE5',
     tagline: 'Matraz Erlenmeyer sonriente con burbujas',
+    taglineEn: 'Smiling Erlenmeyer flask with bubbles',
   },
   {
     id: 'ingenieria',
@@ -47,6 +52,7 @@ export const TRIVIA_CHARACTERS: TriviaCharacterMeta[] = [
     color: '#F59E0B',
     bgTint: '#FEF3C7',
     tagline: 'Engranaje amigable con casco de obra',
+    taglineEn: 'Friendly gear wearing a hard hat',
   },
   {
     id: 'computer_science',
@@ -56,6 +62,7 @@ export const TRIVIA_CHARACTERS: TriviaCharacterMeta[] = [
     color: '#6366F1',
     bgTint: '#E0E7FF',
     tagline: 'Microchip pixelado con ojos LED y brazos { }',
+    taglineEn: 'Pixel microchip with LED eyes and { } arms',
   },
   {
     id: 'electronics',
@@ -65,6 +72,7 @@ export const TRIVIA_CHARACTERS: TriviaCharacterMeta[] = [
     color: '#EAB308',
     bgTint: '#FEF9C3',
     tagline: 'Condensador-rayo con cara de osciloscopio',
+    taglineEn: 'Lightning capacitor with an oscilloscope face',
   },
   {
     id: 'aerospace',
@@ -74,6 +82,7 @@ export const TRIVIA_CHARACTERS: TriviaCharacterMeta[] = [
     color: '#F97316',
     bgTint: '#FFEDD5',
     tagline: 'Mini cohete con visor de astronauta',
+    taglineEn: 'Mini rocket with an astronaut visor',
   },
   {
     id: 'data_science',
@@ -83,6 +92,7 @@ export const TRIVIA_CHARACTERS: TriviaCharacterMeta[] = [
     color: '#A855F7',
     bgTint: '#F3E8FF',
     tagline: 'Campana de Gauss sonriente con lupa',
+    taglineEn: 'Smiling bell curve with a magnifying glass',
   },
 ];
 
@@ -114,7 +124,9 @@ export const TriviaCharacterAvatar: React.FC<TriviaCharacterAvatarProps> = ({
   celebrate = false,
   className = '',
 }) => {
+  const { lang } = useLanguage();
   const meta = TRIVIA_CHARACTER_MAP[subjectId];
+  const localizedLabel = lang === 'en' ? meta.subjectLabelEn : meta.subjectLabel;
   const filterClass = locked ? 'grayscale opacity-35 saturate-0' : '';
   const animClass = celebrate ? 'animate-bounce' : '';
 
@@ -123,7 +135,7 @@ export const TriviaCharacterAvatar: React.FC<TriviaCharacterAvatarProps> = ({
       case 'matematicas':
         // Sigma: geometric mini robot with glasses and π antennas
         return (
-          <svg viewBox="0 0 100 100" width={size} height={size} aria-label={`${meta.name} - ${meta.subjectLabel}`}>
+          <svg viewBox="0 0 100 100" width={size} height={size} aria-label={`${meta.name} - ${localizedLabel}`}>
             <circle cx="50" cy="50" r="46" fill={meta.bgTint} stroke={meta.color} strokeWidth="3.5" />
             {/* Pi antennas */}
             <path d="M32 23 H68 M41 23 V35 M59 23 V35" stroke={meta.color} strokeWidth="4" strokeLinecap="round" fill="none" />
@@ -147,7 +159,7 @@ export const TriviaCharacterAvatar: React.FC<TriviaCharacterAvatarProps> = ({
       case 'fisica':
         // Newton: atomic apple with orbiting electrons and lab goggles
         return (
-          <svg viewBox="0 0 100 100" width={size} height={size} aria-label={`${meta.name} - ${meta.subjectLabel}`}>
+          <svg viewBox="0 0 100 100" width={size} height={size} aria-label={`${meta.name} - ${localizedLabel}`}>
             <circle cx="50" cy="50" r="46" fill={meta.bgTint} stroke={meta.color} strokeWidth="3.5" />
             {/* Electron orbits */}
             <ellipse cx="50" cy="54" rx="36" ry="15" transform="rotate(-28 50 54)" fill="none" stroke="#0891B2" strokeWidth="2.4" />
@@ -176,7 +188,7 @@ export const TriviaCharacterAvatar: React.FC<TriviaCharacterAvatarProps> = ({
       case 'quimica':
         // Alqui: smiling Erlenmeyer flask with bubbles
         return (
-          <svg viewBox="0 0 100 100" width={size} height={size} aria-label={`${meta.name} - ${meta.subjectLabel}`}>
+          <svg viewBox="0 0 100 100" width={size} height={size} aria-label={`${meta.name} - ${localizedLabel}`}>
             <circle cx="50" cy="50" r="46" fill={meta.bgTint} stroke={meta.color} strokeWidth="3.5" />
             {/* Floating bubbles */}
             <circle cx="44" cy="18" r="4" fill="#34D399" />
@@ -209,7 +221,7 @@ export const TriviaCharacterAvatar: React.FC<TriviaCharacterAvatarProps> = ({
       case 'ingenieria':
         // Torque: friendly gear with yellow construction hard hat
         return (
-          <svg viewBox="0 0 100 100" width={size} height={size} aria-label={`${meta.name} - ${meta.subjectLabel}`}>
+          <svg viewBox="0 0 100 100" width={size} height={size} aria-label={`${meta.name} - ${localizedLabel}`}>
             <circle cx="50" cy="50" r="46" fill={meta.bgTint} stroke={meta.color} strokeWidth="3.5" />
             {/* Gear teeth */}
             <g fill="#B45309">
@@ -234,7 +246,7 @@ export const TriviaCharacterAvatar: React.FC<TriviaCharacterAvatarProps> = ({
       case 'computer_science':
         // Bit: pixel microchip with LED eyes and { } arms
         return (
-          <svg viewBox="0 0 100 100" width={size} height={size} aria-label={`${meta.name} - ${meta.subjectLabel}`}>
+          <svg viewBox="0 0 100 100" width={size} height={size} aria-label={`${meta.name} - ${localizedLabel}`}>
             <circle cx="50" cy="50" r="46" fill={meta.bgTint} stroke={meta.color} strokeWidth="3.5" />
             {/* Pins top & bottom */}
             <g stroke="#4338CA" strokeWidth="3.5" strokeLinecap="round">
@@ -262,7 +274,7 @@ export const TriviaCharacterAvatar: React.FC<TriviaCharacterAvatarProps> = ({
       case 'electronics':
         // Volt: capacitor-lightning mascot with oscilloscope face
         return (
-          <svg viewBox="0 0 100 100" width={size} height={size} aria-label={`${meta.name} - ${meta.subjectLabel}`}>
+          <svg viewBox="0 0 100 100" width={size} height={size} aria-label={`${meta.name} - ${localizedLabel}`}>
             <circle cx="50" cy="50" r="46" fill={meta.bgTint} stroke={meta.color} strokeWidth="3.5" />
             {/* Capacitor leads */}
             <line x1="40" y1="72" x2="40" y2="85" stroke="#854D0E" strokeWidth="4" strokeLinecap="round" />
@@ -283,7 +295,7 @@ export const TriviaCharacterAvatar: React.FC<TriviaCharacterAvatarProps> = ({
       case 'aerospace':
         // Delta: mini rocket with astronaut visor
         return (
-          <svg viewBox="0 0 100 100" width={size} height={size} aria-label={`${meta.name} - ${meta.subjectLabel}`}>
+          <svg viewBox="0 0 100 100" width={size} height={size} aria-label={`${meta.name} - ${localizedLabel}`}>
             <circle cx="50" cy="50" r="46" fill={meta.bgTint} stroke={meta.color} strokeWidth="3.5" />
             {/* Exhaust flame */}
             <path d="M43 74 Q50 92 57 74 Z" fill="#FACC15" />
@@ -312,7 +324,7 @@ export const TriviaCharacterAvatar: React.FC<TriviaCharacterAvatarProps> = ({
       default:
         // Gauss: smiling bell curve with magnifying glass
         return (
-          <svg viewBox="0 0 100 100" width={size} height={size} aria-label={`${meta.name} - ${meta.subjectLabel}`}>
+          <svg viewBox="0 0 100 100" width={size} height={size} aria-label={`${meta.name} - ${localizedLabel}`}>
             <circle cx="50" cy="50" r="46" fill={meta.bgTint} stroke={meta.color} strokeWidth="3.5" />
             {/* Baseline axis */}
             <line x1="18" y1="74" x2="82" y2="74" stroke="#6B21A8" strokeWidth="3" strokeLinecap="round" />

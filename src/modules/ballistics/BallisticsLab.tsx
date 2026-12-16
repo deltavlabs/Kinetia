@@ -14,7 +14,7 @@ import { getAcademicLevelMeta } from '../../data/academicLevels';
 import { LevelSelector } from '../../components/LevelSelector';
 import { FormulaToggle } from '../../components/FormulaToggle';
 import { FeedbackBanner } from '../../components/FeedbackBanner';
-import { ContentFallbackNotice, useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface BallisticsLabProps {
   theme: 'light' | 'dark';
@@ -31,7 +31,8 @@ export function BallisticsLab({
   onCompleteLevel,
   onBack,
 }: BallisticsLabProps) {
-  const { t, stageText } = useLanguage();
+  const { t, lang, stageText } = useLanguage();
+  const isEn = lang === 'en';
   const levelMeta = getAcademicLevelMeta(academicLevel);
   const localizedStage = stageText(academicLevel);
   const isPrimaria = academicLevel === 'primaria';
@@ -160,6 +161,7 @@ export function BallisticsLab({
     theme,
     showVectors,
     isPrimaria,
+    isEn,
     previewPoints: previewOutcome.points,
   });
   drawParamsRef.current = {
@@ -171,6 +173,7 @@ export function BallisticsLab({
     theme,
     showVectors,
     isPrimaria,
+    isEn,
     previewPoints: previewOutcome.points,
   };
 
@@ -298,6 +301,7 @@ export function BallisticsLab({
         theme: curTheme,
         showVectors: vectorsOn,
         isPrimaria: simpleMode,
+        isEn: drawEn,
         previewPoints,
       } = drawParamsRef.current;
 
@@ -394,13 +398,14 @@ export function BallisticsLab({
         }
         ctx.restore();
 
-        if (obs.label) {
+        const obsLabel = drawEn ? (obs.labelEn ?? obs.label) : obs.label;
+        if (obsLabel) {
           ctx.save();
           ctx.fillStyle = isDark ? '#E2E8F0' : '#0F172A';
           ctx.font = '600 10px "IBM Plex Mono", monospace';
           ctx.textAlign = 'center';
           const labelY = obs.y > 0 ? oy + oh + 14 : Math.max(16, oy - 6);
-          ctx.fillText(obs.label, ox + ow / 2, labelY);
+          ctx.fillText(obsLabel, ox + ow / 2, labelY);
           ctx.restore();
         }
       }
@@ -595,23 +600,25 @@ export function BallisticsLab({
     if (result.outcome.hitTarget) {
       return {
         tone: 'success' as const,
-        title: '¡Impacto directo en la diana!',
-        explanation: level.successExplanation,
+        title: isEn ? 'Direct hit on target!' : '¡Impacto directo en la diana!',
+        explanation: isEn ? level.successExplanationEn : level.successExplanation,
       };
     }
     if (result.outcome.hitObstacle) {
       return {
         tone: 'error' as const,
-        title: 'Colisión con el obstáculo',
-        explanation: level.failObstacleExplanation,
+        title: isEn ? 'Collision with obstacle' : 'Colisión con el obstáculo',
+        explanation: isEn ? level.failObstacleExplanationEn : level.failObstacleExplanation,
       };
     }
     return {
       tone: 'error' as const,
-      title: `Impacto a ${result.outcome.impactPoint.x.toFixed(1)} m (diana en ${level.target.x} m)`,
-      explanation: level.failMissExplanation,
+      title: isEn
+        ? `Impact at ${result.outcome.impactPoint.x.toFixed(1)} m (target at ${level.target.x} m)`
+        : `Impacto a ${result.outcome.impactPoint.x.toFixed(1)} m (diana en ${level.target.x} m)`,
+      explanation: isEn ? level.failMissExplanationEn : level.failMissExplanation,
     };
-  }, [result, level]);
+  }, [result, level, isEn]);
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
@@ -633,10 +640,9 @@ export function BallisticsLab({
             <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300">
               {t('common.level')} {localizedStage.shortLabel}
             </span>
-            <ContentFallbackNotice />
           </div>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            {t('common.level')} {level.number} / 3 · {level.title}
+            {t('common.level')} {level.number} / 3 · {isEn ? level.titleEn : level.title}
           </p>
         </div>
 
@@ -681,7 +687,7 @@ export function BallisticsLab({
               <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-2 text-xs font-mono font-semibold text-slate-800 dark:text-slate-100 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-slate-200/80 dark:border-slate-700/80">
                 <Crosshair className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
                 <span>
-                  {planetConfig.name} · g = {gravity} m/s²
+                  {isEn ? planetConfig.nameEn : planetConfig.name} · g = {gravity} m/s²
                 </span>
               </div>
             </div>
@@ -690,7 +696,9 @@ export function BallisticsLab({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80 text-xs">
               <div>
                 <p className="text-slate-500 dark:text-slate-400">
-                  {isPrimaria ? 'Empuje hacia delante' : 'Velocidad horizontal (vₓ)'}
+                  {isPrimaria
+                    ? (isEn ? 'Forward push' : 'Empuje hacia delante')
+                    : (isEn ? 'Horizontal velocity (vₓ)' : 'Velocidad horizontal (vₓ)')}
                 </p>
                 <p className="font-mono tabular-nums font-bold text-sky-700 dark:text-sky-400 text-sm">
                   {initialState.vx.toFixed(1)} m/s
@@ -698,7 +706,9 @@ export function BallisticsLab({
               </div>
               <div>
                 <p className="text-slate-500 dark:text-slate-400">
-                  {isPrimaria ? 'Empuje hacia arriba' : 'Velocidad vertical (vᵧ)'}
+                  {isPrimaria
+                    ? (isEn ? 'Upward push' : 'Empuje hacia arriba')
+                    : (isEn ? 'Vertical velocity (vᵧ)' : 'Velocidad vertical (vᵧ)')}
                 </p>
                 <p className="font-mono tabular-nums font-bold text-amber-700 dark:text-amber-400 text-sm">
                   {initialState.vy.toFixed(1)} m/s
@@ -706,7 +716,9 @@ export function BallisticsLab({
               </div>
               <div>
                 <p className="text-slate-500 dark:text-slate-400">
-                  {showAirDrag ? 'Tiempo de vuelo est.' : 'Altura máx. estimada'}
+                  {showAirDrag
+                    ? (isEn ? 'Est. flight time' : 'Tiempo de vuelo est.')
+                    : (isEn ? 'Est. max height' : 'Altura máx. estimada')}
                 </p>
                 <p className="font-mono tabular-nums font-bold text-slate-900 dark:text-white text-sm">
                   {showAirDrag
@@ -715,7 +727,9 @@ export function BallisticsLab({
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Distancia a la diana</p>
+                <p className="text-slate-500 dark:text-slate-400">
+                  {isEn ? 'Distance to target' : 'Distancia a la diana'}
+                </p>
                 <p className="font-mono tabular-nums font-bold text-slate-900 dark:text-white text-sm">
                   {level.target.x} m (h = {level.target.y} m)
                 </p>
@@ -746,12 +760,16 @@ export function BallisticsLab({
         {/* Right/Bottom Controls Deck (35%) */}
         <div className="lg:col-span-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5 shadow-xs">
           <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">Misión</h2>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              {isEn ? 'Mission' : 'Misión'}
+            </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              {level.brief}
+              {isEn ? level.briefEn : level.brief}
             </p>
             <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-              Consejo: puedes arrastrar directamente sobre el lienzo o ajustar los controles.
+              {isEn
+                ? 'Tip: drag directly on the canvas to aim or adjust the sliders below.'
+                : 'Consejo: puedes arrastrar directamente sobre el lienzo o ajustar los controles.'}
             </p>
           </div>
 
@@ -761,7 +779,7 @@ export function BallisticsLab({
               <span>{t('sim.gravity')}</span>
               {!level.allowPlanetSwitch && (
                 <span className="text-slate-500 dark:text-slate-400 font-normal">
-                  Fija en este nivel
+                  {isEn ? 'Locked in this level' : 'Fija en este nivel'}
                 </span>
               )}
             </div>
@@ -787,7 +805,7 @@ export function BallisticsLab({
                         : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-slate-700 dark:text-slate-200'
                     }`}
                   >
-                    <div className="text-xs font-bold">{cfg.name}</div>
+                    <div className="text-xs font-bold">{isEn ? cfg.nameEn : cfg.name}</div>
                     <div className="text-[11px] font-mono tabular-nums opacity-80">
                       {cfg.gravity} m/s²
                     </div>
@@ -884,8 +902,8 @@ export function BallisticsLab({
                 className="w-full"
               />
               <div className="flex justify-between text-[11px] font-mono text-slate-400 mt-1">
-                <span>Vacío (0)</span>
-                <span>Aire denso (0.024)</span>
+                <span>{isEn ? 'Vacuum (0)' : 'Vacío (0)'}</span>
+                <span>{isEn ? 'Dense air (0.024)' : 'Aire denso (0.024)'}</span>
               </div>
             </div>
           )}
@@ -894,7 +912,7 @@ export function BallisticsLab({
           {!isPrimaria && (
             <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
               <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                Mostrar vectores vₓ y vᵧ
+                {isEn ? 'Show vₓ and vᵧ vectors' : 'Mostrar vectores vₓ y vᵧ'}
               </span>
               <input
                 type="checkbox"
@@ -930,8 +948,8 @@ export function BallisticsLab({
             <FormulaToggle
               formula={
                 showAirDrag
-                  ? `${level.formulaHint}  |  Arrastre cuadrático: a_d = −c_d · |v| · v`
-                  : level.formulaHint
+                  ? `${isEn ? level.formulaHintEn : level.formulaHint}  |  ${isEn ? 'Quadratic drag' : 'Arrastre cuadrático'}: a_d = −c_d · |v| · v`
+                  : (isEn ? level.formulaHintEn : level.formulaHint)
               }
             />
           )}

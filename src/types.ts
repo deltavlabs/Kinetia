@@ -78,7 +78,9 @@ export interface AvatarConfig {
 export interface BadgeDefinition {
   id: string;
   title: string;
+  titleEn?: string;
   description: string;
+  descriptionEn?: string;
   moduleId?: ModuleId;
   accent: 'sky' | 'amber' | 'emerald' | 'rose' | 'indigo';
 }
@@ -123,9 +125,13 @@ export interface UserAccount {
 export interface ModuleMeta {
   id: ModuleId;
   title: string;
+  titleEn?: string;
   subtitle: string;
+  subtitleEn?: string;
   area: string;
+  areaEn?: string;
   description: string;
+  descriptionEn?: string;
   accent: 'sky' | 'amber' | 'emerald' | 'rose' | 'indigo';
   levelCount: number;
   subject: SubjectId;

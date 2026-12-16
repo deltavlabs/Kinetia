@@ -13,7 +13,8 @@ type Token =
   | { type: 'lparen' }
   | { type: 'rparen' };
 
-function tokenize(input: string): Token[] {
+function tokenize(input: string, lang: 'es' | 'en' = 'es'): Token[] {
+  const isEn = lang === 'en';
   const cleaned = input
     .replace(/×/g, '*')
     .replace(/÷/g, '/')
@@ -38,12 +39,12 @@ function tokenize(input: string): Token[] {
       let dotCount = 0;
       while (i < cleaned.length && /[0-9.]/.test(cleaned[i])) {
         if (cleaned[i] === '.') dotCount++;
-        if (dotCount > 1) throw new Error('Número inválido');
+        if (dotCount > 1) throw new Error(isEn ? 'Invalid number' : 'Número inválido');
         numStr += cleaned[i];
         i++;
       }
       const value = Number(numStr);
-      if (!Number.isFinite(value)) throw new Error('Número inválido');
+      if (!Number.isFinite(value)) throw new Error(isEn ? 'Invalid number' : 'Número inválido');
       tokens.push({ type: 'number', value });
       continue;
     }
@@ -76,7 +77,7 @@ function tokenize(input: string): Token[] {
       continue;
     }
 
-    throw new Error(`Símbolo no soportado: ${ch}`);
+    throw new Error(isEn ? `Unsupported symbol: ${ch}` : `Símbolo no soportado: ${ch}`);
   }
 
   return tokens;
@@ -84,12 +85,14 @@ function tokenize(input: string): Token[] {
 
 export function evaluateScientificExpression(
   expression: string,
-  angleUnit: AngleUnit = 'deg'
+  angleUnit: AngleUnit = 'deg',
+  lang: 'es' | 'en' = 'es'
 ): { ok: true; value: number; formatted: string } | { ok: false; error: string } {
+  const isEn = lang === 'en';
   try {
-    const tokens = tokenize(expression);
+    const tokens = tokenize(expression, lang);
     if (tokens.length === 0) {
-      return { ok: false, error: 'Escribe una operación' };
+      return { ok: false, error: isEn ? 'Enter an expression' : 'Escribe una operación' };
     }
 
     let pos = 0;
@@ -114,7 +117,7 @@ export function evaluateScientificExpression(
           consume();
           const right = parsePower();
           if (next.value === '/') {
-            if (Math.abs(right) < 1e-12) throw new Error('División por cero');
+            if (Math.abs(right) < 1e-12) throw new Error(isEn ? 'Division by zero' : 'División por cero');
             left = left / right;
           } else {
             left = left * right;
@@ -156,7 +159,7 @@ export function evaluateScientificExpression(
 
     const parsePrimary = (): number => {
       const tok = peek();
-      if (!tok) throw new Error('Expresión incompleta');
+      if (!tok) throw new Error(isEn ? 'Incomplete expression' : 'Expresión incompleta');
 
       if (tok.type === 'number') {
         consume();
@@ -166,7 +169,7 @@ export function evaluateScientificExpression(
       if (tok.type === 'lparen') {
         consume();
         const inner = parseAddSub();
-        if (peek()?.type !== 'rparen') throw new Error('Falta cerrar paréntesis');
+        if (peek()?.type !== 'rparen') throw new Error(isEn ? 'Missing closing parenthesis' : 'Falta cerrar paréntesis');
         consume();
         return inner;
       }
@@ -181,7 +184,7 @@ export function evaluateScientificExpression(
         if (peek()?.type === 'lparen') {
           consume();
           arg = parseAddSub();
-          if (peek()?.type !== 'rparen') throw new Error('Falta cerrar paréntesis');
+          if (peek()?.type !== 'rparen') throw new Error(isEn ? 'Missing closing parenthesis' : 'Falta cerrar paréntesis');
           consume();
         } else {
           arg = parseUnary();
@@ -195,34 +198,34 @@ export function evaluateScientificExpression(
             return Math.cos(toRad(arg));
           case 'tan': {
             const c = Math.cos(toRad(arg));
-            if (Math.abs(c) < 1e-12) throw new Error('Tangente indefinida');
+            if (Math.abs(c) < 1e-12) throw new Error(isEn ? 'Undefined tangent' : 'Tangente indefinida');
             return Math.tan(toRad(arg));
           }
           case 'sqrt':
-            if (arg < 0) throw new Error('Raíz de número negativo');
+            if (arg < 0) throw new Error(isEn ? 'Square root of negative number' : 'Raíz de número negativo');
             return Math.sqrt(arg);
           case 'log':
-            if (arg <= 0) throw new Error('Logaritmo fuera de dominio');
+            if (arg <= 0) throw new Error(isEn ? 'Logarithm out of domain' : 'Logaritmo fuera de dominio');
             return Math.log10(arg);
           case 'ln':
-            if (arg <= 0) throw new Error('Logaritmo fuera de dominio');
+            if (arg <= 0) throw new Error(isEn ? 'Logarithm out of domain' : 'Logaritmo fuera de dominio');
             return Math.log(arg);
           case 'abs':
             return Math.abs(arg);
           default:
-            throw new Error(`Función desconocida: ${tok.value}`);
+            throw new Error(isEn ? `Unknown function: ${tok.value}` : `Función desconocida: ${tok.value}`);
         }
       }
 
-      throw new Error('Sintaxis no válida');
+      throw new Error(isEn ? 'Invalid syntax' : 'Sintaxis no válida');
     };
 
     const raw = parseAddSub();
     if (pos < tokens.length) {
-      throw new Error('Operación no reconocida');
+      throw new Error(isEn ? 'Unrecognized operation' : 'Operación no reconocida');
     }
     if (!Number.isFinite(raw)) {
-      return { ok: false, error: 'Resultado fuera de rango' };
+      return { ok: false, error: isEn ? 'Result out of range' : 'Resultado fuera de rango' };
     }
 
     // Clean tiny floating-point noise (e.g., sin(180°) -> 0)
@@ -233,7 +236,7 @@ export function evaluateScientificExpression(
   } catch (err) {
     return {
       ok: false,
-      error: err instanceof Error ? err.message : 'Error de cálculo',
+      error: err instanceof Error ? err.message : (isEn ? 'Calculation error' : 'Error de cálculo'),
     };
   }
 }

@@ -83,7 +83,9 @@ export function createInitialTriviaMatch(params: {
   host: { uid: string; name: string };
   opponent?: { uid: string; name: string; isBot?: boolean } | null;
   isPublic?: boolean;
+  lang?: 'es' | 'en';
 }): TriviaMatchState {
+  const isEn = params.lang === 'en';
   const now = new Date().toISOString();
   const hostState: TriviaPlayerState = {
     uid: params.host.uid,
@@ -118,8 +120,8 @@ export function createInitialTriviaMatch(params: {
     pendingCrownPick: false,
     winnerUid: null,
     lastEventText: oppState
-      ? `¡Comienza la partida! Turno de ${hostState.name}.`
-      : `Sala ${params.roomCode} creada. Esperando oponente...`,
+      ? (isEn ? `Match started! ${hostState.name}’s turn.` : `¡Comienza la partida! Turno de ${hostState.name}.`)
+      : (isEn ? `Room ${params.roomCode} created. Waiting for opponent...` : `Sala ${params.roomCode} creada. Esperando oponente...`),
     usedQuestionIds: [],
     createdAt: now,
     updatedAt: now,
@@ -142,8 +144,10 @@ export function applyTriviaAnswer(
     isCrownChallenge: boolean;
     challengeSubject: SubjectId;
     questionId?: string;
+    lang?: 'es' | 'en';
   }
 ): TriviaAnswerOutcome {
+  const isEn = params.lang === 'en';
   if (match.status !== 'active') {
     return {
       nextMatch: match,
@@ -197,18 +201,26 @@ export function applyTriviaAnswer(
       if (updatedPlayer.characters.length >= match.targetCharacters) {
         nextStatus = 'finished';
         winnerUid = updatedPlayer.uid;
-        lastEventText = `¡${updatedPlayer.name} ha ganado la partida con ${updatedPlayer.characters.length} personajes!`;
+        lastEventText = isEn
+          ? `${updatedPlayer.name} won the match with ${updatedPlayer.characters.length} characters!`
+          : `¡${updatedPlayer.name} ha ganado la partida con ${updatedPlayer.characters.length} personajes!`;
       } else {
-        lastEventText = `¡${updatedPlayer.name} consiguió un nuevo personaje y conserva el turno!`;
+        lastEventText = isEn
+          ? `${updatedPlayer.name} unlocked a new character and keeps their turn!`
+          : `¡${updatedPlayer.name} consiguió un nuevo personaje y conserva el turno!`;
       }
     } else {
       nextStreak = match.currentStreak + 1;
       if (nextStreak >= 3) {
         nextPendingCrown = true;
         triggeredCrownPick = true;
-        lastEventText = `¡Racha de 3/3! ${updatedPlayer.name} puede elegir un personaje para desbloquear.`;
+        lastEventText = isEn
+          ? `3/3 streak! ${updatedPlayer.name} can choose a character to unlock.`
+          : `¡Racha de 3/3! ${updatedPlayer.name} puede elegir un personaje para desbloquear.`;
       } else {
-        lastEventText = `¡Respuesta correcta! ${updatedPlayer.name} lleva ${nextStreak}/3 en racha.`;
+        lastEventText = isEn
+          ? `Correct! ${updatedPlayer.name} is on a ${nextStreak}/3 streak.`
+          : `¡Respuesta correcta! ${updatedPlayer.name} lleva ${nextStreak}/3 en racha.`;
       }
     }
   } else {
@@ -217,9 +229,13 @@ export function applyTriviaAnswer(
     turnPassed = true;
     if (opponent) {
       nextTurnUid = opponent.uid;
-      lastEventText = `${updatedPlayer.name} falló. Ahora es el turno de ${opponent.name}.`;
+      lastEventText = isEn
+        ? `${updatedPlayer.name} missed. Now it is ${opponent.name}’s turn.`
+        : `${updatedPlayer.name} falló. Ahora es el turno de ${opponent.name}.`;
     } else {
-      lastEventText = `${updatedPlayer.name} falló y la racha volvió a 0.`;
+      lastEventText = isEn
+        ? `${updatedPlayer.name} missed and the streak reset to 0.`
+        : `${updatedPlayer.name} falló y la racha volvió a 0.`;
     }
   }
 
@@ -258,8 +274,10 @@ export function applyTriviaAnswer(
  */
 export function simulateBotTurn(
   match: TriviaMatchState,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  lang: 'es' | 'en' = 'es'
 ): { nextMatch: TriviaMatchState; summary: string } {
+  const isEn = lang === 'en';
   const bot = match.players[1];
   if (!bot || !bot.isBot || match.status !== 'active' || match.currentTurnUid !== bot.uid) {
     return { nextMatch: match, summary: '' };
@@ -297,6 +315,7 @@ export function simulateBotTurn(
       isCorrect,
       isCrownChallenge: crownAttempt,
       challengeSubject: subject,
+      lang,
     });
     current = outcome.nextMatch;
     if (isCorrect) botCorrectInTurn += 1;
@@ -305,10 +324,16 @@ export function simulateBotTurn(
 
   const summary =
     current.status === 'finished'
-      ? `${bot.name} acertó ${botCorrectInTurn} pregunta(s) y ganó la partida.`
+      ? (isEn
+          ? `${bot.name} answered ${botCorrectInTurn} question(s) correctly and won the match.`
+          : `${bot.name} acertó ${botCorrectInTurn} pregunta(s) y ganó la partida.`)
       : botCharactersEarned.length > 0
-      ? `${bot.name} acertó ${botCorrectInTurn} y ganó ${botCharactersEarned.length} personaje(s). ¡Es tu turno!`
-      : `${bot.name} acertó ${botCorrectInTurn} antes de fallar. ¡Es tu turno!`;
+      ? (isEn
+          ? `${bot.name} got ${botCorrectInTurn} right and earned ${botCharactersEarned.length} character(s). Your turn!`
+          : `${bot.name} acertó ${botCorrectInTurn} y ganó ${botCharactersEarned.length} personaje(s). ¡Es tu turno!`)
+      : (isEn
+          ? `${bot.name} got ${botCorrectInTurn} right before missing. Your turn!`
+          : `${bot.name} acertó ${botCorrectInTurn} antes de fallar. ¡Es tu turno!`);
 
   return {
     nextMatch: {

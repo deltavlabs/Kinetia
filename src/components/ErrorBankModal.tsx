@@ -32,7 +32,7 @@ export const ErrorBankModal: React.FC<ErrorBankModalProps> = ({
   onResolveQuestion,
   onPlaySfx,
 }) => {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [cursorIndex, setCursorIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [justSolved, setJustSolved] = useState<FailedQuestionItem | null>(null);
@@ -95,7 +95,7 @@ export const ErrorBankModal: React.FC<ErrorBankModalProps> = ({
     if (source === 'quiz') return t('errorBank.source.quiz');
     if (source === 'trivia') return 'Kinetia Trivia';
     if (source === 'daily') return 'Kinetia Daily';
-    if (source === 'duel') return 'Duelo 1v1';
+    if (source === 'duel') return lang === 'en' ? '1v1 Duel' : 'Duelo 1v1';
     return t('errorBank.source.blitz');
   };
 

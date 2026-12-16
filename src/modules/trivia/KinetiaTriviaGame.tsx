@@ -162,7 +162,7 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
     if (!initialRoomCode) return;
     let active = true;
     (async () => {
-      const res = await joinOnlineMatchByCode(initialRoomCode, userIdentity);
+      const res = await joinOnlineMatchByCode(initialRoomCode, userIdentity, lang);
       if (active && res.ok) {
         setActiveMatch(res.match);
       } else if (active && !res.ok) {
@@ -172,7 +172,7 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
     return () => {
       active = false;
     };
-  }, [initialRoomCode, userIdentity]);
+  }, [initialRoomCode, userIdentity, lang]);
 
   // Live onSnapshot subscription for currently open online match
   useEffect(() => {
@@ -193,7 +193,7 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
       !activeQuestion
     ) {
       botTimerRef.current = window.setTimeout(() => {
-        const { nextMatch } = simulateBotTurn(activeMatch);
+        const { nextMatch } = simulateBotTurn(activeMatch, Math.random, lang);
         setActiveMatch(nextMatch);
         void persistTriviaMatch(nextMatch);
       }, 950);
@@ -201,7 +201,7 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
     return () => {
       if (botTimerRef.current) window.clearTimeout(botTimerRef.current);
     };
-  }, [activeMatch, activeQuestion]);
+  }, [activeMatch, activeQuestion, lang]);
 
   // 20s question countdown timer
   useEffect(() => {
@@ -257,6 +257,7 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
       name: userIdentity.name,
       mode,
       levelId: stage,
+      lang,
     });
     setActiveMatch(match);
   };
@@ -269,6 +270,7 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
       name: userIdentity.name,
       mode,
       levelId: stage,
+      lang,
     });
     setLobbyBusy(false);
     setActiveMatch(res.match);
@@ -282,6 +284,7 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
       name: userIdentity.name,
       mode,
       levelId: stage,
+      lang,
     });
     setLobbyBusy(false);
     setActiveMatch(res.match);
@@ -291,7 +294,7 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
     e.preventDefault();
     setLobbyError(null);
     setLobbyBusy(true);
-    const res = await joinOnlineMatchByCode(joinCodeInput, userIdentity);
+    const res = await joinOnlineMatchByCode(joinCodeInput, userIdentity, lang);
     setLobbyBusy(false);
     if (!res.ok) {
       setLobbyError(res.error);
@@ -370,6 +373,7 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
       isCrownChallenge: activeQuestion.isCrownChallenge,
       challengeSubject: activeQuestion.challengeSubject,
       questionId: activeQuestion.item.id,
+      lang,
     });
 
     setAnswerFeedback({

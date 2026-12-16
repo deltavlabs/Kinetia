@@ -201,13 +201,16 @@ export function GlobalSearchModal({
         <div className="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-3">
             <span>
-              <kbd className="font-mono px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">↑↓</kbd> Navegar
+              <kbd className="font-mono px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">↑↓</kbd>{' '}
+              {lang === 'en' ? 'Navigate' : 'Navegar'}
             </span>
             <span>
-              <kbd className="font-mono px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">Enter</kbd> Abrir
+              <kbd className="font-mono px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">Enter</kbd>{' '}
+              {lang === 'en' ? 'Open' : 'Abrir'}
             </span>
             <span>
-              <kbd className="font-mono px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">Esc</kbd> Cerrar
+              <kbd className="font-mono px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">Esc</kbd>{' '}
+              {lang === 'en' ? 'Close' : 'Cerrar'}
             </span>
           </div>
           <span className="font-mono font-bold text-sky-600 dark:text-sky-400">Kinetia Command</span>

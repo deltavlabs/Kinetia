@@ -10,7 +10,7 @@ import type { Difficulty } from '../../types';
 import { LevelSelector } from '../../components/LevelSelector';
 import { FormulaToggle } from '../../components/FormulaToggle';
 import { FeedbackBanner } from '../../components/FeedbackBanner';
-import { ContentFallbackNotice, useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface BalanceLabProps {
   theme: 'light' | 'dark';
@@ -25,7 +25,8 @@ export function BalanceLab({
   onCompleteLevel,
   onBack,
 }: BalanceLabProps) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const isEn = lang === 'en';
   const [levelIdx, setLevelIdx] = useState(0);
   const level = BALANCE_LEVELS[levelIdx];
 
@@ -123,8 +124,8 @@ export function BalanceLab({
     angularVel: 0,
   });
 
-  const drawRef = useRef({ theme, allWeights, evaluation, level });
-  drawRef.current = { theme, allWeights, evaluation, level };
+  const drawRef = useRef({ theme, allWeights, evaluation, level, isEn });
+  drawRef.current = { theme, allWeights, evaluation, level, isEn };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -158,7 +159,7 @@ export function BalanceLab({
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      const { theme: curTheme, allWeights: weights, evaluation: ev } = drawRef.current;
+      const { theme: curTheme, allWeights: weights, evaluation: ev, isEn: drawEn } = drawRef.current;
       const isDark = curTheme === 'dark';
 
       // Spring-damper toward target angle
@@ -308,8 +309,8 @@ export function BalanceLab({
       ctx.textAlign = 'center';
       ctx.fillText(
         ev.isBalanced
-          ? 'EQUILIBRIO ESTÁTICO · INCLINACIÓN 0.0°'
-          : `INCLINACIÓN: ${phys.angleDeg > 0 ? '+' : ''}${phys.angleDeg.toFixed(1)}°`,
+          ? (drawEn ? 'STATIC EQUILIBRIUM · TILT 0.0°' : 'EQUILIBRIO ESTÁTICO · INCLINACIÓN 0.0°')
+          : `${drawEn ? 'TILT' : 'INCLINACIÓN'}: ${phys.angleDeg > 0 ? '+' : ''}${phys.angleDeg.toFixed(1)}°`,
         pivotX,
         26
       );
@@ -356,10 +357,9 @@ export function BalanceLab({
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               {t('arcade.sim.balance.title')}
             </h1>
-            <ContentFallbackNotice />
           </div>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            {t('common.level')} {level.number} / 3 · {level.title}
+            {t('common.level')} {level.number} / 3 · {isEn ? level.titleEn : level.title}
           </p>
         </div>
 
@@ -387,7 +387,9 @@ export function BalanceLab({
             {/* Interactive Slot Picker Bar (tactile + keyboard accessible) */}
             <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/90">
               <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">
-                Toca una marca de la viga (o haz clic arriba) para colocar o retirar el peso seleccionado:
+                {isEn
+                  ? 'Tap a beam mark (or click directly on the beam above) to place or remove the selected weight:'
+                  : 'Toca una marca de la viga (o haz clic arriba) para colocar o retirar el peso seleccionado:'}
               </p>
               <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
                 {BEAM_SLOTS.map((slot) => {
@@ -401,10 +403,16 @@ export function BalanceLab({
                       onClick={() => handleSlotClick(slot)}
                       aria-label={
                         fixed
-                          ? `Posición ${slot} metros ocupada por peso fijo de ${fixed.mass} kilos`
+                          ? (isEn
+                              ? `Position ${slot} meters occupied by fixed ${fixed.mass} kg weight`
+                              : `Posición ${slot} metros ocupada por peso fijo de ${fixed.mass} kilos`)
                           : placed
-                          ? `Retirar peso de ${placed.mass} kilos en ${slot} metros`
-                          : `Colocar peso en ${slot} metros`
+                          ? (isEn
+                              ? `Remove ${placed.mass} kg weight at ${slot} meters`
+                              : `Retirar peso de ${placed.mass} kilos en ${slot} metros`)
+                          : (isEn
+                              ? `Place weight at ${slot} meters`
+                              : `Colocar peso en ${slot} metros`)
                       }
                       className={`py-2 px-1 rounded-xl border text-xs font-mono font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
                         fixed
@@ -427,19 +435,19 @@ export function BalanceLab({
             {/* Live Torque Readouts */}
             <div className="grid grid-cols-3 gap-3 px-4 py-3 border-t border-slate-200 dark:border-slate-800 text-xs">
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Momento izquierdo</p>
+                <p className="text-slate-500 dark:text-slate-400">{isEn ? 'Left torque' : 'Momento izquierdo'}</p>
                 <p className="font-mono tabular-nums font-bold text-sky-700 dark:text-sky-400 text-sm">
                   {evaluation.leftTorqueKgM} kg·m
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Momento derecho</p>
+                <p className="text-slate-500 dark:text-slate-400">{isEn ? 'Right torque' : 'Momento derecho'}</p>
                 <p className="font-mono tabular-nums font-bold text-rose-700 dark:text-rose-400 text-sm">
                   {evaluation.rightTorqueKgM} kg·m
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Momento neto (ΣM)</p>
+                <p className="text-slate-500 dark:text-slate-400">{isEn ? 'Net torque (ΣM)' : 'Momento neto (ΣM)'}</p>
                 <p
                   className={`font-mono tabular-nums font-bold text-sm ${
                     evaluation.isBalanced
@@ -458,14 +466,24 @@ export function BalanceLab({
             tone={evaluation.isBalanced ? 'success' : 'info'}
             title={
               evaluation.isBalanced
-                ? '¡Equilibrio estático alcanzado (ΣM = 0)!'
+                ? (isEn ? 'Static equilibrium reached (ΣM = 0)!' : '¡Equilibrio estático alcanzado (ΣM = 0)!')
                 : evaluation.netTorqueKgM === 0 && placedWeights.length < level.minPlacedToWin
-                ? `Coloca al menos ${level.minPlacedToWin} pesos de tu bandeja`
+                ? (isEn
+                    ? `Place at least ${level.minPlacedToWin} weights from your tray`
+                    : `Coloca al menos ${level.minPlacedToWin} pesos de tu bandeja`)
                 : evaluation.netTorqueKgM < 0
-                ? `La viga cae hacia la izquierda (faltan ${Math.abs(evaluation.netTorqueKgM)} kg·m a la derecha)`
-                : `La viga cae hacia la derecha (sobran ${evaluation.netTorqueKgM} kg·m a la derecha)`
+                ? (isEn
+                    ? `Beam tilts left (${Math.abs(evaluation.netTorqueKgM)} kg·m needed on the right)`
+                    : `La viga cae hacia la izquierda (faltan ${Math.abs(evaluation.netTorqueKgM)} kg·m a la derecha)`)
+                : (isEn
+                    ? `Beam tilts right (${evaluation.netTorqueKgM} kg·m excess on the right)`
+                    : `La viga cae hacia la derecha (sobran ${evaluation.netTorqueKgM} kg·m a la derecha)`)
             }
-            explanation={evaluation.isBalanced ? level.successExplanation : level.hintExplanation}
+            explanation={
+              evaluation.isBalanced
+                ? (isEn ? level.successExplanationEn : level.successExplanation)
+                : (isEn ? level.hintExplanationEn : level.hintExplanation)
+            }
             xpAwarded={evaluation.isBalanced ? xpAwarded : null}
             nextLabel={
               evaluation.isBalanced && levelIdx < BALANCE_LEVELS.length - 1
@@ -483,9 +501,11 @@ export function BalanceLab({
         {/* Right Controls Deck: Weights Tray */}
         <div className="lg:col-span-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5 shadow-xs">
           <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">Desafío estructural</h2>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              {isEn ? 'Structural Challenge' : 'Desafío estructural'}
+            </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              {level.brief}
+              {isEn ? level.briefEn : level.brief}
             </p>
           </div>
 
@@ -493,10 +513,10 @@ export function BalanceLab({
             <div className="flex items-center justify-between mb-2">
               <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-800 dark:text-slate-200">
                 <Scale className="w-4 h-4 text-rose-600 dark:text-rose-400" aria-hidden="true" />
-                Bandeja de pesos disponibles
+                {isEn ? 'Available weights tray' : 'Bandeja de pesos disponibles'}
               </span>
               <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                {placedWeights.length}/{level.trayWeights.length} usados
+                {placedWeights.length}/{level.trayWeights.length} {isEn ? 'used' : 'usados'}
               </span>
             </div>
 
@@ -522,7 +542,11 @@ export function BalanceLab({
                       {tw.mass} kg
                     </div>
                     <div className="text-xs opacity-80">
-                      {isUsed ? 'Colocado en viga' : isSelected ? 'Seleccionado' : 'Elegir peso'}
+                      {isUsed
+                        ? (isEn ? 'Placed on beam' : 'Colocado en viga')
+                        : isSelected
+                        ? (isEn ? 'Selected' : 'Seleccionado')
+                        : (isEn ? 'Select weight' : 'Elegir peso')}
                     </div>
                   </button>
                 );
@@ -533,8 +557,12 @@ export function BalanceLab({
           <div className="flex items-center justify-between pt-1">
             <span className="text-xs text-slate-500 dark:text-slate-400">
               {level.minPlacedToWin > 1
-                ? `Mínimo ${level.minPlacedToWin} pesos colocados`
-                : 'Haz clic en un peso puesto para retirarlo'}
+                ? (isEn
+                    ? `Minimum ${level.minPlacedToWin} weights placed`
+                    : `Mínimo ${level.minPlacedToWin} pesos colocados`)
+                : (isEn
+                    ? 'Click a placed weight to remove it'
+                    : 'Haz clic en un peso puesto para retirarlo')}
             </span>
             <button
               type="button"
@@ -546,7 +574,7 @@ export function BalanceLab({
             </button>
           </div>
 
-          <FormulaToggle formula={level.formulaHint} />
+          <FormulaToggle formula={isEn ? level.formulaHintEn : level.formulaHint} />
         </div>
       </div>
     </section>

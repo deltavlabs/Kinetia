@@ -21,7 +21,7 @@ import { QuizDiagram } from './QuizDiagram';
 import { FormulaToggle } from '../../components/FormulaToggle';
 import { FeedbackBanner } from '../../components/FeedbackBanner';
 import { MathText } from '../../components/MathText';
-import { ContentFallbackNotice, useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/LanguageContext';
 import type { NewFailedQuestionInput } from '../../services/failedQuestionsService';
 import type { SfxType } from '../../services/soundEngine';
 
@@ -44,7 +44,8 @@ export function QuizLab({
   onRecordFailedQuestion,
   onPlaySfx,
 }: QuizLabProps) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const isEn = lang === 'en';
   const todayIso = useMemo(() => getTodayIso(), []);
   const [seedSuffix, setSeedSuffix] = useState('');
   const questions = useMemo(
@@ -76,12 +77,12 @@ export function QuizLab({
         onRecordFailedQuestion?.({
           id: `quiz:${currentQuestion.id}`,
           source: 'quiz',
-          topic: currentQuestion.topic,
-          prompt: currentQuestion.prompt,
-          options: currentQuestion.options,
+          topic: isEn ? currentQuestion.topicEn : currentQuestion.topic,
+          prompt: isEn ? currentQuestion.promptEn : currentQuestion.prompt,
+          options: isEn ? currentQuestion.optionsEn : currentQuestion.options,
           correctIndex: currentQuestion.correctIndex,
-          explanation: currentQuestion.explanation,
-          formula: currentQuestion.formula,
+          explanation: isEn ? currentQuestion.explanationEn : currentQuestion.explanation,
+          formula: isEn ? currentQuestion.formulaEn : currentQuestion.formula,
         });
       }
       return;
@@ -90,7 +91,7 @@ export function QuizLab({
       setSecondsLeft((s) => Math.max(0, s - 1));
     }, 1000);
     return () => window.clearTimeout(id);
-  }, [phase, answered, secondsLeft, currentQuestion, onPlaySfx, onRecordFailedQuestion]);
+  }, [phase, answered, secondsLeft, currentQuestion, onPlaySfx, onRecordFailedQuestion, isEn]);
 
   const startQuiz = (practiceVariant = false) => {
     if (practiceVariant) {
@@ -120,12 +121,12 @@ export function QuizLab({
       onRecordFailedQuestion?.({
         id: `quiz:${currentQuestion.id}`,
         source: 'quiz',
-        topic: currentQuestion.topic,
-        prompt: currentQuestion.prompt,
-        options: currentQuestion.options,
+        topic: isEn ? currentQuestion.topicEn : currentQuestion.topic,
+        prompt: isEn ? currentQuestion.promptEn : currentQuestion.prompt,
+        options: isEn ? currentQuestion.optionsEn : currentQuestion.options,
         correctIndex: currentQuestion.correctIndex,
-        explanation: currentQuestion.explanation,
-        formula: currentQuestion.formula,
+        explanation: isEn ? currentQuestion.explanationEn : currentQuestion.explanation,
+        formula: isEn ? currentQuestion.formulaEn : currentQuestion.formula,
       });
     }
     const pts = calculateQuestionPoints(isCorrect, secondsLeft);
@@ -148,8 +149,8 @@ export function QuizLab({
   };
 
   const shareText = useMemo(
-    () => buildShareableSummary(todayIso, score, results),
-    [todayIso, score, results]
+    () => buildShareableSummary(todayIso, score, results, lang),
+    [todayIso, score, results, lang]
   );
 
   const handleCopyShare = async () => {
@@ -178,7 +179,6 @@ export function QuizLab({
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             {t('arcade.sim.quiz.title')}
           </h1>
-          <ContentFallbackNotice />
         </div>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
           {t('arcade.sim.quiz.desc')} · {t('arcade.bestScore', { score: bestScore })}
@@ -191,15 +191,18 @@ export function QuizLab({
             <div className="space-y-4">
               <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-indigo-700 dark:text-indigo-400">
                 <Zap className="w-4 h-4" aria-hidden="true" />
-                <span>Edición diaria · {todayIso}</span>
-                {dailyCompleted && <span>· Completado hoy</span>}
+                <span>{isEn ? 'Daily edition' : 'Edición diaria'} · {todayIso}</span>
+                {dailyCompleted && <span>· {isEn ? 'Completed today' : 'Completado hoy'}</span>}
               </div>
               <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-                Pon a prueba tu intuición de ingeniería en 2 minutos
+                {isEn
+                  ? 'Test your engineering intuition in 2 minutes'
+                  : 'Pon a prueba tu intuición de ingeniería en 2 minutos'}
               </h2>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Cada pregunta incluye un diagrama técnico y {QUESTION_SECONDS} segundos en el reloj.
-                Cuanto más rápido aciertes, mayor bonificación de velocidad obtendrás.
+                {isEn
+                  ? `Each question includes a technical diagram and ${QUESTION_SECONDS} seconds on the clock. The faster you answer correctly, the bigger your speed bonus.`
+                  : `Cada pregunta incluye un diagrama técnico y ${QUESTION_SECONDS} segundos en el reloj. Cuanto más rápido aciertes, mayor bonificación de velocidad obtendrás.`}
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
@@ -208,14 +211,18 @@ export function QuizLab({
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400 text-white dark:text-slate-950 font-bold text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                 >
                   <Zap className="w-4 h-4" aria-hidden="true" />
-                  <span>{dailyCompleted ? 'Repetir reto de hoy' : 'Empezar reto diario'}</span>
+                  <span>
+                    {dailyCompleted
+                      ? (isEn ? 'Replay today’s challenge' : 'Repetir reto de hoy')
+                      : (isEn ? 'Start daily challenge' : 'Empezar reto diario')}
+                  </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => startQuiz(true)}
                   className="inline-flex items-center gap-2 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm transition-colors"
                 >
-                  Práctica aleatoria
+                  {isEn ? 'Random practice' : 'Práctica aleatoria'}
                 </button>
               </div>
             </div>
@@ -230,7 +237,7 @@ export function QuizLab({
           {/* Top Question Progress & Timer */}
           <div className="flex items-center justify-between gap-4">
             <div className="text-xs sm:text-sm font-mono font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
-              Pregunta {currentIndex + 1}/{questions.length} · {currentQuestion.topic}
+              {isEn ? 'Question' : 'Pregunta'} {currentIndex + 1}/{questions.length} · {isEn ? currentQuestion.topicEn : currentQuestion.topic}
             </div>
             <div className="flex items-center gap-4 text-xs sm:text-sm font-mono font-bold tabular-nums">
               <span className="text-indigo-700 dark:text-indigo-400">{score} pts</span>
@@ -262,12 +269,12 @@ export function QuizLab({
 
           {/* Question Prompt */}
           <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
-            <MathText text={currentQuestion.prompt} />
+            <MathText text={isEn ? currentQuestion.promptEn : currentQuestion.prompt} />
           </h2>
 
           {/* Answer Options */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {currentQuestion.options.map((opt, idx) => {
+            {(isEn ? currentQuestion.optionsEn : currentQuestion.options).map((opt, idx) => {
               const isCorrect = idx === currentQuestion.correctIndex;
               const isSelected = idx === selectedOption;
 
@@ -310,15 +317,15 @@ export function QuizLab({
                 tone={selectedOption === currentQuestion.correctIndex ? 'success' : 'error'}
                 title={
                   selectedOption === currentQuestion.correctIndex
-                    ? '¡Respuesta correcta!'
+                    ? (isEn ? 'Correct answer!' : '¡Respuesta correcta!')
                     : timedOut
-                    ? 'Se acabó el tiempo'
-                    : 'No exactamente — fíjate en el principio físico'
+                    ? (isEn ? 'Time is up' : 'Se acabó el tiempo')
+                    : (isEn ? 'Not quite — check the physical principle' : 'No exactamente — fíjate en el principio físico')
                 }
-                explanation={currentQuestion.explanation}
+                explanation={isEn ? currentQuestion.explanationEn : currentQuestion.explanation}
               />
 
-              <FormulaToggle formula={currentQuestion.formula} />
+              <FormulaToggle formula={isEn ? currentQuestion.formulaEn : currentQuestion.formula} />
 
               <div className="flex justify-end pt-2">
                 <button
@@ -327,7 +334,9 @@ export function QuizLab({
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-950 font-bold text-sm transition-colors"
                 >
                   <span>
-                    {currentIndex + 1 < questions.length ? 'Siguiente pregunta' : 'Ver puntuación final'}
+                    {currentIndex + 1 < questions.length
+                      ? (isEn ? 'Next question' : 'Siguiente pregunta')
+                      : (isEn ? 'See final score' : 'Ver puntuación final')}
                   </span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -346,19 +355,21 @@ export function QuizLab({
               </div>
               <div>
                 <p className="text-xs font-mono font-semibold text-indigo-700 dark:text-indigo-400">
-                  Reto completado · {todayIso}
+                  {isEn ? 'Challenge completed' : 'Reto completado'} · {todayIso}
                 </p>
                 <h2 className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-slate-900 dark:text-white">
-                  {score} puntos
+                  {score} {isEn ? 'points' : 'puntos'}
                 </h2>
                 <p className="text-sm text-slate-600 dark:text-slate-400">
-                  {results.filter(Boolean).length} de {results.length} aciertos
-                  {xpAwarded ? ` · +${xpAwarded} XP ganados` : ''}
+                  {isEn
+                    ? `${results.filter(Boolean).length} of ${results.length} correct`
+                    : `${results.filter(Boolean).length} de ${results.length} aciertos`}
+                  {xpAwarded ? (isEn ? ` · +${xpAwarded} XP earned` : ` · +${xpAwarded} XP ganados`) : ''}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5" aria-label="Resumen visual de respuestas">
+            <div className="flex items-center gap-1.5" aria-label={isEn ? 'Visual summary of answers' : 'Resumen visual de respuestas'}>
               {results.map((ok, idx) => (
                 <span
                   key={idx}
@@ -385,7 +396,11 @@ export function QuizLab({
               className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400 text-white dark:text-slate-950 font-bold text-sm transition-colors"
             >
               {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-              <span>{copied ? '¡Resultado copiado!' : 'Copiar resultado compartible'}</span>
+              <span>
+                {copied
+                  ? (isEn ? 'Result copied!' : '¡Resultado copiado!')
+                  : (isEn ? 'Copy shareable result' : 'Copiar resultado compartible')}
+              </span>
             </button>
 
             <button
@@ -394,7 +409,7 @@ export function QuizLab({
               className="inline-flex items-center gap-2 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm transition-colors"
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
-              <span>Jugar otra ronda</span>
+              <span>{isEn ? 'Play another round' : 'Jugar otra ronda'}</span>
             </button>
           </div>
         </div>

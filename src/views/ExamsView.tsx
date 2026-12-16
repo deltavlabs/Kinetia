@@ -21,11 +21,11 @@ import {
   Award,
 } from 'lucide-react';
 import type { AcademicLevelId, SubjectId } from '../types';
-import { ContentFallbackNotice, useLanguage } from '../context/LanguageContext';
+import { useLanguage } from '../context/LanguageContext';
 import type { TranslationKey } from '../locales/translations';
 import {
-  OFFICIAL_EXAMS,
-  OFFICIAL_EXAM_REPOSITORIES,
+  getOfficialExams,
+  getOfficialExamRepositories,
   filterExams,
   getExamFilterOptions,
   type ExamStageId,
@@ -63,16 +63,16 @@ interface ExamsViewProps {
   onRecordFailedQuestion?: (item: NewFailedQuestionInput) => void;
 }
 
-const SUBJECT_FILTER_OPTIONS: { id: SubjectId | 'all'; label: string }[] = [
-  { id: 'all', label: 'Todas las asignaturas' },
-  { id: 'matematicas', label: 'Matemáticas' },
-  { id: 'fisica', label: 'Física' },
-  { id: 'quimica', label: 'Química' },
-  { id: 'ingenieria', label: 'Ingeniería / Tecnología' },
-  { id: 'computer_science', label: 'Programación y Lógica' },
-  { id: 'electronics', label: 'Tecnología y Electrónica' },
-  { id: 'aerospace', label: 'Astronomía y Aeroespacial' },
-  { id: 'data_science', label: 'Estadística y Datos' },
+const SUBJECT_FILTER_IDS: (SubjectId | 'all')[] = [
+  'all',
+  'matematicas',
+  'fisica',
+  'quimica',
+  'ingenieria',
+  'computer_science',
+  'electronics',
+  'aerospace',
+  'data_science',
 ];
 
 const GRADE_STEPS = [
@@ -103,7 +103,10 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
   onRecordFailedQuestion,
 }) => {
   const { lang, t, subjectName } = useLanguage();
+  const isEn = lang === 'en';
   const stageLabel = (st: ExamStageId) => t(`exams.stage.${st}` as TranslationKey);
+  const localizedExams = useMemo(() => getOfficialExams(lang), [lang]);
+  const localizedRepos = useMemo(() => getOfficialExamRepositories(lang), [lang]);
 
   // Filters
   const defaultStage: ExamStageId | 'all' =
@@ -191,8 +194,8 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
   }, [initialExamId, onClearInitialExam]);
 
   const activeExam: OfficialExam | null = useMemo(
-    () => OFFICIAL_EXAMS.find((e) => e.id === activeExamId) ?? null,
-    [activeExamId]
+    () => localizedExams.find((e) => e.id === activeExamId) ?? null,
+    [activeExamId, localizedExams]
   );
 
   // Reset solver UI when switching exam
@@ -230,10 +233,10 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
     return () => window.clearInterval(timer);
   }, [simulacroPhase, isPaused, secondsLeft]);
 
-  const filterOptions = useMemo(() => getExamFilterOptions(OFFICIAL_EXAMS), []);
+  const filterOptions = useMemo(() => getExamFilterOptions(localizedExams), [localizedExams]);
 
   const filteredExams = useMemo(() => {
-    const base = filterExams(OFFICIAL_EXAMS, {
+    const base = filterExams(localizedExams, {
       stage: stageFilter,
       subjectId: subjectFilter,
       year: yearFilter,
@@ -242,7 +245,7 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
     });
     if (!onlyFavorites) return base;
     return base.filter((e) => Boolean(studyTools.favorites[makeStudyItemKey('exam', e.id)]));
-  }, [stageFilter, subjectFilter, yearFilter, institutionFilter, query, onlyFavorites, studyTools.favorites]);
+  }, [localizedExams, stageFilter, subjectFilter, yearFilter, institutionFilter, query, onlyFavorites, studyTools.favorites]);
 
   const triggerPrint = (mode: 'statement' | 'solutions') => {
     setPrintMode(mode);
@@ -284,7 +287,7 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
     const isFav = Boolean(studyTools.favorites[favKey]);
     const savedNote = studyTools.notes[favKey]?.content ?? '';
     const allSolutionsVisible = activeExam.exercises.every((ex) => openSolutions[ex.id]);
-    const simulacroResult = computeSimulacroScore(activeExam.exercises, selfGrades);
+    const simulacroResult = computeSimulacroScore(activeExam.exercises, selfGrades, lang);
     const totalPoints = activeExam.exercises.reduce((s, e) => s + e.points, 0);
 
     return (
@@ -567,7 +570,6 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
                   {stageLabel(activeExam.stage)} · {subjectName(activeExam.subjectId)} · {activeExam.year} ·{' '}
                   {activeExam.callLabel}
                 </p>
-                <ContentFallbackNotice className="no-print" />
               </div>
               <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">
                 {activeExam.title}
@@ -865,7 +867,6 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
             <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
               {t('exams.title')}
             </h1>
-            <ContentFallbackNotice />
           </div>
           <p className="text-slate-600 dark:text-slate-400 mt-2 max-w-2xl text-sm sm:text-base">
             {t('exams.subtitle')}
@@ -889,7 +890,7 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
             className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold px-3.5 py-2 transition-colors cursor-pointer"
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
-            Test rápido 5 preguntas (8 materias)
+            {isEn ? 'Quick 5-question test (8 subjects)' : 'Test rápido 5 preguntas (8 materias)'}
           </button>
           <button
             type="button"
@@ -902,7 +903,7 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
         </div>
       </div>
 
-      {/* Quick MCQ Practice Test Panel (all 8 subjects -> records mistakes into Mis Fallos) */}
+      {/* Quick MCQ Practice Test Panel (all 8 subjects -> records mistakes into Error Bank) */}
       {practiceTest && (
         <section
           data-testid="exams-practice-mcq-panel"
@@ -911,10 +912,17 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
             <div>
               <p className="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-                Simulacro Tipo Test · {practiceTest.subjectId === 'all' ? 'Mix 8 asignaturas' : subjectName(practiceTest.subjectId)}
+                {isEn ? 'Multiple-Choice Mock' : 'Simulacro Tipo Test'} ·{' '}
+                {practiceTest.subjectId === 'all'
+                  ? isEn
+                    ? 'All 8 subjects mix'
+                    : 'Mix 8 asignaturas'
+                  : subjectName(practiceTest.subjectId)}
               </p>
               <h2 className="text-lg font-black text-slate-900 dark:text-white">
-                5 preguntas auto-corregibles (los fallos se guardan en Mis Fallos)
+                {isEn
+                  ? '5 auto-graded questions (mistakes are saved in My Mistakes)'
+                  : '5 preguntas auto-corregibles (los fallos se guardan en Mis Fallos)'}
               </h2>
             </div>
             <button
@@ -1092,9 +1100,9 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
             onChange={(e) => setSubjectFilter(e.target.value as SubjectId | 'all')}
             className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
-            {SUBJECT_FILTER_OPTIONS.map((opt) => (
-              <option key={opt.id} value={opt.id}>
-                {opt.id === 'all' ? t('exams.allSubjects') : subjectName(opt.id)}
+            {SUBJECT_FILTER_IDS.map((subjectId) => (
+              <option key={subjectId} value={subjectId}>
+                {subjectId === 'all' ? t('exams.allSubjects') : subjectName(subjectId)}
               </option>
             ))}
           </select>
@@ -1108,7 +1116,7 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
           >
             <option value="all">{t('exams.allInstitutions')}</option>
             {filterOptions.institutions.map((inst) => {
-              const sample = OFFICIAL_EXAMS.find((e) => e.institutionShort === inst);
+              const sample = localizedExams.find((e) => e.institutionShort === inst);
               const label =
                 sample && sample.institution !== inst
                   ? `${inst} — ${sample.institution.replace(/\s*\([^)]*\)\s*/g, '').trim()}`
@@ -1143,7 +1151,7 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
       {/* Results Count */}
       <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
         <span>
-          {t('exams.showingCount', { shown: filteredExams.length, total: OFFICIAL_EXAMS.length })}
+          {t('exams.showingCount', { shown: filteredExams.length, total: localizedExams.length })}
         </span>
       </div>
 
@@ -1270,7 +1278,7 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {OFFICIAL_EXAM_REPOSITORIES.map((repo) => (
+          {localizedRepos.map((repo) => (
             <a
               key={repo.id}
               href={repo.url}

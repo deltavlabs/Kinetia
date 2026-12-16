@@ -1,16 +1,20 @@
 import type { QuizDiagramId } from '../../engine/quiz';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface QuizDiagramProps {
   id: QuizDiagramId;
 }
 
 export function QuizDiagram({ id }: QuizDiagramProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
+
   return (
     <div className="w-full rounded-xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 p-3 sm:p-4 flex items-center justify-center">
       <svg
         viewBox="0 0 360 160"
         role="img"
-        aria-label={`Diagrama ilustrativo de la pregunta ${id}`}
+        aria-label={isEn ? `Illustrative diagram for question ${id}` : `Diagrama ilustrativo de la pregunta ${id}`}
         className="w-full max-w-[360px] h-36 sm:h-40 text-slate-800 dark:text-slate-100"
       >
         {id === 'projectile_apex' && (
@@ -30,7 +34,7 @@ export function QuizDiagram({ id }: QuizDiagramProps) {
               vₓ ?
             </text>
             <text x="158" y="34" fontSize="12" fontFamily="IBM Plex Mono, monospace" fill="currentColor" fontWeight="600">
-              Cima (h máx)
+              {isEn ? 'Apex (h max)' : 'Cima (h máx)'}
             </text>
           </>
         )}
@@ -61,7 +65,7 @@ export function QuizDiagram({ id }: QuizDiagramProps) {
               <line x1="-18" y1="16" x2="-4" y2="16" stroke="#EF4444" strokeWidth="3" />
               <polygon points="0,16 -8,11 -8,21" fill="#EF4444" />
               <text x="42" y="106" textAnchor="middle" fontSize="11" fontFamily="IBM Plex Mono, monospace" fill="#EF4444" fontWeight="600">
-                Se deforma
+                {isEn ? 'Deforms' : 'Se deforma'}
               </text>
             </g>
             {/* Triangle truss (rigid) */}
@@ -72,7 +76,7 @@ export function QuizDiagram({ id }: QuizDiagramProps) {
               <circle cx="65" cy="0" r="5" fill="#10B981" />
               <circle cx="130" cy="84" r="5" fill="#10B981" />
               <text x="65" y="106" textAnchor="middle" fontSize="11" fontFamily="IBM Plex Mono, monospace" fill="#10B981" fontWeight="600">
-                Celosía triangular
+                {isEn ? 'Triangular truss' : 'Celosía triangular'}
               </text>
             </g>
           </>
@@ -110,7 +114,7 @@ export function QuizDiagram({ id }: QuizDiagramProps) {
               strokeWidth="3"
             />
             <text x="26" y="24" fontSize="11" fontFamily="IBM Plex Mono, monospace" fill="#0284C7" fontWeight="700">
-              Onda A (2 ciclos)
+              {isEn ? 'Wave A (2 cycles)' : 'Onda A (2 ciclos)'}
             </text>
             <path
               d="M 24 115 Q 44 82 64 115 T 104 115 T 144 115 T 184 115 T 224 115 T 264 115 T 304 115 T 344 115"
@@ -119,7 +123,7 @@ export function QuizDiagram({ id }: QuizDiagramProps) {
               strokeWidth="3"
             />
             <text x="26" y="92" fontSize="11" fontFamily="IBM Plex Mono, monospace" fill="#10B981" fontWeight="700">
-              Onda B (4 ciclos)
+              {isEn ? 'Wave B (4 cycles)' : 'Onda B (4 ciclos)'}
             </text>
           </>
         )}
@@ -210,7 +214,7 @@ export function QuizDiagram({ id }: QuizDiagramProps) {
               h
             </text>
             <text x="168" y="152" textAnchor="middle" fontSize="11" fontFamily="IBM Plex Mono, monospace" fill="currentColor">
-              Rampa sin fricción
+              {isEn ? 'Frictionless ramp' : 'Rampa sin fricción'}
             </text>
           </>
         )}

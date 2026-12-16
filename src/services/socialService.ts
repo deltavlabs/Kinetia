@@ -31,16 +31,69 @@ export interface SocialState {
 export interface LeagueMeta {
   id: LeagueId;
   name: string;
+  nameEn: string;
   minXp: number;
   description: string;
+  descriptionEn: string;
 }
 
 export const LEAGUES: LeagueMeta[] = [
-  { id: 'bronce', name: 'Liga Bronce', minXp: 0, description: 'Primeros pasos en física e ingeniería' },
-  { id: 'plata', name: 'Liga Plata', minXp: 300, description: 'Constancia en teoría y simuladores' },
-  { id: 'oro', name: 'Liga Oro', minXp: 800, description: 'Dominio avanzado en varias ramas' },
-  { id: 'diamante', name: 'Liga Diamante', minXp: 1500, description: 'Élite STEM de Kinetia' },
+  {
+    id: 'bronce',
+    name: 'Liga Bronce',
+    nameEn: 'Bronze League',
+    minXp: 0,
+    description: 'Primeros pasos en física e ingeniería',
+    descriptionEn: 'First steps in physics and engineering',
+  },
+  {
+    id: 'plata',
+    name: 'Liga Plata',
+    nameEn: 'Silver League',
+    minXp: 300,
+    description: 'Constancia en teoría y simuladores',
+    descriptionEn: 'Consistency in theory and simulators',
+  },
+  {
+    id: 'oro',
+    name: 'Liga Oro',
+    nameEn: 'Gold League',
+    minXp: 800,
+    description: 'Dominio avanzado en varias ramas',
+    descriptionEn: 'Advanced mastery across multiple tracks',
+  },
+  {
+    id: 'diamante',
+    name: 'Liga Diamante',
+    nameEn: 'Diamond League',
+    minXp: 1500,
+    description: 'Élite STEM de Kinetia',
+    descriptionEn: 'Kinetia STEM elite',
+  },
 ];
+
+export function localizeSocialSubject(subject: string, lang: 'es' | 'en' = 'es'): string {
+  if (lang !== 'en') return subject;
+  switch (subject) {
+    case 'Física':
+      return 'Physics';
+    case 'Ingeniería':
+      return 'Engineering';
+    case 'Matemáticas':
+      return 'Mathematics';
+    case 'Química':
+      return 'Chemistry';
+    default:
+      return subject;
+  }
+}
+
+export function localizeRequestTime(createdAt: string, lang: 'es' | 'en' = 'es'): string {
+  if (lang !== 'en') return createdAt;
+  if (createdAt === 'Hace 2 h') return '2h ago';
+  if (createdAt === 'Ayer') return 'Yesterday';
+  return createdAt;
+}
 
 export function getLeagueForXp(xp: number): LeagueMeta {
   let current = LEAGUES[0];
@@ -188,14 +241,26 @@ export function declineFriendRequest(state: SocialState, requestId: string): Soc
 export function addFriendByQuery(
   state: SocialState,
   query: string,
-  currentUser: UserAccount
+  currentUser: UserAccount,
+  lang: 'es' | 'en' = 'es'
 ): { ok: true; state: SocialState; addedPlayer: PlayerProfile } | { ok: false; error: string } {
+  const isEn = lang === 'en';
   const q = query.trim().toLowerCase();
   if (!q) {
-    return { ok: false, error: 'Escribe un nombre de usuario o código KIN-XXXX.' };
+    return {
+      ok: false,
+      error: isEn
+        ? 'Enter a username or KIN-XXXX friend code.'
+        : 'Escribe un nombre de usuario o código KIN-XXXX.',
+    };
   }
   if (q === currentUser.username.toLowerCase() || q === currentUser.friendCode.toLowerCase()) {
-    return { ok: false, error: 'Ese es tu propio usuario o código de amigo.' };
+    return {
+      ok: false,
+      error: isEn
+        ? 'That is your own username or friend code.'
+        : 'Ese es tu propio usuario o código de amigo.',
+    };
   }
 
   const found = GLOBAL_PLAYERS_SEED.find(
@@ -208,12 +273,19 @@ export function addFriendByQuery(
   if (!found) {
     return {
       ok: false,
-      error: 'No encontramos ese usuario. Prueba con "diego_ohm", "clara_fourier" o un código KIN-XXXX.',
+      error: isEn
+        ? 'We could not find that user. Try "diego_ohm", "clara_fourier", or a KIN-XXXX code.'
+        : 'No encontramos ese usuario. Prueba con "diego_ohm", "clara_fourier" o un código KIN-XXXX.',
     };
   }
 
   if (state.friendIds.includes(found.id)) {
-    return { ok: false, error: `${found.displayName} ya está en tu lista de amigos.` };
+    return {
+      ok: false,
+      error: isEn
+        ? `${found.displayName} is already on your friends list.`
+        : `${found.displayName} ya está en tu lista de amigos.`,
+    };
   }
 
   return {

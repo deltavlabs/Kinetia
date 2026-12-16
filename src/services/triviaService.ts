@@ -51,7 +51,9 @@ export function createLocalBotMatch(params: {
   name: string;
   mode: TriviaMatchMode;
   levelId: AcademicLevelId;
+  lang?: 'es' | 'en';
 }): TriviaMatchState {
+  const isEn = params.lang === 'en';
   const roomCode = generateRoomCode();
   const match = createInitialTriviaMatch({
     id: `bot-${Date.now()}-${roomCode}`,
@@ -60,8 +62,9 @@ export function createLocalBotMatch(params: {
     mode: params.mode,
     levelId: params.levelId,
     host: { uid: params.uid, name: params.name },
-    opponent: { uid: 'kinetia-bot', name: 'Kinetia Bot IA', isBot: true },
+    opponent: { uid: 'kinetia-bot', name: isEn ? 'Kinetia AI Bot' : 'Kinetia Bot IA', isBot: true },
     isPublic: false,
+    lang: params.lang,
   });
   saveLocalTriviaMatch(match);
   return match;
@@ -85,6 +88,7 @@ export async function createFriendOnlineMatch(params: {
   name: string;
   mode: TriviaMatchMode;
   levelId: AcademicLevelId;
+  lang?: 'es' | 'en';
 }): Promise<{ match: TriviaMatchState; isCloud: boolean }> {
   const roomCode = generateRoomCode();
   const match = createInitialTriviaMatch({
@@ -96,6 +100,7 @@ export async function createFriendOnlineMatch(params: {
     host: { uid: params.uid, name: params.name },
     opponent: null,
     isPublic: false,
+    lang: params.lang,
   });
 
   const db = getFirebaseDb();
@@ -119,7 +124,9 @@ export async function findOrCreateRandomOnlineMatch(params: {
   name: string;
   mode: TriviaMatchMode;
   levelId: AcademicLevelId;
+  lang?: 'es' | 'en';
 }): Promise<{ match: TriviaMatchState; matchedImmediately: boolean; isCloud: boolean }> {
+  const isEn = params.lang === 'en';
   const db = getFirebaseDb();
   if (!db) {
     // Graceful fallback to Bot if Firebase unavailable
@@ -150,7 +157,9 @@ export async function findOrCreateRandomOnlineMatch(params: {
               answeredTotal: 0,
             },
           ],
-          lastEventText: `¡${params.name} se ha unido! Turno de ${candidate.players[0].name}.`,
+          lastEventText: isEn
+            ? `${params.name} joined! ${candidate.players[0].name}’s turn.`
+            : `¡${params.name} se ha unido! Turno de ${candidate.players[0].name}.`,
           updatedAt: new Date().toISOString(),
         };
         await setDoc(doc(db, COLLECTION_NAME, joined.id), toFirestoreDoc(joined), { merge: true });
@@ -170,6 +179,7 @@ export async function findOrCreateRandomOnlineMatch(params: {
       host: { uid: params.uid, name: params.name },
       opponent: null,
       isPublic: true,
+      lang: params.lang,
     });
     await setDoc(doc(db, COLLECTION_NAME, roomCode), toFirestoreDoc(created));
     saveLocalTriviaMatch(created);
@@ -182,21 +192,34 @@ export async function findOrCreateRandomOnlineMatch(params: {
 
 export async function joinOnlineMatchByCode(
   rawCode: string,
-  user: { uid: string; name: string }
+  user: { uid: string; name: string },
+  lang: 'es' | 'en' = 'es'
 ): Promise<{ ok: true; match: TriviaMatchState } | { ok: false; error: string }> {
+  const isEn = lang === 'en';
   const code = rawCode.trim().toUpperCase();
-  if (!code) return { ok: false, error: 'Introduce un código de sala válido (ej. KIN-4829).' };
+  if (!code) {
+    return {
+      ok: false,
+      error: isEn ? 'Enter a valid room code (e.g. KIN-4829).' : 'Introduce un código de sala válido (ej. KIN-4829).',
+    };
+  }
 
   const db = getFirebaseDb();
   if (!db) {
-    return { ok: false, error: 'Firestore no está disponible en este momento.' };
+    return {
+      ok: false,
+      error: isEn ? 'Firestore is currently unavailable.' : 'Firestore no está disponible en este momento.',
+    };
   }
 
   try {
     const ref = doc(db, COLLECTION_NAME, code);
     const snap = await getDoc(ref);
     if (!snap.exists()) {
-      return { ok: false, error: `No encontramos ninguna partida con el código ${code}.` };
+      return {
+        ok: false,
+        error: isEn ? `No match found with code ${code}.` : `No encontramos ninguna partida con el código ${code}.`,
+      };
     }
     const existing = snap.data() as TriviaMatchState;
 
@@ -207,7 +230,10 @@ export async function joinOnlineMatchByCode(
     }
 
     if (existing.status !== 'waiting' || existing.players[1] !== null) {
-      return { ok: false, error: 'Esta partida ya está llena o finalizada.' };
+      return {
+        ok: false,
+        error: isEn ? 'This match is already full or finished.' : 'Esta partida ya está llena o finalizada.',
+      };
     }
 
     const joined: TriviaMatchState = {
@@ -223,7 +249,9 @@ export async function joinOnlineMatchByCode(
           answeredTotal: 0,
         },
       ],
-      lastEventText: `¡${user.name} aceptó el reto! Empieza ${existing.players[0].name}.`,
+      lastEventText: isEn
+        ? `${user.name} accepted the challenge! ${existing.players[0].name} goes first.`
+        : `¡${user.name} aceptó el reto! Empieza ${existing.players[0].name}.`,
       updatedAt: new Date().toISOString(),
     };
     await setDoc(ref, toFirestoreDoc(joined), { merge: true });
@@ -232,7 +260,9 @@ export async function joinOnlineMatchByCode(
   } catch (err) {
     return {
       ok: false,
-      error: err instanceof Error ? err.message : 'Error al unirte a la sala en Cloud Firestore.',
+      error: err instanceof Error
+        ? err.message
+        : (isEn ? 'Failed to join the room in Cloud Firestore.' : 'Error al unirte a la sala en Cloud Firestore.'),
     };
   }
 }

@@ -53,6 +53,44 @@ const SUBJECT_LABELS_ES: Record<SubjectId, string> = {
   data_science: 'Estadística y Datos',
 };
 
+const SUBJECT_LABELS_EN: Record<SubjectId, string> = {
+  matematicas: 'Mathematics',
+  fisica: 'Physics',
+  quimica: 'Chemistry',
+  ingenieria: 'Engineering',
+  computer_science: 'Computer Science & Logic',
+  electronics: 'Electronics & Tech',
+  aerospace: 'Astronomy & Aerospace',
+  data_science: 'Data Science & Statistics',
+};
+
+export function getLocalizedCertificateTitle(
+  cert: Pick<IssuedCertificate, 'tier' | 'title' | 'academicLevel' | 'subjectId' | 'subjectTitle'>,
+  lang: 'es' | 'en' = 'es'
+): string {
+  const stageMeta = getAcademicLevelMeta(cert.academicLevel);
+  const stageLabel = lang === 'en' ? stageMeta.labelEn : stageMeta.label;
+  if (cert.tier === 'stage') {
+    return lang === 'en'
+      ? `Complete STEM Honors Diploma — ${stageLabel}`
+      : `Diploma Completo STEM — ${stageLabel}`;
+  }
+  if (cert.tier === 'subject' && cert.subjectId) {
+    const subjLabel = lang === 'en' ? SUBJECT_LABELS_EN[cert.subjectId] : SUBJECT_LABELS_ES[cert.subjectId];
+    return `${subjLabel} — ${stageLabel}`;
+  }
+  return cert.title;
+}
+
+export function getLocalizedCertificateSubjects(
+  cert: Pick<IssuedCertificate, 'academicLevel' | 'subjectsCompleted'>,
+  lang: 'es' | 'en' = 'es'
+): string[] | undefined {
+  if (!cert.subjectsCompleted || cert.subjectsCompleted.length === 0) return cert.subjectsCompleted;
+  if (lang !== 'en') return cert.subjectsCompleted;
+  return getCurriculumForLevel(cert.academicLevel, 'en').map((s) => s.title);
+}
+
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }

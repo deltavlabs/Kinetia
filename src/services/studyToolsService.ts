@@ -277,19 +277,21 @@ export interface SimulacroGradeResult {
 
 export function computeSimulacroScore(
   exercises: { id: string; points: number }[],
-  selfGrades: Record<string, number> // 0, 0.25, 0.5, 0.75, 1
+  selfGrades: Record<string, number>, // 0, 0.25, 0.5, 0.75, 1
+  lang: 'es' | 'en' = 'es'
 ): SimulacroGradeResult {
+  const isEn = lang === 'en';
   const maxScore = exercises.reduce((acc, ex) => acc + ex.points, 0) || 10;
   const rawScore = exercises.reduce((acc, ex) => {
     const ratio = Math.max(0, Math.min(1, selfGrades[ex.id] ?? 0));
     return acc + ex.points * ratio;
   }, 0);
   const normalizedOutOf10 = Math.round((rawScore / maxScore) * 100) / 10;
-  let gradeLabel = 'Necesita repaso';
-  if (normalizedOutOf10 >= 9) gradeLabel = 'Sobresaliente';
-  else if (normalizedOutOf10 >= 7) gradeLabel = 'Notable';
-  else if (normalizedOutOf10 >= 6) gradeLabel = 'Bien';
-  else if (normalizedOutOf10 >= 5) gradeLabel = 'Suficiente';
+  let gradeLabel = isEn ? 'Needs review' : 'Necesita repaso';
+  if (normalizedOutOf10 >= 9) gradeLabel = isEn ? 'Outstanding' : 'Sobresaliente';
+  else if (normalizedOutOf10 >= 7) gradeLabel = isEn ? 'Very Good' : 'Notable';
+  else if (normalizedOutOf10 >= 6) gradeLabel = isEn ? 'Good' : 'Bien';
+  else if (normalizedOutOf10 >= 5) gradeLabel = isEn ? 'Pass' : 'Suficiente';
 
   return {
     score: Math.round(rawScore * 100) / 100,

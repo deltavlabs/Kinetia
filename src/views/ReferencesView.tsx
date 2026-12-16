@@ -1,13 +1,14 @@
 import { ArrowLeft, BookOpenCheck, ExternalLink, GraduationCap, ShieldCheck } from 'lucide-react';
 import { ACADEMIC_REFERENCES } from '../data/references';
-import { ContentFallbackNotice, useLanguage } from '../context/LanguageContext';
+import { useLanguage } from '../context/LanguageContext';
 
 interface ReferencesViewProps {
   onBack: () => void;
 }
 
 export function ReferencesView({ onBack }: ReferencesViewProps) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const isEn = lang === 'en';
 
   return (
     <section className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
@@ -24,7 +25,6 @@ export function ReferencesView({ onBack }: ReferencesViewProps) {
         <div className="flex flex-wrap items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">
           <BookOpenCheck className="w-4 h-4" aria-hidden="true" />
           <span>{t('footer.colLegal')}</span>
-          <ContentFallbackNotice />
         </div>
 
         <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
@@ -47,7 +47,7 @@ export function ReferencesView({ onBack }: ReferencesViewProps) {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">
-                    {ref.program}
+                    {isEn ? (ref.programEn ?? ref.program) : ref.program}
                   </span>
                   <h2 className="mt-1 text-lg font-extrabold text-slate-900 dark:text-white leading-snug">
                     {ref.institution}
@@ -57,22 +57,23 @@ export function ReferencesView({ onBack }: ReferencesViewProps) {
               </div>
 
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {ref.description}
+                {isEn ? ref.descriptionEn : ref.description}
               </p>
 
               <div className="space-y-1.5 text-xs">
                 <p className="text-slate-700 dark:text-slate-200">
-                  <span className="font-bold">{t('references.areasLabel')}</span> {ref.areas.join(', ')}
+                  <span className="font-bold">{t('references.areasLabel')}</span>{' '}
+                  {(isEn ? ref.areasEn : ref.areas).join(', ')}
                 </p>
                 <p className="text-slate-500 dark:text-slate-400 font-mono">
-                  {t('references.licenseLabel')} {ref.licenseNote}
+                  {t('references.licenseLabel')} {isEn ? ref.licenseNoteEn : ref.licenseNote}
                 </p>
               </div>
             </div>
 
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
               <a
-                href={ref.url}
+                href={isEn ? (ref.urlEn ?? ref.url) : ref.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-sm font-bold text-sky-700 dark:text-sky-400 hover:underline"

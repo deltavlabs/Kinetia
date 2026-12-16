@@ -21,6 +21,20 @@ export interface DailyMissionsState {
   missions: DailyMission[];
 }
 
+export function getLocalizedMissionTitle(mission: Pick<DailyMission, 'kind' | 'title'>, lang: 'es' | 'en' = 'es'): string {
+  if (lang !== 'en') return mission.title;
+  switch (mission.kind) {
+    case 'theory_lesson':
+      return 'Complete 1 interactive theory lesson';
+    case 'minigame_xp':
+      return 'Earn 50 XP in labs or minigames';
+    case 'arcade_round':
+      return 'Play 1 round in the Arcade Zone or Quiz';
+    default:
+      return mission.title;
+  }
+}
+
 export function createDailyMissions(dateIso: string = getTodayIso()): DailyMissionsState {
   return {
     dateIso,

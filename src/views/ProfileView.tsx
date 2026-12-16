@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import {
   Award,
   BookMarked,
@@ -28,6 +28,7 @@ import { getLeagueForXp } from '../services/socialService';
 import type { DailyMissionsState } from '../services/missionsService';
 import type { StudyToolsState } from '../services/studyToolsService';
 import {
+  getLocalizedCertificateTitle,
   getStageCompletionStats,
   type IssuedCertificate,
 } from '../services/certificatesService';
@@ -104,8 +105,24 @@ export function ProfileView({
   const { lang, t, stageText, subjectName, leagueName, topicTitle } = useLanguage();
   const [confirmReset, setConfirmReset] = useState(false);
   const [shareCardOpen, setShareCardOpen] = useState(false);
-  const [editingName, setEditingName] = useState(account.displayName);
+  const [editingName, setEditingName] = useState(
+    account.isGuest && account.displayName === 'Explorador Invitado' && lang === 'en'
+      ? 'Guest Explorer'
+      : account.displayName
+  );
   const [savedNotice, setSavedNotice] = useState(false);
+
+  useEffect(() => {
+    const localized =
+      account.isGuest && account.displayName === 'Explorador Invitado' && lang === 'en'
+        ? 'Guest Explorer'
+        : account.displayName;
+    setEditingName((prev) =>
+      prev === 'Explorador Invitado' || prev === 'Guest Explorer' || prev === account.displayName
+        ? localized
+        : prev
+    );
+  }, [account.displayName, account.isGuest, lang]);
   const [backupFeedback, setBackupFeedback] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -135,7 +152,14 @@ export function ProfileView({
     }
   };
 
-  const rank = getRankInfo(progress.xp);
+  const isEn = lang === 'en';
+  const displayStudentName =
+    account.isGuest && account.displayName === 'Explorador Invitado' && isEn
+      ? 'Guest Explorer'
+      : account.displayName;
+  const displayUsername =
+    account.isGuest && account.username === 'invitado' && isEn ? 'guest' : account.username;
+  const rank = getRankInfo(progress.xp, lang);
   const league = getLeagueForXp(progress.xp);
   const unlockedSet = new Set(progress.unlockedBadges);
 
@@ -194,10 +218,10 @@ export function ProfileView({
                 {t('common.level')} {rank.level} · {leagueName(league.id)}
               </p>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                {account.displayName}
+                {displayStudentName}
               </h1>
               <p className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                @{account.username} · {t('social.yourCode')}: <strong>{account.friendCode}</strong>
+                @{displayUsername} · {t('social.yourCode')}: <strong>{account.friendCode}</strong>
               </p>
             </div>
           </div>
@@ -440,7 +464,7 @@ export function ProfileView({
               </div>
               {savedNotice && (
                 <p className="mt-1 text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
-                  Nombre actualizado.
+                  {isEn ? 'Name updated.' : 'Nombre actualizado.'}
                 </p>
               )}
             </div>
@@ -448,14 +472,14 @@ export function ProfileView({
 
           <div>
             <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">
-              Color del avatar
+              {isEn ? 'Avatar color' : 'Color del avatar'}
             </p>
             <div className="flex flex-wrap gap-2">
               {AVATAR_COLORS.map((c) => (
                 <button
                   key={c.id}
                   type="button"
-                  aria-label={`Elegir color ${c.label}`}
+                  aria-label={isEn ? `Choose color ${c.labelEn}` : `Elegir color ${c.label}`}
                   onClick={() => onUpdateProfile({ avatar: { ...account.avatar, color: c.id } })}
                   className={`w-8 h-8 rounded-full ${c.bg} transition-transform ${
                     account.avatar.color === c.id
@@ -469,14 +493,14 @@ export function ProfileView({
 
           <div>
             <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">
-              Emblema STEM
+              {isEn ? 'STEM emblem' : 'Emblema STEM'}
             </p>
             <div className="grid grid-cols-6 gap-2">
               {AVATAR_ICONS.map((ic) => (
                 <button
                   key={ic.id}
                   type="button"
-                  aria-label={`Elegir emblema ${ic.label}`}
+                  aria-label={isEn ? `Choose emblem ${ic.labelEn}` : `Elegir emblema ${ic.label}`}
                   onClick={() => onUpdateProfile({ avatar: { ...account.avatar, icon: ic.id } })}
                   className={`py-2.5 rounded-xl border grid place-items-center transition-colors ${
                     account.avatar.icon === ic.id
@@ -630,8 +654,13 @@ export function ProfileView({
                   onOpenCertificate({
                     id: found?.id,
                     tier: 'stage',
-                    studentName: account.displayName,
-                    title: found?.title ?? `Diploma Completo STEM — ${stageText(progress.academicLevel).label}`,
+                    studentName: displayStudentName,
+                    title:
+                      found
+                        ? getLocalizedCertificateTitle(found, lang)
+                        : isEn
+                        ? `Full STEM Diploma — ${stageText(progress.academicLevel).label}`
+                        : `Diploma Completo STEM — ${stageText(progress.academicLevel).label}`,
                     academicLevel: progress.academicLevel,
                     subjectsCompleted: stageStats.subjectStats.map((s) => subjectName(s.subjectId)),
                     completedDate: found?.issuedAt,
@@ -706,8 +735,9 @@ export function ProfileView({
                         onOpenCertificate({
                           id: earnedCert?.id,
                           tier: 'subject',
-                          studentName: account.displayName,
+                          studentName: displayStudentName,
                           title: `${subjectName(st.subjectId)} — ${stageText(progress.academicLevel).label}`,
+                          subjectId: st.subjectId,
                           subjectTitle: subjectName(st.subjectId),
                           academicLevel: progress.academicLevel,
                           completedDate: earnedCert?.issuedAt,
@@ -780,7 +810,7 @@ export function ProfileView({
                       {cert.isDemo ? ` · ${t('certs.demoTag')}` : ''}
                     </p>
                     <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                      {cert.title}
+                      {getLocalizedCertificateTitle(cert, lang)}
                     </p>
                   </div>
                   <button
@@ -790,7 +820,8 @@ export function ProfileView({
                         id: cert.id,
                         tier: cert.tier,
                         studentName: cert.studentName,
-                        title: cert.title,
+                        title: getLocalizedCertificateTitle(cert, lang),
+                        subjectId: cert.subjectId,
                         subjectTitle: cert.subjectTitle,
                         branchTitle: cert.branchTitle,
                         academicLevel: cert.academicLevel,
@@ -819,7 +850,7 @@ export function ProfileView({
               >
                 <div>
                   <p className="text-[11px] font-mono font-bold uppercase text-emerald-700 dark:text-emerald-400">
-                    {item.subjectTitle} · {item.level}
+                    {item.subjectTitle} · {stageText(item.level).shortLabel}
                   </p>
                   <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
                     {topicTitle(item.branchTitle).text}
@@ -830,7 +861,7 @@ export function ProfileView({
                   onClick={() =>
                     onOpenCertificate({
                       tier: 'branch',
-                      studentName: account.displayName,
+                      studentName: displayStudentName,
                       title: item.branchTitle,
                       branchTitle: item.branchTitle,
                       subjectTitle: item.subjectTitle,
@@ -1030,13 +1061,15 @@ export function ProfileView({
                   {unlocked && (
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                       <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      Lograda
+                      {isEn ? 'Earned' : 'Lograda'}
                     </span>
                   )}
                 </div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">{badge.title}</h3>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  {isEn ? badge.titleEn : badge.title}
+                </h3>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  {badge.description}
+                  {isEn ? badge.descriptionEn : badge.description}
                 </p>
               </div>
             );
@@ -1129,7 +1162,7 @@ export function ProfileView({
       <ProfileShareCardModal
         open={shareCardOpen}
         onClose={() => setShareCardOpen(false)}
-        displayName={account.displayName}
+        displayName={displayStudentName}
         levelNumber={rank.level}
         leagueName={leagueName(league.id)}
         totalXp={progress.xp}

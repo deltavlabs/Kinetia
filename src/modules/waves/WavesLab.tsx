@@ -10,7 +10,7 @@ import type { Difficulty } from '../../types';
 import { LevelSelector } from '../../components/LevelSelector';
 import { FormulaToggle } from '../../components/FormulaToggle';
 import { FeedbackBanner } from '../../components/FeedbackBanner';
-import { ContentFallbackNotice, useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface WavesLabProps {
   theme: 'light' | 'dark';
@@ -25,7 +25,8 @@ export function WavesLab({
   onCompleteLevel,
   onBack,
 }: WavesLabProps) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const isEn = lang === 'en';
   const [levelIdx, setLevelIdx] = useState(0);
   const level = WAVES_LEVELS[levelIdx];
 
@@ -63,8 +64,8 @@ export function WavesLab({
     setXpAwarded(null);
   };
 
-  const drawRef = useRef({ theme, level, params, evaluation });
-  drawRef.current = { theme, level, params, evaluation };
+  const drawRef = useRef({ theme, level, params, evaluation, isEn });
+  drawRef.current = { theme, level, params, evaluation, isEn };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -94,7 +95,7 @@ export function WavesLab({
     let rafId = 0;
 
     const render = (now: number) => {
-      const { theme: curTheme, level: lvl, params: curParams, evaluation: ev } = drawRef.current;
+      const { theme: curTheme, level: lvl, params: curParams, evaluation: ev, isEn: drawEn } = drawRef.current;
       const isDark = curTheme === 'dark';
 
       // Oscilloscope background
@@ -211,7 +212,7 @@ export function WavesLab({
         ctx.fillStyle = isDark ? '#94A3B8' : '#64748B';
         ctx.font = '600 10px "IBM Plex Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('VECTOR FASOR', cx, 26);
+        ctx.fillText(drawEn ? 'PHASOR VECTOR' : 'VECTOR FASOR', cx, 26);
         ctx.restore();
       }
 
@@ -282,12 +283,18 @@ export function WavesLab({
       ctx.font = '600 11px "IBM Plex Mono", monospace';
       ctx.textAlign = 'right';
       ctx.fillStyle = isDark ? '#38BDF8' : '#0284C7';
-      ctx.fillText(lvl.mode === 'cancel' ? '--- Onda de ruido' : '--- Objetivo', waveRight, 24);
+      ctx.fillText(
+        lvl.mode === 'cancel'
+          ? (drawEn ? '--- Noise wave' : '--- Onda de ruido')
+          : (drawEn ? '--- Target' : '--- Objetivo'),
+        waveRight,
+        24
+      );
       ctx.fillStyle = isDark ? '#34D399' : '#059669';
-      ctx.fillText('─── Tu onda', waveRight - 132, 24);
+      ctx.fillText(drawEn ? '─── Your wave' : '─── Tu onda', waveRight - 132, 24);
       if (lvl.mode === 'cancel') {
         ctx.fillStyle = ev.isSolved ? '#10B981' : '#EF4444';
-        ctx.fillText('─── Suma resultante', waveRight - 224, 24);
+        ctx.fillText(drawEn ? '─── Resultant sum' : '─── Suma resultante', waveRight - 224, 24);
       }
       ctx.restore();
 
@@ -317,10 +324,9 @@ export function WavesLab({
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               {t('arcade.sim.waves.title')}
             </h1>
-            <ContentFallbackNotice />
           </div>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            {t('common.level')} {level.number} / 3 · {level.title}
+            {t('common.level')} {level.number} / 3 · {isEn ? level.titleEn : level.title}
           </p>
         </div>
 
@@ -344,7 +350,9 @@ export function WavesLab({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80 text-xs">
               <div>
                 <p className="text-slate-500 dark:text-slate-400">
-                  {level.mode === 'cancel' ? 'Cancelación' : 'Coincidencia'}
+                  {level.mode === 'cancel'
+                    ? (isEn ? 'Cancellation' : 'Cancelación')
+                    : (isEn ? 'Match' : 'Coincidencia')}
                 </p>
                 <p
                   className={`font-mono tabular-nums font-bold text-sm ${
@@ -357,20 +365,20 @@ export function WavesLab({
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Error RMS</p>
+                <p className="text-slate-500 dark:text-slate-400">{isEn ? 'RMS Error' : 'Error RMS'}</p>
                 <p className="font-mono tabular-nums font-bold text-slate-900 dark:text-white text-sm">
                   {evaluation.rmsError.toFixed(2)}
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Tu ecuación</p>
+                <p className="text-slate-500 dark:text-slate-400">{isEn ? 'Your equation' : 'Tu ecuación'}</p>
                 <p className="font-mono tabular-nums font-semibold text-slate-800 dark:text-slate-200 text-xs sm:text-sm truncate">
-                  {params.amplitude.toFixed(1)}·sen({params.frequency.toFixed(1)}·2πx
+                  {params.amplitude.toFixed(1)}·{isEn ? 'sin' : 'sen'}({params.frequency.toFixed(1)}·2πx
                   {params.phaseDeg >= 0 ? `+${params.phaseDeg}°` : `${params.phaseDeg}°`})
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Meta</p>
+                <p className="text-slate-500 dark:text-slate-400">{isEn ? 'Goal' : 'Meta'}</p>
                 <p className="font-mono tabular-nums font-bold text-slate-900 dark:text-white text-sm">
                   ≥ 95%
                 </p>
@@ -383,11 +391,17 @@ export function WavesLab({
             title={
               evaluation.isSolved
                 ? level.mode === 'cancel'
-                  ? '¡Ruido cancelado por completo!'
-                  : '¡Sintonización exacta lograda!'
-                : `Precisión actual: ${evaluation.accuracyPct}% (alcanza 95% para superar el nivel)`
+                  ? (isEn ? 'Noise completely canceled!' : '¡Ruido cancelado por completo!')
+                  : (isEn ? 'Exact tuning achieved!' : '¡Sintonización exacta lograda!')
+                : (isEn
+                    ? `Current accuracy: ${evaluation.accuracyPct}% (reach 95% to pass the level)`
+                    : `Precisión actual: ${evaluation.accuracyPct}% (alcanza 95% para superar el nivel)`)
             }
-            explanation={evaluation.isSolved ? level.successExplanation : level.hintExplanation}
+            explanation={
+              evaluation.isSolved
+                ? (isEn ? level.successExplanationEn : level.successExplanation)
+                : (isEn ? level.hintExplanationEn : level.hintExplanation)
+            }
             xpAwarded={evaluation.isSolved ? xpAwarded : null}
             nextLabel={
               evaluation.isSolved && levelIdx < WAVES_LEVELS.length - 1
@@ -406,10 +420,12 @@ export function WavesLab({
         <div className="lg:col-span-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5 shadow-xs">
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
-              {level.mode === 'cancel' ? 'Sintetizador anti-ruido' : 'Generador de señal'}
+              {level.mode === 'cancel'
+                ? (isEn ? 'Anti-noise synthesizer' : 'Sintetizador anti-ruido')
+                : (isEn ? 'Signal generator' : 'Generador de señal')}
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              {level.brief}
+              {isEn ? level.briefEn : level.brief}
             </p>
           </div>
 
@@ -418,7 +434,7 @@ export function WavesLab({
             <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
               <span className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
                 <Waves className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                Progreso de ajuste
+                {isEn ? 'Tuning progress' : 'Progreso de ajuste'}
               </span>
               <span className="font-mono tabular-nums text-slate-900 dark:text-white">
                 {evaluation.accuracyPct}%
@@ -528,7 +544,7 @@ export function WavesLab({
               </div>
             ) : (
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Bloqueada en 0° en el nivel fácil.
+                {isEn ? 'Locked at 0° in easy level.' : 'Bloqueada en 0° en el nivel fácil.'}
               </p>
             )}
           </div>
@@ -544,7 +560,7 @@ export function WavesLab({
             </button>
           </div>
 
-          <FormulaToggle formula={level.formulaHint} />
+          <FormulaToggle formula={isEn ? level.formulaHintEn : level.formulaHint} />
         </div>
       </div>
     </section>

@@ -28,7 +28,10 @@ import {
   type FeedbackReport,
 } from '../services/feedbackService';
 import type { AcademicLevelId, RouteId, SubjectId, UserAccount, UserProgress } from '../types';
-import type { IssuedCertificate } from '../services/certificatesService';
+import {
+  getLocalizedCertificateTitle,
+  type IssuedCertificate,
+} from '../services/certificatesService';
 import type { CertificateData } from '../components/CertificateModal';
 import type { PlayerProfile } from '../services/socialService';
 import {
@@ -95,7 +98,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   onRevokeCertificate,
   onNavigate,
 }) => {
-  const { lang, t, stageText } = useLanguage();
+  const { lang, t, stageText, subjectName } = useLanguage();
   const isEn = lang === 'en';
 
   // Analytics & Backend status
@@ -196,7 +199,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     const stageMeta = stageText(certStage);
     const matchedSubject =
       stageSubjects.find((s) => s.id === certSubject) ?? stageSubjects[0];
-    const subjectTitle = matchedSubject?.title ?? (isEn ? 'Physics' : 'Física');
+    const resolvedSubjectId = matchedSubject?.id ?? certSubject;
+    const subjectTitle = subjectName(resolvedSubjectId);
 
     if (certTier === 'stage') {
       onPreviewCertificate({
@@ -206,7 +210,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           ? `Complete STEM Diploma — ${stageMeta.label}`
           : `Diploma Completo STEM — ${stageMeta.label}`,
         academicLevel: certStage,
-        subjectsCompleted: stageSubjects.map((s) => s.title),
+        subjectsCompleted: stageSubjects.map((s) => subjectName(s.id)),
         isDemo: false,
       });
     } else {
@@ -214,6 +218,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         tier: 'subject',
         studentName: safeName,
         title: `${subjectTitle} — ${stageMeta.label}`,
+        subjectId: resolvedSubjectId,
         subjectTitle,
         academicLevel: certStage,
         isDemo: false,
@@ -596,7 +601,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   >
                     {stageSubjects.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.title}
+                        {subjectName(s.id)}
                       </option>
                     ))}
                   </select>
@@ -898,7 +903,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         </span>
                       </div>
                       <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-                        {cert.title} · {cert.issuedAt}
+                        {getLocalizedCertificateTitle(cert, lang)} · {cert.issuedAt}
                       </div>
                     </div>
                     <button

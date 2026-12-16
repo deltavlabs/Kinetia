@@ -13,6 +13,8 @@ import type { AcademicLevelId } from '../types';
 import {
   buildLinkedInCertUrl,
   generateCertificateId,
+  getLocalizedCertificateSubjects,
+  getLocalizedCertificateTitle,
   type IssuedCertificate,
 } from '../services/certificatesService';
 import { useLanguage } from '../context/LanguageContext';
@@ -23,6 +25,7 @@ export interface CertificateData {
   studentName: string;
   title?: string;
   branchTitle?: string;
+  subjectId?: import('../types').SubjectId;
   subjectTitle?: string;
   academicLevel: AcademicLevelId;
   subjectsCompleted?: string[];
@@ -53,13 +56,13 @@ interface CanvasCopy {
   demoWatermark: string;
 }
 
-function normalizeToIssued(data: CertificateData): IssuedCertificate {
+function normalizeToIssued(data: CertificateData, lang: 'es' | 'en' = 'es'): IssuedCertificate {
   const isoDate =
     data.completedDate && /^\d{4}-\d{2}-\d{2}$/.test(data.completedDate)
       ? data.completedDate
       : new Date().toISOString().slice(0, 10);
   const tier = data.tier ?? (data.branchTitle ? 'branch' : 'subject');
-  const title =
+  const rawTitle =
     data.title ||
     (tier === 'branch' && data.branchTitle
       ? data.branchTitle
@@ -70,20 +73,35 @@ function normalizeToIssued(data: CertificateData): IssuedCertificate {
       tier,
       Number(isoDate.slice(0, 4)) || new Date().getFullYear(),
       data.academicLevel.slice(0, 3).toUpperCase(),
-      `${tier}:${title}:${data.studentName}`
+      `${tier}:${rawTitle}:${data.studentName}`
     );
 
-  return {
+  const fallbackName = lang === 'en' ? 'Kinetia Student' : 'Estudiante de Kinetia';
+  const studentName =
+    data.studentName && data.studentName !== 'Explorador Invitado' && data.studentName !== 'Estudiante de Kinetia'
+      ? data.studentName
+      : lang === 'en' && data.studentName === 'Explorador Invitado'
+      ? 'Guest Explorer'
+      : data.studentName || fallbackName;
+
+  const base: IssuedCertificate = {
     id,
     tier,
-    studentName: data.studentName || 'Estudiante de Kinetia',
-    title,
+    studentName,
+    title: rawTitle,
     academicLevel: data.academicLevel,
+    subjectId: data.subjectId,
     subjectTitle: data.subjectTitle,
     branchTitle: data.branchTitle,
     subjectsCompleted: data.subjectsCompleted,
     issuedAt: isoDate,
     isDemo: data.isDemo,
+  };
+
+  return {
+    ...base,
+    title: getLocalizedCertificateTitle(base, lang),
+    subjectsCompleted: getLocalizedCertificateSubjects(base, lang),
   };
 }
 
@@ -440,7 +458,7 @@ export function CertificateModal({ certificate, onClose, onOpenVerifier }: Certi
   const [dataUrl, setDataUrl] = useState<string>('');
   const [copied, setCopied] = useState(false);
 
-  const issued = certificate ? normalizeToIssued(certificate) : null;
+  const issued = certificate ? normalizeToIssued(certificate, lang) : null;
 
   useEffect(() => {
     if (!issued || !canvasRef.current) return;

@@ -847,7 +847,8 @@ export function solveLiveFormula(
   formulaId: string,
   targetVarId: string,
   rawValues: Record<string, number>,
-  selectedUnitIdx: Record<string, number>
+  selectedUnitIdx: Record<string, number>,
+  lang: 'es' | 'en' = 'es'
 ): {
   rearrangedLatex: string;
   resultInSelectedUnit: number;
@@ -869,10 +870,16 @@ export function solveLiveFormula(
   const targetUnit = targetVar.units[selectedUnitIdx[targetVar.id] ?? 0] ?? targetVar.units[0];
   const resultInSelectedUnit = Number.isFinite(resultSi) ? targetUnit.fromSi(resultSi) : NaN;
 
+  const rawSteps = solver.buildStepsLatex(valsSi, resultSi);
+  const stepsLatex =
+    lang === 'en'
+      ? rawSteps.map((s) => s.split('\\text{indef.}').join('\\text{undef.}'))
+      : rawSteps;
+
   return {
     rearrangedLatex: solver.rearrangedLatex,
     resultInSelectedUnit,
     resultUnitLabel: targetUnit.label,
-    stepsLatex: solver.buildStepsLatex(valsSi, resultSi),
+    stepsLatex,
   };
 }

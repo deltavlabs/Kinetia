@@ -19,6 +19,7 @@ import {
   getFriendsLeaderboard,
   getGlobalLeaderboard,
   getLeagueForXp,
+  localizeRequestTime,
   type PlayerProfile,
   type SocialState,
 } from '../services/socialService';
@@ -55,7 +56,16 @@ export function SocialView({
   onRemoveFriend,
   onOpenAuth,
 }: SocialViewProps) {
-  const { t, leagueName } = useLanguage();
+  const { lang, t, leagueName } = useLanguage();
+  const isEn = lang === 'en';
+  const formatPlayerName = (p: PlayerProfile) =>
+    p.isCurrentUser && account.isGuest && p.displayName === 'Explorador Invitado' && isEn
+      ? 'Guest Explorer'
+      : p.displayName;
+  const formatPlayerUsername = (p: PlayerProfile) =>
+    p.isCurrentUser && account.isGuest && p.username === 'invitado' && isEn
+      ? 'guest'
+      : p.username;
   const [activeTab, setActiveTab] = useState<'global' | 'friends'>('global');
   const [leagueFilter, setLeagueFilter] = useState<LeagueId | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -259,10 +269,10 @@ export function SocialView({
                       <UserAvatar avatar={player.avatar} size="sm" />
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                          {player.displayName} {player.isCurrentUser ? `(${t('social.you')})` : ''}
+                          {formatPlayerName(player)} {player.isCurrentUser ? `(${t('social.you')})` : ''}
                         </p>
                         <p className="text-xs text-slate-500 dark:text-slate-400 truncate font-mono">
-                          @{player.username} ·{' '}
+                          @{formatPlayerUsername(player)} ·{' '}
                           <span className={LEAGUE_ACCENT[pLeague.id]}>{leagueName(pLeague.id)}</span>
                         </p>
                       </div>
@@ -336,10 +346,10 @@ export function SocialView({
                       <UserAvatar avatar={player.avatar} size="sm" />
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                          {player.displayName} {player.isCurrentUser ? `(${t('social.you')})` : ''}
+                          {formatPlayerName(player)} {player.isCurrentUser ? `(${t('social.you')})` : ''}
                         </p>
                         <p className="text-xs font-mono text-slate-500 dark:text-slate-400 truncate">
-                          @{player.username} · {player.friendCode}
+                          @{formatPlayerUsername(player)} · {player.friendCode}
                         </p>
                       </div>
                     </div>
@@ -359,7 +369,11 @@ export function SocialView({
                         <button
                           type="button"
                           onClick={() => onRemoveFriend(player.id)}
-                          aria-label={`Eliminar a ${player.displayName} de amigos`}
+                          aria-label={
+                            isEn
+                              ? `Remove ${player.displayName} from friends`
+                              : `Eliminar a ${player.displayName} de amigos`
+                          }
                           className="p-2 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
                         >
                           <UserMinus className="w-4 h-4" />
@@ -389,7 +403,7 @@ export function SocialView({
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-colors"
                 >
                   {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedCode ? '✓' : 'Copy'}</span>
+                  <span>{copiedCode ? '✓' : isEn ? 'Copy' : 'Copiar'}</span>
                 </button>
               </div>
             </div>
@@ -470,7 +484,7 @@ export function SocialView({
                               {sender.displayName}
                             </p>
                             <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                              {sender.xp} XP · {req.createdAt}
+                              {sender.xp} XP · {localizeRequestTime(req.createdAt, lang)}
                             </p>
                           </div>
                         </div>

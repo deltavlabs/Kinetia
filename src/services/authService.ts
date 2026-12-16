@@ -296,7 +296,8 @@ export function mapFirebaseUserToAccount(
  * Formats real Firebase Authentication errors with their exact error code
  * so failures are always transparent and actionable (never silently mocked).
  */
-export function formatFirebaseAuthError(err: unknown): string {
+export function formatFirebaseAuthError(err: unknown, lang: 'es' | 'en' = 'es'): string {
+  const isEn = lang === 'en';
   const code =
     err && typeof err === 'object' && 'code' in err
       ? String((err as { code?: unknown }).code ?? '').trim()
@@ -308,48 +309,82 @@ export function formatFirebaseAuthError(err: unknown): string {
   const host =
     typeof window !== 'undefined' && window.location?.hostname
       ? window.location.hostname
+      : isEn
+      ? 'this domain'
       : 'este dominio';
 
   switch (code) {
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/user-not-found':
-      return `Credenciales incorrectas (${code}). Revisa tu correo y contraseña.`;
+      return isEn
+        ? `Invalid credentials (${code}). Check your email and password.`
+        : `Credenciales incorrectas (${code}). Revisa tu correo y contraseña.`;
     case 'auth/email-already-in-use':
-      return `Ya existe una cuenta registrada con ese correo electrónico (${code}).`;
+      return isEn
+        ? `An account with that email already exists (${code}).`
+        : `Ya existe una cuenta registrada con ese correo electrónico (${code}).`;
     case 'auth/weak-password':
-      return `La contraseña debe tener al menos 6 caracteres (${code}).`;
+      return isEn
+        ? `Password must be at least 6 characters long (${code}).`
+        : `La contraseña debe tener al menos 6 caracteres (${code}).`;
     case 'auth/invalid-email':
-      return `Introduce un correo electrónico válido (${code}).`;
+      return isEn
+        ? `Please enter a valid email address (${code}).`
+        : `Introduce un correo electrónico válido (${code}).`;
     case 'auth/popup-blocked':
-      return `El navegador bloqueó la ventana emergente de inicio de sesión (${code}). Permite ventanas emergentes para ${host} e inténtalo de nuevo.`;
+      return isEn
+        ? `The browser blocked the sign-in popup (${code}). Allow popups for ${host} and try again.`
+        : `El navegador bloqueó la ventana emergente de inicio de sesión (${code}). Permite ventanas emergentes para ${host} e inténtalo de nuevo.`;
     case 'auth/popup-closed-by-user':
-      return `Has cerrado la ventana de selección de cuenta antes de completar el acceso (${code}).`;
+      return isEn
+        ? `You closed the account selection popup before completing sign-in (${code}).`
+        : `Has cerrado la ventana de selección de cuenta antes de completar el acceso (${code}).`;
     case 'auth/cancelled-popup-request':
-      return `Se canceló la solicitud emergente anterior (${code}). Pulsa de nuevo para intentarlo.`;
+      return isEn
+        ? `Previous popup sign-in request was cancelled (${code}). Click again to retry.`
+        : `Se canceló la solicitud emergente anterior (${code}). Pulsa de nuevo para intentarlo.`;
     case 'auth/account-exists-with-different-credential':
-      return `Ya existe una cuenta con ese correo usando otro método de acceso (${code}).`;
+      return isEn
+        ? `An account already exists with that email using another sign-in provider (${code}).`
+        : `Ya existe una cuenta con ese correo usando otro método de acceso (${code}).`;
     case 'auth/unauthorized-domain':
-      return `Dominio no autorizado en Firebase (${code}): añade "${host}" en Firebase Console → Authentication → Settings → Authorized domains.`;
+      return isEn
+        ? `Unauthorized domain in Firebase (${code}): add "${host}" under Firebase Console → Authentication → Settings → Authorized domains.`
+        : `Dominio no autorizado en Firebase (${code}): añade "${host}" en Firebase Console → Authentication → Settings → Authorized domains.`;
     case 'auth/operation-not-allowed':
-      return `Método de acceso no habilitado en Firebase (${code}): activa este proveedor en Firebase Console → Authentication → Sign-in method.`;
+      return isEn
+        ? `Sign-in method not enabled in Firebase (${code}): enable this provider in Firebase Console → Authentication → Sign-in method.`
+        : `Método de acceso no habilitado en Firebase (${code}): activa este proveedor en Firebase Console → Authentication → Sign-in method.`;
     case 'auth/too-many-requests':
-      return `Demasiados intentos (${code}). Espera unos minutos antes de volver a intentarlo.`;
+      return isEn
+        ? `Too many attempts (${code}). Wait a few minutes before trying again.`
+        : `Demasiados intentos (${code}). Espera unos minutos antes de volver a intentarlo.`;
     case 'auth/network-request-failed':
-      return `Error de red al conectar con Firebase (${code}). Verifica tu conexión e inténtalo de nuevo.`;
+      return isEn
+        ? `Network error connecting to Firebase (${code}). Check your internet connection and try again.`
+        : `Error de red al conectar con Firebase (${code}). Verifica tu conexión e inténtalo de nuevo.`;
     case 'auth/internal-error':
-      return `Error interno de Firebase Auth (${code}). Comprueba la configuración del proveedor en Firebase Console.`;
+      return isEn
+        ? `Internal Firebase Auth error (${code}). Check provider configuration in Firebase Console.`
+        : `Error interno de Firebase Auth (${code}). Comprueba la configuración del proveedor en Firebase Console.`;
     default: {
       if (code && rawMessage) {
-        return `Error de autenticación (${code}): ${rawMessage}`;
+        return isEn
+          ? `Authentication error (${code}): ${rawMessage}`
+          : `Error de autenticación (${code}): ${rawMessage}`;
       }
       if (code) {
-        return `Error de autenticación (${code}). No se pudo iniciar sesión.`;
+        return isEn
+          ? `Authentication error (${code}). Could not sign in.`
+          : `Error de autenticación (${code}). No se pudo iniciar sesión.`;
       }
       if (rawMessage) {
-        return `Error de autenticación: ${rawMessage}`;
+        return isEn ? `Authentication error: ${rawMessage}` : `Error de autenticación: ${rawMessage}`;
       }
-      return 'No se pudo completar la autenticación con Firebase. Inténtalo de nuevo.';
+      return isEn
+        ? 'Could not complete Firebase authentication. Please try again.'
+        : 'No se pudo completar la autenticación con Firebase. Inténtalo de nuevo.';
     }
   }
 }
@@ -363,26 +398,43 @@ export async function registerWithFirebaseEmail(params: {
   password: string;
   avatar?: AvatarConfig;
   academicLevel?: AcademicLevelId;
+  lang?: 'es' | 'en';
 }): Promise<{ ok: true; account: UserAccount } | { ok: false; error: string }> {
+  const isEn = params.lang === 'en';
   const cleanName = params.username.trim();
   const cleanEmail = params.email.trim().toLowerCase();
   if (cleanName.length < 3) {
-    return { ok: false, error: 'El nombre de usuario debe tener al menos 3 caracteres.' };
+    return {
+      ok: false,
+      error: isEn
+        ? 'Username must be at least 3 characters long.'
+        : 'El nombre de usuario debe tener al menos 3 caracteres.',
+    };
   }
   if (!cleanEmail.includes('@') || !cleanEmail.includes('.')) {
-    return { ok: false, error: 'Introduce un correo electrónico válido.' };
+    return {
+      ok: false,
+      error: isEn ? 'Please enter a valid email address.' : 'Introduce un correo electrónico válido.',
+    };
   }
   if (params.password.length < 6) {
-    return { ok: false, error: 'La contraseña debe tener al menos 6 caracteres.' };
+    return {
+      ok: false,
+      error: isEn
+        ? 'Password must be at least 6 characters long.'
+        : 'La contraseña debe tener al menos 6 caracteres.',
+    };
   }
 
   const fbAuth = getFirebaseAuth();
   if (!fbAuth) {
-    const err = new Error('Firebase Auth no está inicializado en el navegador.');
+    const err = new Error('Firebase Auth is not initialized in the browser.');
     console.error('[Kinetia Auth] registerWithFirebaseEmail:', err);
     return {
       ok: false,
-      error: 'Error de configuración (auth/not-initialized): Firebase Auth no pudo inicializarse.',
+      error: isEn
+        ? 'Configuration error (auth/not-initialized): Firebase Auth could not be initialized.'
+        : 'Error de configuración (auth/not-initialized): Firebase Auth no pudo inicializarse.',
     };
   }
 
@@ -404,7 +456,7 @@ export async function registerWithFirebaseEmail(params: {
     return { ok: true, account };
   } catch (err) {
     console.error('[Kinetia Auth] createUserWithEmailAndPassword error:', err);
-    return { ok: false, error: formatFirebaseAuthError(err) };
+    return { ok: false, error: formatFirebaseAuthError(err, params.lang) };
   }
 }
 
@@ -414,22 +466,36 @@ export async function registerWithFirebaseEmail(params: {
 export async function loginWithFirebaseEmail(params: {
   identifier: string;
   password: string;
+  lang?: 'es' | 'en';
 }): Promise<{ ok: true; account: UserAccount } | { ok: false; error: string }> {
+  const isEn = params.lang === 'en';
   const email = params.identifier.trim().toLowerCase();
   if (!email || !params.password) {
-    return { ok: false, error: 'Introduce tu correo electrónico y tu contraseña.' };
+    return {
+      ok: false,
+      error: isEn
+        ? 'Enter your email address and password.'
+        : 'Introduce tu correo electrónico y tu contraseña.',
+    };
   }
   if (!email.includes('@')) {
-    return { ok: false, error: 'Introduce un correo electrónico válido para iniciar sesión.' };
+    return {
+      ok: false,
+      error: isEn
+        ? 'Enter a valid email address to sign in.'
+        : 'Introduce un correo electrónico válido para iniciar sesión.',
+    };
   }
 
   const fbAuth = getFirebaseAuth();
   if (!fbAuth) {
-    const err = new Error('Firebase Auth no está inicializado en el navegador.');
+    const err = new Error('Firebase Auth is not initialized in the browser.');
     console.error('[Kinetia Auth] loginWithFirebaseEmail:', err);
     return {
       ok: false,
-      error: 'Error de configuración (auth/not-initialized): Firebase Auth no pudo inicializarse.',
+      error: isEn
+        ? 'Configuration error (auth/not-initialized): Firebase Auth could not be initialized.'
+        : 'Error de configuración (auth/not-initialized): Firebase Auth no pudo inicializarse.',
     };
   }
 
@@ -445,7 +511,7 @@ export async function loginWithFirebaseEmail(params: {
     return { ok: true, account };
   } catch (err) {
     console.error('[Kinetia Auth] signInWithEmailAndPassword error:', err);
-    return { ok: false, error: formatFirebaseAuthError(err) };
+    return { ok: false, error: formatFirebaseAuthError(err, params.lang) };
   }
 }
 
@@ -456,18 +522,22 @@ export async function loginWithFirebaseEmail(params: {
  */
 export async function loginWithFirebaseProvider(
   provider: 'google' | 'github',
-  academicLevel: AcademicLevelId = 'secundaria'
+  academicLevel: AcademicLevelId = 'secundaria',
+  lang: 'es' | 'en' = 'es'
 ): Promise<
   | { ok: true; account: UserAccount; syncedVia: 'firebase' }
   | { ok: false; error: string }
 > {
+  const isEn = lang === 'en';
   const fbAuth = getFirebaseAuth();
   if (!fbAuth) {
-    const err = new Error('Firebase Auth no está inicializado en el navegador.');
+    const err = new Error('Firebase Auth is not initialized in the browser.');
     console.error(`[Kinetia Auth] loginWithFirebaseProvider(${provider}):`, err);
     return {
       ok: false,
-      error: 'Error de configuración (auth/not-initialized): Firebase Auth no pudo inicializarse.',
+      error: isEn
+        ? 'Configuration error (auth/not-initialized): Firebase Auth could not be initialized.'
+        : 'Error de configuración (auth/not-initialized): Firebase Auth no pudo inicializarse.',
     };
   }
 
@@ -496,7 +566,7 @@ export async function loginWithFirebaseProvider(
     return { ok: true, account, syncedVia: 'firebase' };
   } catch (err) {
     console.error(`[Kinetia Auth] signInWithPopup(${provider}) error:`, err);
-    return { ok: false, error: formatFirebaseAuthError(err) };
+    return { ok: false, error: formatFirebaseAuthError(err, lang) };
   }
 }
 

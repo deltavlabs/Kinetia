@@ -81,9 +81,9 @@ export function LiveFormulaSolverLab() {
   }
 
   const solution = useMemo(
-    () => solveLiveFormula(currentDef.id, targetVarId, formulaValues, formulaUnits),
+    () => solveLiveFormula(currentDef.id, targetVarId, formulaValues, formulaUnits, lang),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [currentDef.id, targetVarId, JSON.stringify(formulaValues), JSON.stringify(formulaUnits)]
+    [currentDef.id, targetVarId, lang, JSON.stringify(formulaValues), JSON.stringify(formulaUnits)]
   );
 
   const targetVar = currentDef.variables.find((v) => v.id === targetVarId) ?? currentDef.variables[0];
