@@ -4,6 +4,7 @@ import {
   submitFeedbackReport,
   type FeedbackCategory,
 } from '../services/feedbackService';
+import { useLanguage } from '../context/LanguageContext';
 
 interface FeedbackModalProps {
   open: boolean;
@@ -22,6 +23,8 @@ export function FeedbackModal({
   userEmail,
   currentRoute,
 }: FeedbackModalProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const [type, setType] = useState<FeedbackCategory>('suggestion');
   const [message, setMessage] = useState('');
   const [email, setEmail] = useState(userEmail ?? '');
@@ -66,13 +69,13 @@ export function FeedbackModal({
           <div className="flex items-center gap-2">
             <MessageSquarePlus className="w-5 h-5 text-sky-600 dark:text-sky-400" />
             <h2 className="text-lg font-black text-slate-900 dark:text-white">
-              Sugerir mejora / Reportar error
+              {isEn ? 'Suggest improvement / Report bug' : 'Sugerir mejora / Reportar error'}
             </h2>
           </div>
           <button
             type="button"
             onClick={handleClose}
-            aria-label="Cerrar"
+            aria-label={isEn ? 'Close' : 'Cerrar'}
             className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -83,26 +86,28 @@ export function FeedbackModal({
           <div data-testid="feedback-success" className="py-6 text-center space-y-3">
             <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto" />
             <h3 className="text-lg font-black text-slate-900 dark:text-white">
-              ¡Gracias por ayudarnos a mejorar Kinetia!
+              {isEn ? 'Thank you for helping improve Kinetia!' : '¡Gracias por ayudarnos a mejorar Kinetia!'}
             </h3>
             <p className="text-sm text-slate-600 dark:text-slate-400">
-              Tu reporte ha llegado al equipo de DeltaV Labs y lo revisaremos pronto.
+              {isEn
+                ? 'Your report has been delivered to the DeltaV Labs team and we will review it soon.'
+                : 'Tu reporte ha llegado al equipo de DeltaV Labs y lo revisaremos pronto.'}
             </p>
             <button
               type="button"
               onClick={handleClose}
               className="mt-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-5 py-2.5 text-sm font-extrabold cursor-pointer"
             >
-              Volver a Kinetia
+              {isEn ? 'Back to Kinetia' : 'Volver a Kinetia'}
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-3 gap-2">
               {([
-                { id: 'suggestion', label: 'Sugerencia' },
-                { id: 'bug', label: 'Error / Bug' },
-                { id: 'content', label: 'Contenido STEM' },
+                { id: 'suggestion', label: isEn ? 'Suggestion' : 'Sugerencia' },
+                { id: 'bug', label: isEn ? 'Bug / Issue' : 'Error / Bug' },
+                { id: 'content', label: isEn ? 'STEM Content' : 'Contenido STEM' },
               ] as const).map((item) => (
                 <button
                   key={item.id}
@@ -121,7 +126,7 @@ export function FeedbackModal({
 
             <div>
               <label htmlFor="fb-msg" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                ¿Qué podemos mejorar o qué fallo encontraste?
+                {isEn ? 'What can we improve or what issue did you find?' : '¿Qué podemos mejorar o qué fallo encontraste?'}
               </label>
               <textarea
                 id="fb-msg"
@@ -130,22 +135,26 @@ export function FeedbackModal({
                 required
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Describe brevemente el tema, laboratorio o mejora que te gustaría ver..."
+                placeholder={
+                  isEn
+                    ? 'Briefly describe the topic, lab, or improvement you would like to see...'
+                    : 'Describe brevemente el tema, laboratorio o mejora que te gustaría ver...'
+                }
                 className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
             </div>
 
             <div>
               <label htmlFor="fb-email" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                Correo de contacto (opcional)
+                {isEn ? 'Contact email (optional)' : 'Correo de contacto (opcional)'}
               </label>
               <input
                 id="fb-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="tu@correo.com"
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                placeholder={isEn ? 'you@example.com' : 'tu@correo.com'}
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
             </div>
 
@@ -155,7 +164,7 @@ export function FeedbackModal({
                 onClick={handleClose}
                 className="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer"
               >
-                Cancelar
+                {isEn ? 'Cancel' : 'Cancelar'}
               </button>
               <button
                 type="submit"
@@ -164,7 +173,7 @@ export function FeedbackModal({
                 className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white px-5 py-2 text-xs sm:text-sm font-extrabold cursor-pointer"
               >
                 <Send className="w-4 h-4" />
-                {submitting ? 'Enviando...' : 'Enviar reporte'}
+                {submitting ? (isEn ? 'Sending...' : 'Enviando...') : isEn ? 'Send report' : 'Enviar reporte'}
               </button>
             </div>
           </form>

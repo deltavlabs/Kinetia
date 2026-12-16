@@ -3,6 +3,8 @@
  * and symbolic formula engines powering Kinetia's 5 Interactive STEM Labs.
  */
 
+import { parseAndCompileMathExpression } from './mathExpressionParser';
+
 // ============================================================================
 // 1. SIMULADOR ORBITAL "DeltaV"
 // ============================================================================
@@ -481,72 +483,7 @@ export const FUNCTION_PRESETS: FunctionPreset[] = [
 export function compileSafeMathExpression(
   rawExpr: string
 ): ((x: number, a: number, b: number, c: number) => number) | null {
-  const cleaned = rawExpr
-    .trim()
-    .replace(/,/g, '.')
-    .replace(/−/g, '-')
-    .replace(/π/g, 'pi');
-
-  if (!cleaned || cleaned.length > 120) return null;
-
-  // Reject dangerous characters
-  if (/[^0-9a-zA-Z+\-*/^().\s]/.test(cleaned)) return null;
-
-  // Verify every identifier is whitelisted
-  const allowedIds = new Set([
-    'x',
-    'a',
-    'b',
-    'c',
-    'sin',
-    'cos',
-    'tan',
-    'asin',
-    'acos',
-    'atan',
-    'abs',
-    'sqrt',
-    'exp',
-    'ln',
-    'log',
-    'pi',
-    'e',
-  ]);
-  const tokens = cleaned.match(/[a-zA-Z]+/g) ?? [];
-  for (const tok of tokens) {
-    if (!allowedIds.has(tok.toLowerCase())) return null;
-  }
-
-  // Insert implicit multiplication: 2x -> 2*x, 2sin -> 2*sin, x(x+1) -> x*(x+1), )x -> )*x
-  let jsExpr = cleaned
-    .replace(/(\d)([a-zA-Z(])/g, '$1*$2')
-    .replace(/\)(\d|[a-zA-Z(])/g, ')*$1')
-    .replace(/\b([xabc])(\()/gi, '$1*$2')
-    .replace(/\^/g, '**');
-
-  // Map math identifiers to Math.*
-  jsExpr = jsExpr
-    .replace(/\bpi\b/gi, 'Math.PI')
-    .replace(/\be\b/g, 'Math.E')
-    .replace(/\bln\b/gi, 'Math.log')
-    .replace(/\blog\b/gi, 'Math.log10')
-    .replace(/\b(sin|cos|tan|asin|acos|atan|abs|sqrt|exp)\b/gi, (_, fn: string) => `Math.${fn.toLowerCase()}`);
-
-  try {
-    // eslint-disable-next-line no-new-func
-    const fn = new Function('x', 'a', 'b', 'c', `"use strict"; return (${jsExpr});`) as (
-      x: number,
-      a: number,
-      b: number,
-      c: number
-    ) => number;
-    // Smoke test at x = 1
-    const sample = fn(1, 1, 1, 0);
-    if (typeof sample !== 'number') return null;
-    return fn;
-  } catch {
-    return null;
-  }
+  return parseAndCompileMathExpression(rawExpr);
 }
 
 export function numericalDerivative(

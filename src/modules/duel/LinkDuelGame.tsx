@@ -36,6 +36,7 @@ export function LinkDuelGame({
   onPlaySfx,
 }: LinkDuelGameProps) {
   const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const incomingChallenge: DuelChallengePayload | null = useMemo(
     () => (incomingToken ? decodeDuelPayload(incomingToken) : null),
     [incomingToken]
@@ -136,7 +137,7 @@ export function LinkDuelGame({
   const shareUrl = useMemo(() => {
     const token = encodeDuelPayload({
       seed,
-      challengerName: playerName || 'Jugador Kinetia',
+      challengerName: playerName || (isEn ? 'Kinetia Player' : 'Jugador Kinetia'),
       score,
       timeMs: Math.max(200, elapsedMs),
       levelId: duelLevel,
@@ -169,14 +170,16 @@ export function LinkDuelGame({
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white mb-2 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          Volver al Arcade
+          {isEn ? 'Back to Arcade' : 'Volver al Arcade'}
         </button>
         <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white flex items-center gap-2.5">
           <Swords className="w-7 h-7 text-rose-500" />
-          Duelo 1v1 por Enlace
+          {isEn ? '1v1 Link Duel' : 'Duelo 1v1 por Enlace'}
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-          Juega una ronda cronometrada de 5 preguntas y envía el enlace a un amigo para competir con exactamente las mismas preguntas.
+          {isEn
+            ? 'Play a timed 5-question round and send the link to a friend to compete on the exact same questions.'
+            : 'Juega una ronda cronometrada de 5 preguntas y envía el enlace a un amigo para competir con exactamente las mismas preguntas.'}
         </p>
       </div>
 
@@ -188,23 +191,31 @@ export function LinkDuelGame({
               className="rounded-xl border-2 border-rose-300 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/30 p-4 space-y-1"
             >
               <p className="text-xs font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">
-                ¡Has recibido un desafío directo!
+                {isEn ? 'Direct challenge received!' : '¡Has recibido un desafío directo!'}
               </p>
               <h2 className="text-xl font-black text-slate-900 dark:text-white">
-                {incomingChallenge.challengerName} te reta a superar su marca
+                {isEn
+                  ? `${incomingChallenge.challengerName} challenges you to beat their score`
+                  : `${incomingChallenge.challengerName} te reta a superar su marca`}
               </h2>
               <p className="text-sm text-slate-700 dark:text-slate-300">
-                Marca a batir: <strong>{incomingChallenge.score}/5 aciertos</strong> en{' '}
+                {isEn ? 'Score to beat:' : 'Marca a batir:'}{' '}
+                <strong>
+                  {incomingChallenge.score}/5 {isEn ? 'correct' : 'aciertos'}
+                </strong>{' '}
+                {isEn ? 'in' : 'en'}{' '}
                 <strong className="font-mono">{(incomingChallenge.timeMs / 1000).toFixed(1)} s</strong>.
               </p>
             </div>
           ) : (
             <div className="space-y-2">
               <h2 className="text-xl font-black text-slate-900 dark:text-white">
-                Crea tu Duelo 1v1 en 30 segundos
+                {isEn ? 'Create your 1v1 Duel in 30 seconds' : 'Crea tu Duelo 1v1 en 30 segundos'}
               </h2>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Completa 5 preguntas rápidas de distintas asignaturas STEM. Al terminar recibirás un enlace único listo para WhatsApp o LinkedIn.
+                {isEn
+                  ? 'Complete 5 quick questions across STEM subjects. When finished, you will get a unique link ready for WhatsApp or LinkedIn.'
+                  : 'Completa 5 preguntas rápidas de distintas asignaturas STEM. Al terminar recibirás un enlace único listo para WhatsApp o LinkedIn.'}
               </p>
             </div>
           )}
@@ -216,7 +227,9 @@ export function LinkDuelGame({
             className="inline-flex items-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 text-sm font-extrabold cursor-pointer"
           >
             <Swords className="w-4 h-4" />
-            {incomingChallenge ? 'Aceptar duelo y empezar' : 'Empezar ronda cronometrada'}
+            {incomingChallenge
+              ? (isEn ? 'Accept duel & start' : 'Aceptar duelo y empezar')
+              : (isEn ? 'Start timed round' : 'Empezar ronda cronometrada')}
           </button>
         </div>
       )}
@@ -225,7 +238,7 @@ export function LinkDuelGame({
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5 shadow-xs">
           <div className="flex items-center justify-between text-xs sm:text-sm font-mono font-bold">
             <span className="text-rose-600 dark:text-rose-400">
-              Pregunta {stepIdx + 1}/5 · {currentQ.topic}
+              {isEn ? `Question ${stepIdx + 1}/5` : `Pregunta ${stepIdx + 1}/5`} · {currentQ.topic}
             </span>
             <span className="inline-flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
               <Clock className="w-4 h-4 text-sky-500" />
@@ -277,15 +290,17 @@ export function LinkDuelGame({
               </div>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
                 {duelOutcome === 'win'
-                  ? '¡Has ganado el Duelo 1v1!'
+                  ? (isEn ? 'You won the 1v1 Duel!' : '¡Has ganado el Duelo 1v1!')
                   : duelOutcome === 'loss'
-                  ? `${incomingChallenge.challengerName} gana esta ronda`
-                  : '¡Empate técnico exacto!'}
+                  ? (isEn
+                      ? `${incomingChallenge.challengerName} wins this round`
+                      : `${incomingChallenge.challengerName} gana esta ronda`)
+                  : (isEn ? 'Exact technical tie!' : '¡Empate técnico exacto!')}
               </h2>
               <div className="grid grid-cols-2 gap-4 max-w-md mx-auto">
                 <div className="rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50/60 dark:bg-sky-950/30 p-4">
                   <div className="text-xs font-extrabold text-sky-700 dark:text-sky-300 truncate">
-                    Tú ({playerName})
+                    {isEn ? `You (${playerName})` : `Tú (${playerName})`}
                   </div>
                   <div className="font-mono text-2xl font-black text-slate-900 dark:text-white mt-1">
                     {score}/5
@@ -308,13 +323,15 @@ export function LinkDuelGame({
           ) : (
             <div className="text-center space-y-2">
               <p className="text-xs font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">
-                ¡Duelo listo para compartir!
+                {isEn ? 'Duel ready to share!' : '¡Duelo listo para compartir!'}
               </p>
               <h2 className="text-3xl font-black text-slate-900 dark:text-white">
-                {score} / 5 aciertos · {(elapsedMs / 1000).toFixed(1)} s
+                {score} / 5 {isEn ? 'correct' : 'aciertos'} · {(elapsedMs / 1000).toFixed(1)} s
               </h2>
               <p className="text-sm text-slate-600 dark:text-slate-400">
-                Envía este enlace a un amigo: jugará exactamente las mismas 5 preguntas.
+                {isEn
+                  ? 'Send this link to a friend: they will play the exact same 5 questions.'
+                  : 'Envía este enlace a un amigo: jugará exactamente las mismas 5 preguntas.'}
               </p>
             </div>
           )}
@@ -334,7 +351,11 @@ export function LinkDuelGame({
                 className="inline-flex items-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 text-sm font-extrabold cursor-pointer"
               >
                 {copied ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
-                <span>{copied ? '¡Enlace copiado!' : 'Copiar enlace del Duelo'}</span>
+                <span>
+                  {copied
+                    ? (isEn ? 'Link copied!' : '¡Enlace copiado!')
+                    : (isEn ? 'Copy Duel Link' : 'Copiar enlace del Duelo')}
+                </span>
                 {!copied && <Copy className="w-3.5 h-3.5 opacity-75" />}
               </button>
               <button
@@ -342,7 +363,7 @@ export function LinkDuelGame({
                 onClick={startFreshDuel}
                 className="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
-                Crear nuevo duelo
+                {isEn ? 'Create new duel' : 'Crear nuevo duelo'}
               </button>
             </div>
           </div>

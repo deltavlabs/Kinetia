@@ -6,6 +6,7 @@ import type {
   SubjectId,
   UserProgress,
 } from '../types';
+import { getSafeLocalStorage } from '../utils/safeStorage';
 
 export const STORAGE_KEY = 'kinetia_progress_v1';
 
@@ -510,7 +511,7 @@ function sanitizeBoolMap(v: unknown): Record<string, boolean> {
 }
 
 export function loadProgress(storage?: Storage): UserProgress {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+  const store = getSafeLocalStorage(storage);
   if (!store) {
     return createDefaultProgress('light');
   }
@@ -573,9 +574,10 @@ export function loadProgress(storage?: Storage): UserProgress {
 }
 
 export function saveProgress(progress: UserProgress): void {
-  if (typeof window === 'undefined') return;
+  const store = getSafeLocalStorage();
+  if (!store) return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    store.setItem(STORAGE_KEY, JSON.stringify(progress));
   } catch {
     // Ignore storage quota errors
   }

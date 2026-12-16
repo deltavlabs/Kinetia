@@ -23,7 +23,7 @@ interface AboutCreatorViewProps {
 }
 
 export function AboutCreatorView({ onBack }: AboutCreatorViewProps) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [links, setLinks] = useState<CreatorProfileLinks>(() => loadCreatorLinks());
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<CreatorProfileLinks>(links);
@@ -129,7 +129,9 @@ export function AboutCreatorView({ onBack }: AboutCreatorViewProps) {
               {links.creatorName}
               <span className="text-slate-400 mx-2">·</span>
               <span className="text-slate-600 dark:text-slate-300 font-normal">
-                {links.role}
+                {lang === 'en' && links.role === 'Ingeniería Full-Stack · Educación STEM Interactiva'
+                  ? 'Full-Stack Engineering · Interactive STEM Education'
+                  : links.role}
               </span>
             </p>
           </div>
@@ -191,7 +193,24 @@ export function AboutCreatorView({ onBack }: AboutCreatorViewProps) {
               />
             </div>
 
-            <div className="sm:col-span-2">
+            <div>
+              <label
+                htmlFor="creator-website"
+                className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1"
+              >
+                {lang === 'en' ? 'Official Website' : 'Sitio web oficial'}
+              </label>
+              <input
+                id="creator-website"
+                type="url"
+                value={draft.websiteUrl}
+                onChange={(e) => setDraft({ ...draft, websiteUrl: e.target.value })}
+                placeholder="https://delta-v-labs.vercel.app/"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+              />
+            </div>
+
+            <div>
               <label
                 htmlFor="creator-email"
                 className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1"
@@ -257,7 +276,38 @@ export function AboutCreatorView({ onBack }: AboutCreatorViewProps) {
             </div>
           </form>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {/* DeltaV Labs Website Card */}
+            <a
+              href={links.websiteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="creator-website-card"
+              className="group rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-sky-500 bg-slate-50/70 dark:bg-slate-950/60 p-5 flex flex-col justify-between gap-4 transition-colors"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-base font-extrabold text-sky-700 dark:text-sky-400">
+                    DeltaV Labs
+                  </span>
+                  <Globe className="w-4 h-4 text-slate-400 group-hover:text-sky-600 dark:group-hover:text-sky-400" aria-hidden="true" />
+                </div>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {lang === 'en'
+                    ? 'Official DeltaV Labs studio website, projects, and engineering tools.'
+                    : 'Web oficial de DeltaV Labs, proyectos y herramientas de ingeniería.'}
+                </p>
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-200/70 dark:border-slate-800">
+                <span className="font-mono text-xs text-slate-500 dark:text-slate-400 truncate">
+                  {links.websiteUrl}
+                </span>
+                <span className="text-xs font-bold text-sky-700 dark:text-sky-400 shrink-0">
+                  {t('creator.visitProfile')}
+                </span>
+              </div>
+            </a>
+
             {/* Direct Contact Email Card */}
             <a
               href={`mailto:${links.contactEmail}`}

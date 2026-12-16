@@ -21,6 +21,7 @@ import {
   TRIVIA_CHARACTERS,
   TRIVIA_CHARACTER_MAP,
   TriviaCharacterAvatar,
+  getTriviaSubjectLabel,
 } from '../../components/TriviaCharacters';
 import { MathText } from '../../components/MathText';
 import { useLanguage } from '../../context/LanguageContext';
@@ -113,12 +114,13 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
   onBack,
 }) => {
   const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const userIdentity = useMemo(
     () => ({
       uid: account?.id || `guest_${account?.username || 'local'}`,
-      name: account?.displayName || 'Estudiante',
+      name: account?.displayName || (isEn ? 'Student' : 'Estudiante'),
     }),
-    [account?.id, account?.username, account?.displayName]
+    [account?.id, account?.username, account?.displayName, isEn]
   );
 
   const [mode, setMode] = useState<TriviaMatchMode>('quick');
@@ -318,7 +320,9 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
         const updated: TriviaMatchState = {
           ...activeMatch,
           pendingCrownPick: true,
-          lastEventText: '¡Casilla Corona! Elige por qué personaje quieres jugar.',
+          lastEventText: isEn
+            ? 'Crown wedge! Choose which character you want to play for.'
+            : '¡Casilla Corona! Elige por qué personaje quieres jugar.',
         };
         setActiveMatch(updated);
         void persistTriviaMatch(updated);
@@ -413,20 +417,22 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white mb-2 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
-              Volver al Arcade
+              {isEn ? 'Back to Arcade' : 'Volver al Arcade'}
             </button>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white flex items-center gap-2.5">
               <Crown className="w-7 h-7 text-amber-500" />
               Kinetia Trivia
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Gira la ruleta de 8 asignaturas, encadena 3 aciertos y colecciona a los 8 personajes STEM.
+              {isEn
+                ? 'Spin the 8-subject wheel, chain 3 correct answers, and collect all 8 STEM characters.'
+                : 'Gira la ruleta de 8 asignaturas, encadena 3 aciertos y colecciona a los 8 personajes STEM.'}
             </p>
           </div>
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200">
-            Colección desbloqueada:{' '}
+            {isEn ? 'Unlocked collection:' : 'Colección desbloqueada:'}{' '}
             <span className="font-mono text-sky-600 dark:text-sky-400">
-              {collectedCharacters.length}/8 personajes
+              {collectedCharacters.length}/8 {isEn ? 'characters' : 'personajes'}
             </span>
           </div>
         </div>
@@ -438,7 +444,7 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
         >
           <div className="flex items-center justify-between gap-2 mb-4">
             <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Los 8 Personajes Coleccionables de Kinetia
+              {isEn ? 'The 8 Collectible Kinetia Characters' : 'Los 8 Personajes Coleccionables de Kinetia'}
             </h2>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
@@ -455,11 +461,11 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
                     {char.name}
                   </div>
                   <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 leading-tight">
-                    {char.subjectLabel}
+                    {getTriviaSubjectLabel(char.id, lang)}
                   </div>
                   {owned && (
                     <span className="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400">
-                      Desbloqueado
+                      {isEn ? 'Unlocked' : 'Desbloqueado'}
                     </span>
                   )}
                 </div>
@@ -473,7 +479,7 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Duración:
+                {isEn ? 'Length:' : 'Duración:'}
               </span>
               <button
                 type="button"
@@ -484,7 +490,7 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
                     : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                 }`}
               >
-                Rápida (4 personajes)
+                {isEn ? 'Quick (4 characters)' : 'Rápida (4 personajes)'}
               </button>
               <button
                 type="button"
@@ -495,13 +501,13 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
                     : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                 }`}
               >
-                Clásica (8 personajes)
+                {isEn ? 'Classic (8 characters)' : 'Clásica (8 personajes)'}
               </button>
             </div>
 
             <div className="flex items-center gap-2">
               <label htmlFor="trivia-stage" className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Etapa:
+                {isEn ? 'Stage:' : 'Etapa:'}
               </label>
               <select
                 id="trivia-stage"
@@ -509,10 +515,10 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
                 onChange={(e) => setStage(e.target.value as AcademicLevelId)}
                 className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100"
               >
-                <option value="primaria">Primaria</option>
-                <option value="secundaria">Secundaria / ESO</option>
-                <option value="bachillerato">Bachillerato</option>
-                <option value="universidad">Universidad</option>
+                <option value="primaria">{isEn ? 'Primary' : 'Primaria'}</option>
+                <option value="secundaria">{isEn ? 'Middle School' : 'Secundaria / ESO'}</option>
+                <option value="bachillerato">{isEn ? 'High School' : 'Bachillerato'}</option>
+                <option value="universidad">{isEn ? 'University' : 'Universidad'}</option>
               </select>
             </div>
           </div>
@@ -528,9 +534,13 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
               <div className="w-10 h-10 rounded-xl bg-sky-600 text-white grid place-items-center">
                 <Users className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-black text-slate-900 dark:text-white">Rival Aleatorio Online</h3>
+              <h3 className="text-base font-black text-slate-900 dark:text-white">
+                {isEn ? 'Random Online Opponent' : 'Rival Aleatorio Online'}
+              </h3>
               <p className="text-xs text-slate-600 dark:text-slate-300">
-                Emparejamiento en Cloud Firestore contra otro estudiante real por turnos.
+                {isEn
+                  ? 'Turn-based matchmaking via Cloud Firestore against another real student.'
+                  : 'Emparejamiento en Cloud Firestore contra otro estudiante real por turnos.'}
               </p>
             </button>
 
@@ -544,9 +554,13 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
               <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white grid place-items-center">
                 <UserPlus className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-black text-slate-900 dark:text-white">Retar a un Amigo</h3>
+              <h3 className="text-base font-black text-slate-900 dark:text-white">
+                {isEn ? 'Challenge a Friend' : 'Retar a un Amigo'}
+              </h3>
               <p className="text-xs text-slate-600 dark:text-slate-300">
-                Genera un código corto (ej. KIN-4829) y enlace directo para jugar por turnos.
+                {isEn
+                  ? 'Generate a short code (e.g. KIN-4829) and direct invite link for turn-based play.'
+                  : 'Genera un código corto (ej. KIN-4829) y enlace directo para jugar por turnos.'}
               </p>
             </button>
 
@@ -560,9 +574,13 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
               <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white grid place-items-center">
                 <Bot className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-black text-slate-900 dark:text-white">Practicar vs Bot IA</h3>
+              <h3 className="text-base font-black text-slate-900 dark:text-white">
+                {isEn ? 'Practice vs AI Bot' : 'Practicar vs Bot IA'}
+              </h3>
               <p className="text-xs text-slate-600 dark:text-slate-300">
-                Partida instantánea sin espera (ideal para modo invitado o entrenar solo).
+                {isEn
+                  ? 'Instant match with zero wait (ideal for guest mode or solo training).'
+                  : 'Partida instantánea sin espera (ideal para modo invitado o entrenar solo).'}
               </p>
             </button>
           </div>
@@ -573,15 +591,15 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
               type="text"
               value={joinCodeInput}
               onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
-              placeholder="¿Tienes un código de sala? Ej: KIN-4829"
-              className="flex-1 min-w-[220px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm font-mono uppercase text-slate-900 dark:text-white"
+              placeholder={isEn ? 'Have a room code? E.g.: KIN-4829' : '¿Tienes un código de sala? Ej: KIN-4829'}
+              className="flex-1 min-w-[200px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm font-mono uppercase text-slate-900 dark:text-white"
             />
             <button
               type="submit"
               disabled={lobbyBusy || !joinCodeInput.trim()}
               className="rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 px-4 py-2.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
             >
-              Unirse por código
+              {isEn ? 'Join by code' : 'Unirse por código'}
             </button>
           </form>
 
@@ -592,19 +610,23 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
 
         {/* Active Matches Panel */}
         <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
-          <h2 className="text-base font-black text-slate-900 dark:text-white">Mis Partidas Activas</h2>
+          <h2 className="text-base font-black text-slate-900 dark:text-white">
+            {isEn ? 'My Active Matches' : 'Mis Partidas Activas'}
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {[
-              { title: 'Tu turno', items: categorized.yourTurn, tone: 'text-emerald-600 dark:text-emerald-400' },
-              { title: 'Esperando rival', items: categorized.waitingOpponent, tone: 'text-amber-600 dark:text-amber-400' },
-              { title: 'Terminadas', items: categorized.finished, tone: 'text-slate-500 dark:text-slate-400' },
+              { title: isEn ? 'Your turn' : 'Tu turno', items: categorized.yourTurn, tone: 'text-emerald-600 dark:text-emerald-400' },
+              { title: isEn ? 'Waiting for opponent' : 'Esperando rival', items: categorized.waitingOpponent, tone: 'text-amber-600 dark:text-amber-400' },
+              { title: isEn ? 'Finished' : 'Terminadas', items: categorized.finished, tone: 'text-slate-500 dark:text-slate-400' },
             ].map((col) => (
               <div key={col.title} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 p-4 space-y-2.5">
                 <div className={`text-xs font-extrabold uppercase tracking-wider ${col.tone}`}>
                   {col.title} ({col.items.length})
                 </div>
                 {col.items.length === 0 ? (
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Sin partidas en esta sección.</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {isEn ? 'No matches in this section.' : 'Sin partidas en esta sección.'}
+                  </p>
                 ) : (
                   col.items.slice(0, 5).map((m) => (
                     <button
@@ -615,7 +637,7 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
                     >
                       <div className="min-w-0">
                         <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
-                          {m.players[0].name} vs {m.players[1]?.name ?? 'Esperando...'}
+                          {m.players[0].name} vs {m.players[1]?.name ?? (isEn ? 'Waiting...' : 'Esperando...')}
                         </div>
                         <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
                           {m.roomCode} · {m.players[0].characters.length}-{m.players[1]?.characters.length ?? 0} / {m.targetCharacters}
@@ -661,12 +683,12 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
           className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          Lobby de Trivia
+          {isEn ? 'Trivia Lobby' : 'Lobby de Trivia'}
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-1.5 font-mono text-xs font-extrabold text-slate-700 dark:text-slate-200">
-            Sala: {activeMatch.roomCode}
+            {isEn ? 'Room:' : 'Sala:'} {activeMatch.roomCode}
           </span>
           {activeMatch.kind !== 'bot' && (
             <button
@@ -675,7 +697,7 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
               className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 text-xs font-bold cursor-pointer"
             >
               {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
-              {copiedCode ? 'Enlace copiado' : 'Invitar amigo'}
+              {copiedCode ? (isEn ? 'Link copied' : 'Enlace copiado') : (isEn ? 'Invite friend' : 'Invitar amigo')}
             </button>
           )}
         </div>
@@ -684,8 +706,8 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
       {/* Players Scoreboard */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {[
-          { label: 'Tú', player: me, highlight: activeMatch.currentTurnUid === me.uid },
-          { label: 'Rival', player: opp, highlight: Boolean(opp && activeMatch.currentTurnUid === opp.uid) },
+          { label: isEn ? 'You' : 'Tú', player: me, highlight: activeMatch.currentTurnUid === me.uid },
+          { label: isEn ? 'Opponent' : 'Rival', player: opp, highlight: Boolean(opp && activeMatch.currentTurnUid === opp.uid) },
         ].map(({ label, player, highlight }) => (
           <div
             key={label}
@@ -701,7 +723,7 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
                   {label}
                 </span>
                 <h3 className="text-base font-black text-slate-900 dark:text-white">
-                  {player ? player.name : 'Esperando rival...'}
+                  {player ? player.name : (isEn ? 'Waiting for opponent...' : 'Esperando rival...')}
                 </h3>
               </div>
               <div className="font-mono text-sm font-black text-sky-600 dark:text-sky-400">
@@ -729,7 +751,7 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
           <div className="flex items-center gap-1.5 shrink-0">
             <Flame className="w-4 h-4 text-orange-500" />
             <span className="text-xs font-mono font-extrabold">
-              Racha: {activeMatch.currentStreak}/3
+              {isEn ? 'Streak:' : 'Racha:'} {activeMatch.currentStreak}/3
             </span>
             <div className="flex items-center gap-1 ml-1">
               {[0, 1, 2].map((idx) => (
@@ -751,10 +773,18 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
       {activeMatch.status === 'waiting' && (
         <div className="rounded-2xl border border-dashed border-indigo-300 dark:border-indigo-700 bg-indigo-50/40 dark:bg-indigo-950/20 p-8 text-center space-y-4">
           <h2 className="text-xl font-black text-slate-900 dark:text-white">
-            Esperando a tu oponente...
+            {isEn ? 'Waiting for your opponent...' : 'Esperando a tu oponente...'}
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-300">
-            Comparte el código <strong className="font-mono text-indigo-600 dark:text-indigo-400">{activeMatch.roomCode}</strong> o el enlace directo. La partida empezará en vivo automáticamente.
+            {isEn ? (
+              <>
+                Share code <strong className="font-mono text-indigo-600 dark:text-indigo-400">{activeMatch.roomCode}</strong> or the direct link. The match will start live automatically.
+              </>
+            ) : (
+              <>
+                Comparte el código <strong className="font-mono text-indigo-600 dark:text-indigo-400">{activeMatch.roomCode}</strong> o el enlace directo. La partida empezará en vivo automáticamente.
+              </>
+            )}
           </p>
           <button
             type="button"
@@ -762,7 +792,9 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
             className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 text-sm font-extrabold cursor-pointer"
           >
             {copiedCode ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-            {copiedCode ? '¡Enlace copiado!' : 'Copiar enlace de invitación'}
+            {copiedCode
+              ? (isEn ? 'Link copied!' : '¡Enlace copiado!')
+              : (isEn ? 'Copy invite link' : 'Copiar enlace de invitación')}
           </button>
         </div>
       )}
@@ -773,11 +805,13 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
           <Trophy className="w-12 h-12 text-amber-500 mx-auto" />
           <h2 className="text-2xl font-black text-slate-900 dark:text-white">
             {activeMatch.winnerUid === userIdentity.uid
-              ? '¡Victoria en Kinetia Trivia!'
-              : `Ganó ${opp?.name ?? 'tu rival'}`}
+              ? (isEn ? 'Victory in Kinetia Trivia!' : '¡Victoria en Kinetia Trivia!')
+              : (isEn ? `${opp?.name ?? 'Your opponent'} won` : `Ganó ${opp?.name ?? 'tu rival'}`)}
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-300">
-            Conseguiste {me.characters.length} personaje(s) y {me.correctTotal} aciertos. ¡Tus recompensas de XP y monedas se han guardado!
+            {isEn
+              ? `You unlocked ${me.characters.length} character(s) and answered ${me.correctTotal} correctly. Your XP and coin rewards have been saved!`
+              : `Conseguiste ${me.characters.length} personaje(s) y ${me.correctTotal} aciertos. ¡Tus recompensas de XP y monedas se han guardado!`}
           </p>
           <div className="flex flex-wrap justify-center gap-2 py-2">
             {me.characters.map((ch) => (
@@ -790,14 +824,14 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
               onClick={handleStartBot}
               className="rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-5 py-2.5 text-sm font-extrabold cursor-pointer"
             >
-              Jugar revancha vs Bot
+              {isEn ? 'Play rematch vs Bot' : 'Jugar revancha vs Bot'}
             </button>
             <button
               type="button"
               onClick={() => setActiveMatch(null)}
               className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-5 py-2.5 text-sm font-bold text-slate-800 dark:text-slate-200 cursor-pointer"
             >
-              Volver al Lobby
+              {isEn ? 'Back to Lobby' : 'Volver al Lobby'}
             </button>
           </div>
         </div>
@@ -815,8 +849,10 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
               <div>
                 <div className="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
                   {activeQuestion.isCrownChallenge
-                    ? `¡Reto de Personaje: ${TRIVIA_CHARACTER_MAP[activeQuestion.challengeSubject].name}!`
-                    : TRIVIA_CHARACTER_MAP[activeQuestion.challengeSubject].subjectLabel}
+                    ? (isEn
+                        ? `Character Challenge: ${TRIVIA_CHARACTER_MAP[activeQuestion.challengeSubject].name}!`
+                        : `¡Reto de Personaje: ${TRIVIA_CHARACTER_MAP[activeQuestion.challengeSubject].name}!`)
+                    : getTriviaSubjectLabel(activeQuestion.challengeSubject, lang)}
                 </div>
                 <div className="text-xs text-slate-500 dark:text-slate-400">
                   {activeQuestion.item.topic}
@@ -883,10 +919,12 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
                 <span className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-1.5">
                   {answerFeedback.unlockedChar && <Sparkles className="w-4 h-4 text-amber-500" />}
                   {answerFeedback.unlockedChar
-                    ? `¡Desbloqueaste a ${TRIVIA_CHARACTER_MAP[answerFeedback.unlockedChar].name}!`
+                    ? (isEn
+                        ? `You unlocked ${TRIVIA_CHARACTER_MAP[answerFeedback.unlockedChar].name}!`
+                        : `¡Desbloqueaste a ${TRIVIA_CHARACTER_MAP[answerFeedback.unlockedChar].name}!`)
                     : answerFeedback.correct
-                    ? '¡Correcto! Mantienes tu turno.'
-                    : 'Incorrecto. Se guarda en "Mis Fallos" y pasa el turno.'}
+                    ? (isEn ? 'Correct! You keep your turn.' : '¡Correcto! Mantienes tu turno.')
+                    : (isEn ? 'Incorrect. Saved to "My Mistakes" and turn passes.' : 'Incorrecto. Se guarda en "Mis Fallos" y pasa el turno.')}
                 </span>
                 <button
                   type="button"
@@ -894,7 +932,7 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
                   onClick={handleContinueAfterQuestion}
                   className="rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 px-4 py-2 text-xs font-extrabold cursor-pointer"
                 >
-                  Continuar
+                  {isEn ? 'Continue' : 'Continuar'}
                 </button>
               </div>
               <p className="text-xs text-slate-700 dark:text-slate-300">
@@ -913,10 +951,12 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
         >
           <Crown className="w-10 h-10 text-amber-500 mx-auto" />
           <h2 className="text-xl font-black text-slate-900 dark:text-white">
-            ¡Elige tu personaje objetivo!
+            {isEn ? 'Choose your target character!' : '¡Elige tu personaje objetivo!'}
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-300">
-            Responde correctamente a su pregunta y añádelo a tu colección.
+            {isEn
+              ? 'Answer their question correctly to add them to your collection.'
+              : 'Responde correctamente a su pregunta y añádelo a tu colección.'}
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
             {missingMine.map((subjId) => {
@@ -931,7 +971,7 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
                   <TriviaCharacterAvatar subjectId={subjId} size={52} />
                   <span className="text-xs font-black text-slate-900 dark:text-white">{char.name}</span>
                   <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-                    {char.subjectLabel}
+                    {getTriviaSubjectLabel(subjId, lang)}
                   </span>
                 </button>
               );
@@ -982,7 +1022,7 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
                         dominantBaseline="middle"
                         transform={`rotate(${rot} ${tx} ${ty})`}
                       >
-                        {WEDGE_SHORT_LABELS[wedge]}
+                        {wedge === 'crown' ? (isEn ? 'CROWN' : 'CORONA') : WEDGE_SHORT_LABELS[wedge]}
                       </text>
                     </g>
                   );
@@ -1004,13 +1044,17 @@ export const KinetiaTriviaGame: React.FC<KinetiaTriviaGameProps> = ({
               className="inline-flex items-center gap-2 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white px-8 py-3.5 text-base font-black shadow-sm transition-all cursor-pointer disabled:opacity-60"
             >
               <RotateCw className={`w-5 h-5 ${spinning ? 'animate-spin' : ''}`} />
-              {spinning ? 'Girando ruleta...' : '¡Girar Ruleta!'}
+              {spinning
+                ? (isEn ? 'Spinning wheel...' : 'Girando ruleta...')
+                : (isEn ? 'Spin the Wheel!' : '¡Girar Ruleta!')}
             </button>
           ) : (
             <div className="text-sm font-bold text-slate-600 dark:text-slate-300">
               {activeMatch.kind === 'bot'
-                ? 'Kinetia Bot IA está jugando su turno...'
-                : `Esperando el turno de ${opp?.name ?? 'tu rival'}...`}
+                ? (isEn ? 'Kinetia AI Bot is playing its turn...' : 'Kinetia Bot IA está jugando su turno...')
+                : (isEn
+                    ? `Waiting for ${opp?.name ?? 'your opponent'}'s turn...`
+                    : `Esperando el turno de ${opp?.name ?? 'tu rival'}...`)}
             </div>
           )}
         </div>

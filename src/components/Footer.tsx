@@ -10,7 +10,7 @@ interface FooterProps {
 }
 
 export function Footer({ onNavigate, onOpenSubject, onOpenCookieConfig, onOpenFeedback }: FooterProps) {
-  const { t, subjectName } = useLanguage();
+  const { lang, t, subjectName } = useLanguage();
 
   return (
     <footer className="no-print border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 mt-14">
@@ -22,9 +22,17 @@ export function Footer({ onNavigate, onOpenSubject, onOpenCookieConfig, onOpenFe
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
             {t('footer.tagline')}
           </p>
-          <div className="pt-1 space-y-1 text-xs text-slate-600 dark:text-slate-400">
+          <div className="pt-1 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
             <p className="font-bold text-slate-800 dark:text-slate-200">
-              {t('footer.developedBy')} <span className="text-sky-700 dark:text-sky-400">DeltaV Labs</span>
+              {t('footer.developedBy')}{' '}
+              <a
+                href="https://delta-v-labs.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sky-700 dark:text-sky-400 hover:underline"
+              >
+                DeltaV Labs
+              </a>
             </p>
             <p>
               {t('footer.contactLabel')}:{' '}
@@ -36,6 +44,34 @@ export function Footer({ onNavigate, onOpenSubject, onOpenCookieConfig, onOpenFe
                 deltavlabs.dev@gmail.com
               </a>
             </p>
+            <div className="flex flex-wrap items-center gap-3 pt-0.5 text-xs font-semibold">
+              <a
+                href="https://delta-v-labs.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-slate-600 dark:text-slate-400 hover:text-sky-700 dark:hover:text-sky-400 hover:underline"
+              >
+                Web
+              </a>
+              <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
+              <a
+                href="https://github.com/deltavlabs"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-slate-600 dark:text-slate-400 hover:text-sky-700 dark:hover:text-sky-400 hover:underline"
+              >
+                GitHub
+              </a>
+              <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
+              <a
+                href="https://www.linkedin.com/company/deltav-labs"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-slate-600 dark:text-slate-400 hover:text-sky-700 dark:hover:text-sky-400 hover:underline"
+              >
+                LinkedIn
+              </a>
+            </div>
           </div>
         </div>
 
@@ -49,7 +85,7 @@ export function Footer({ onNavigate, onOpenSubject, onOpenCookieConfig, onOpenFe
             </li>
             <li>
               <button type="button" onClick={() => onNavigate('labs')} className="font-semibold text-sky-700 dark:text-sky-400 hover:underline transition-colors cursor-pointer">
-                {t('nav.labs')} STEM
+                {lang === 'en' ? 'STEM Labs' : `${t('nav.labs')} STEM`}
               </button>
             </li>
             <li>
@@ -164,7 +200,7 @@ export function Footer({ onNavigate, onOpenSubject, onOpenCookieConfig, onOpenFe
                   onClick={onOpenFeedback}
                   className="font-semibold text-sky-700 dark:text-sky-400 hover:underline transition-colors text-left cursor-pointer"
                 >
-                  Sugerir mejora / Reportar error
+                  {lang === 'en' ? 'Suggest improvement / Report bug' : 'Sugerir mejora / Reportar error'}
                 </button>
               </li>
             )}

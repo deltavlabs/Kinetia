@@ -935,7 +935,7 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
                   className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 p-4 space-y-3"
                 >
                   <div className="text-xs font-bold text-sky-700 dark:text-sky-400">
-                    Pregunta {idx + 1} · {q.topic}
+                    {lang === 'en' ? `Question ${idx + 1}` : `Pregunta ${idx + 1}`} · {q.topic}
                   </div>
                   <p className="text-sm font-bold text-slate-900 dark:text-white">
                     <MathText text={q.prompt} />
@@ -975,7 +975,7 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
                   </div>
                   {practiceTest.submitted && (
                     <p className="text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-2">
-                      <strong>Explicación:</strong> <MathText text={q.explanation} />
+                      <strong>{lang === 'en' ? 'Explanation:' : 'Explicación:'}</strong> <MathText text={q.explanation} />
                     </p>
                   )}
                 </div>
@@ -987,7 +987,7 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
             {practiceTest.submitted ? (
               <>
                 <div className="text-sm font-extrabold text-slate-900 dark:text-white">
-                  Resultado:{' '}
+                  {lang === 'en' ? 'Result:' : 'Resultado:'}{' '}
                   <span className="text-sky-600 dark:text-sky-400">
                     {practiceTest.questions.filter((q) => practiceTest.answers[q.id] === q.correctIndex).length} /{' '}
                     {practiceTest.questions.length}
@@ -998,7 +998,7 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
                   onClick={handleStartPracticeTest}
                   className="rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold px-4 py-2 cursor-pointer"
                 >
-                  Generar otro test
+                  {lang === 'en' ? 'Generate another test' : 'Generar otro test'}
                 </button>
               </>
             ) : (
@@ -1008,7 +1008,7 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
                 onClick={handleSubmitPracticeTest}
                 className="ml-auto rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-5 py-2.5 cursor-pointer"
               >
-                Corregir test y guardar fallos
+                {lang === 'en' ? 'Grade test & save mistakes' : 'Corregir test y guardar fallos'}
               </button>
             )}
           </div>

@@ -29,7 +29,7 @@ export const StudyNotebookModal: React.FC<StudyNotebookModalProps> = ({
   onJumpToLesson,
   onJumpToExam,
 }) => {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [tab, setTab] = useState<'favorites' | 'notes'>('favorites');
   const [newTitle, setNewTitle] = useState('');
   const [newContent, setNewContent] = useState('');
@@ -46,7 +46,7 @@ export const StudyNotebookModal: React.FC<StudyNotebookModalProps> = ({
   const handleCreateGeneralNote = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newContent.trim()) return;
-    const title = newTitle.trim() || 'Nota rápida de estudio';
+    const title = newTitle.trim() || (lang === 'en' ? 'Quick study note' : 'Nota rápida de estudio');
     onSaveNote({
       kind: 'general',
       targetId: String(Date.now()),

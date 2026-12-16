@@ -1,4 +1,5 @@
 import type { AvatarConfig, LeagueId, UserAccount } from '../types';
+import { getSafeLocalStorage } from '../utils/safeStorage';
 
 const SOCIAL_STATE_KEY = 'kinetia_social_v1';
 
@@ -80,7 +81,7 @@ export function createDefaultSocialState(): SocialState {
 }
 
 export function loadSocialState(storage?: Storage): SocialState {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+  const store = getSafeLocalStorage(storage);
   if (!store) return createDefaultSocialState();
   try {
     const raw = store.getItem(SOCIAL_STATE_KEY);
@@ -113,7 +114,7 @@ export function loadSocialState(storage?: Storage): SocialState {
 }
 
 export function saveSocialState(state: SocialState, storage?: Storage): void {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+  const store = getSafeLocalStorage(storage);
   if (!store) return;
   try {
     store.setItem(SOCIAL_STATE_KEY, JSON.stringify(state));

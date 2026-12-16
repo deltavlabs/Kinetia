@@ -62,11 +62,13 @@ export function getDailyQuestions(
 export function buildDailyShareText(
   puzzleNumber: number,
   results: boolean[],
-  streak: number
+  streak: number,
+  lang: 'es' | 'en' = 'es'
 ): string {
   const squares = results.map((ok) => (ok ? '🟩' : '🟥')).join('');
   const score = results.filter(Boolean).length;
-  const streakLabel = streak > 1 ? ` · Racha ${streak}d` : '';
+  const streakLabel =
+    streak > 1 ? (lang === 'en' ? ` · ${streak}d Streak` : ` · Racha ${streak}d`) : '';
   return `Kinetia Daily #${puzzleNumber} ${squares} 🔥 ${score}/${results.length}${streakLabel} — https://kinetia-edu.vercel.app`;
 }
 

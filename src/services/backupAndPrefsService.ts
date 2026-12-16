@@ -12,6 +12,7 @@ export interface AccessibilityPrefs {
 export interface CreatorProfileLinks {
   creatorName: string;
   role: string;
+  websiteUrl: string;
   contactEmail: string;
   linkedinUrl: string;
   githubUrl: string;
@@ -28,6 +29,7 @@ export const DEFAULT_A11Y_PREFS: AccessibilityPrefs = {
 export const DEFAULT_CREATOR_LINKS: CreatorProfileLinks = {
   creatorName: 'DeltaV Labs',
   role: 'Ingeniería Full-Stack · Educación STEM Interactiva',
+  websiteUrl: 'https://delta-v-labs.vercel.app/',
   contactEmail: 'deltavlabs.dev@gmail.com',
   linkedinUrl: 'https://www.linkedin.com/company/deltav-labs',
   githubUrl: 'https://github.com/deltavlabs',
@@ -112,6 +114,10 @@ export function loadCreatorLinks(): CreatorProfileLinks {
         typeof parsed.role === 'string' && parsed.role.trim()
           ? parsed.role.trim().slice(0, 100)
           : DEFAULT_CREATOR_LINKS.role,
+      websiteUrl: sanitizeExternalUrl(
+        typeof parsed.websiteUrl === 'string' ? parsed.websiteUrl : '',
+        DEFAULT_CREATOR_LINKS.websiteUrl
+      ),
       contactEmail: sanitizeContactEmail(
         typeof parsed.contactEmail === 'string' ? parsed.contactEmail : '',
         DEFAULT_CREATOR_LINKS.contactEmail
@@ -134,6 +140,7 @@ export function saveCreatorLinks(links: CreatorProfileLinks): CreatorProfileLink
   const sanitized: CreatorProfileLinks = {
     creatorName: links.creatorName.trim().slice(0, 80) || DEFAULT_CREATOR_LINKS.creatorName,
     role: links.role.trim().slice(0, 100) || DEFAULT_CREATOR_LINKS.role,
+    websiteUrl: sanitizeExternalUrl(links.websiteUrl, DEFAULT_CREATOR_LINKS.websiteUrl),
     contactEmail: sanitizeContactEmail(links.contactEmail, DEFAULT_CREATOR_LINKS.contactEmail),
     linkedinUrl: sanitizeExternalUrl(links.linkedinUrl, DEFAULT_CREATOR_LINKS.linkedinUrl),
     githubUrl: sanitizeExternalUrl(links.githubUrl, DEFAULT_CREATOR_LINKS.githubUrl),

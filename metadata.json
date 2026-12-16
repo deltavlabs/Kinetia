@@ -1,6 +1,6 @@
 {
-  "name": "EngiLab",
-  "description": "Plataforma educativa interactiva y gamificada para aprender física, circuitos, ondas, estructuras y lógica de ingeniería.",
+  "name": "Kinetia",
+  "description": "Plataforma educativa interactiva STEM de DeltaV Labs para dominar Matemáticas, Física, Química, Ingeniería, Informática, Electrónica, Aeroespacial y Ciencia de Datos.",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }

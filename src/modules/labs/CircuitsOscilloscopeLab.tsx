@@ -6,8 +6,11 @@ import {
   type CircuitTopology,
 } from './labsEngines';
 import { MathFormula } from '../../components/MathFormula';
+import { useLanguage } from '../../context/LanguageContext';
 
 export function CircuitsOscilloscopeLab() {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const [topology, setTopology] = useState<CircuitTopology>('series');
   const [voltageV, setVoltageV] = useState(12);
   const [r1Ohm, setR1Ohm] = useState(220);
@@ -136,7 +139,7 @@ export function CircuitsOscilloscopeLab() {
           ctx.fillStyle = '#38BDF8';
           ctx.fillText(
             topology === 'rc'
-              ? `CH1 Vc(t) [${rcCharging ? 'Carga' : 'Descarga'}]`
+              ? `CH1 Vc(t) [${rcCharging ? (isEn ? 'Charge' : 'Carga') : (isEn ? 'Discharge' : 'Descarga')}]`
               : `CH1 V(R1) = ${metrics.vDrop1V.toFixed(2)} V`,
             12,
             18
@@ -156,7 +159,7 @@ export function CircuitsOscilloscopeLab() {
 
     rafId = window.requestAnimationFrame(loop);
     return () => window.cancelAnimationFrame(rafId);
-  }, [topology, voltageV, r1Ohm, r2Ohm, capacitanceUf, rcCharging, metrics]);
+  }, [topology, voltageV, r1Ohm, r2Ohm, capacitanceUf, rcCharging, metrics, isEn]);
 
   const electronDots = Array.from({ length: 10 }, (_, i) => ((phase * 0.1 + i * 10) % 100) / 100);
 
@@ -168,7 +171,7 @@ export function CircuitsOscilloscopeLab() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">
               <Zap className="w-4 h-4" />
-              Esquema en Vivo (velocidad de electrones ∝ I)
+              {isEn ? 'Live Schematic (electron speed ∝ I)' : 'Esquema en Vivo (velocidad de electrones ∝ I)'}
             </span>
             <span className="font-mono text-xs font-bold text-slate-600 dark:text-slate-300">
               I = {(metrics.totalCurrentA * 1000).toFixed(1)} mA
@@ -279,10 +282,10 @@ export function CircuitsOscilloscopeLab() {
 
         {/* Live Oscilloscope Canvas */}
         <div className="rounded-2xl border border-slate-800 bg-slate-950 overflow-hidden shadow-md">
-          <div className="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between text-xs font-extrabold text-emerald-400">
+          <div className="px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-emerald-400">
             <span className="inline-flex items-center gap-1.5">
               <Activity className="w-4 h-4" />
-              Osciloscopio Digital en Tiempo Real
+              {isEn ? 'Real-Time Digital Oscilloscope' : 'Osciloscopio Digital en Tiempo Real'}
             </span>
             {topology === 'rc' && (
               <button
@@ -290,7 +293,9 @@ export function CircuitsOscilloscopeLab() {
                 onClick={() => setRcCharging((c) => !c)}
                 className="rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 text-[11px] font-bold cursor-pointer"
               >
-                Alternar: {rcCharging ? 'Carga → Descarga' : 'Descarga → Carga'}
+                {isEn
+                  ? `Toggle: ${rcCharging ? 'Charge → Discharge' : 'Discharge → Charge'}`
+                  : `Alternar: ${rcCharging ? 'Carga → Descarga' : 'Descarga → Carga'}`}
               </button>
             )}
           </div>
@@ -303,13 +308,13 @@ export function CircuitsOscilloscopeLab() {
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
           <div>
             <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Topología del Circuito
+              {isEn ? 'Circuit Topology' : 'Topología del Circuito'}
             </span>
             <div className="grid grid-cols-3 gap-2 mt-2">
               {([
-                { id: 'series', label: 'Serie' },
-                { id: 'parallel', label: 'Paralelo' },
-                { id: 'rc', label: 'Circuito RC' },
+                { id: 'series', label: isEn ? 'Series' : 'Serie' },
+                { id: 'parallel', label: isEn ? 'Parallel' : 'Paralelo' },
+                { id: 'rc', label: isEn ? 'RC Circuit' : 'Circuito RC' },
               ] as const).map((item) => (
                 <button
                   key={item.id}
@@ -331,12 +336,12 @@ export function CircuitsOscilloscopeLab() {
           <div className="space-y-4">
             <div>
               <div className="flex justify-between text-xs font-bold mb-1">
-                <span>Voltaje fuente (V)</span>
+                <span>{isEn ? 'Source voltage (V)' : 'Voltaje fuente (V)'}</span>
                 <span className="font-mono text-amber-600 dark:text-amber-400">{voltageV} V</span>
               </div>
               <input
                 type="range"
-                aria-label="Voltaje fuente"
+                aria-label={isEn ? 'Source voltage' : 'Voltaje fuente'}
                 min={3}
                 max={24}
                 step={1}
@@ -348,12 +353,12 @@ export function CircuitsOscilloscopeLab() {
 
             <div>
               <div className="flex justify-between text-xs font-bold mb-1">
-                <span>Resistencia R₁</span>
+                <span>{isEn ? 'Resistance R₁' : 'Resistencia R₁'}</span>
                 <span className="font-mono text-sky-600 dark:text-sky-400">{r1Ohm} Ω</span>
               </div>
               <input
                 type="range"
-                aria-label="Resistencia R1"
+                aria-label={isEn ? 'Resistance R1' : 'Resistencia R1'}
                 min={50}
                 max={1000}
                 step={10}
@@ -366,12 +371,12 @@ export function CircuitsOscilloscopeLab() {
             {topology === 'rc' ? (
               <div>
                 <div className="flex justify-between text-xs font-bold mb-1">
-                  <span>Capacitancia (C)</span>
+                  <span>{isEn ? 'Capacitance (C)' : 'Capacitancia (C)'}</span>
                   <span className="font-mono text-emerald-600 dark:text-emerald-400">{capacitanceUf} μF</span>
                 </div>
                 <input
                   type="range"
-                  aria-label="Capacitancia C"
+                  aria-label={isEn ? 'Capacitance C' : 'Capacitancia C'}
                   min={50}
                   max={2000}
                   step={50}
@@ -383,12 +388,12 @@ export function CircuitsOscilloscopeLab() {
             ) : (
               <div>
                 <div className="flex justify-between text-xs font-bold mb-1">
-                  <span>Resistencia R₂</span>
+                  <span>{isEn ? 'Resistance R₂' : 'Resistencia R₂'}</span>
                   <span className="font-mono text-amber-600 dark:text-amber-400">{r2Ohm} Ω</span>
                 </div>
                 <input
                   type="range"
-                  aria-label="Resistencia R2"
+                  aria-label={isEn ? 'Resistance R2' : 'Resistencia R2'}
                   min={50}
                   max={1000}
                   step={10}
@@ -404,7 +409,9 @@ export function CircuitsOscilloscopeLab() {
           <div className="grid grid-cols-2 gap-3 pt-2">
             <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3">
               <div className="text-[11px] font-bold text-slate-500">
-                {topology === 'rc' ? 'Constante de tiempo τ' : 'Resistencia Req'}
+                {topology === 'rc'
+                  ? (isEn ? 'Time constant τ' : 'Constante de tiempo τ')
+                  : (isEn ? 'Equivalent Req' : 'Resistencia Req')}
               </div>
               <div className="font-mono text-base font-black text-slate-900 dark:text-white">
                 {topology === 'rc'
@@ -414,7 +421,9 @@ export function CircuitsOscilloscopeLab() {
             </div>
             <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3">
               <div className="text-[11px] font-bold text-slate-500">
-                {topology === 'rc' ? 'Corriente pico I₀' : 'Potencia disipada'}
+                {topology === 'rc'
+                  ? (isEn ? 'Peak current I₀' : 'Corriente pico I₀')
+                  : (isEn ? 'Power dissipated' : 'Potencia disipada')}
               </div>
               <div className="font-mono text-base font-black text-emerald-600 dark:text-emerald-400">
                 {topology === 'rc'
@@ -428,7 +437,7 @@ export function CircuitsOscilloscopeLab() {
         {/* KaTeX Equations Card */}
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70 p-5 space-y-3">
           <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Leyes del Circuito
+            {isEn ? 'Circuit Laws' : 'Leyes del Circuito'}
           </p>
           {topology === 'series' && (
             <MathFormula

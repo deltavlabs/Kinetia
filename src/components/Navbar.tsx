@@ -409,7 +409,7 @@ export function Navbar({
                 }}
                 className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/40 cursor-pointer"
               >
-                Sugerir mejora / Reportar error
+                {lang === 'en' ? 'Suggest improvement / Report bug' : 'Sugerir mejora / Reportar error'}
               </button>
             )}
           </div>

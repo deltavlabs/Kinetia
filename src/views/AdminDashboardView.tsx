@@ -95,7 +95,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   onRevokeCertificate,
   onNavigate,
 }) => {
-  const { t, stageText } = useLanguage();
+  const { lang, t, stageText } = useLanguage();
+  const isEn = lang === 'en';
 
   // Analytics & Backend status
   const analytics = useMemo(() => computePlatformAnalytics(), []);
@@ -191,17 +192,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
   const handleGenerateCertificate = (e: React.FormEvent) => {
     e.preventDefault();
-    const safeName = certStudentName.trim() || 'Estudiante de Prueba';
+    const safeName = certStudentName.trim() || (isEn ? 'Sample Student' : 'Estudiante de Prueba');
     const stageMeta = stageText(certStage);
     const matchedSubject =
       stageSubjects.find((s) => s.id === certSubject) ?? stageSubjects[0];
-    const subjectTitle = matchedSubject?.title ?? 'Física';
+    const subjectTitle = matchedSubject?.title ?? (isEn ? 'Physics' : 'Física');
 
     if (certTier === 'stage') {
       onPreviewCertificate({
         tier: 'stage',
         studentName: safeName,
-        title: `Diploma Completo STEM — ${stageMeta.label}`,
+        title: isEn
+          ? `Complete STEM Diploma — ${stageMeta.label}`
+          : `Diploma Completo STEM — ${stageMeta.label}`,
         academicLevel: certStage,
         subjectsCompleted: stageSubjects.map((s) => s.title),
         isDemo: false,
@@ -925,10 +928,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             </div>
             <div>
               <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
-                Feedback y Reportes ({feedbackReports.length})
+                {isEn
+                  ? `Feedback & Reports (${feedbackReports.length})`
+                  : `Feedback y Reportes (${feedbackReports.length})`}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Mensajes enviados desde el buzón de Kinetia (Cloud Firestore + copia local).
+                {isEn
+                  ? 'Messages sent from the Kinetia inbox (Cloud Firestore + local copy).'
+                  : 'Mensajes enviados desde el buzón de Kinetia (Cloud Firestore + copia local).'}
               </p>
             </div>
           </div>
@@ -945,7 +952,17 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
-                {f === 'all' ? 'Todos' : f === 'open' ? 'Pendientes' : 'Resueltos'}
+                {f === 'all'
+                  ? isEn
+                    ? 'All'
+                    : 'Todos'
+                  : f === 'open'
+                  ? isEn
+                    ? 'Open'
+                    : 'Pendientes'
+                  : isEn
+                  ? 'Resolved'
+                  : 'Resueltos'}
               </button>
             ))}
             <button
@@ -955,14 +972,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loadingFeedback ? 'animate-spin' : ''}`} />
-              <span>Actualizar</span>
+              <span>{isEn ? 'Refresh' : 'Actualizar'}</span>
             </button>
           </div>
         </div>
 
         {filteredFeedback.length === 0 ? (
           <p className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 p-6 text-center text-xs text-slate-500 dark:text-slate-400">
-            No hay reportes en esta categoría todavía.
+            {isEn ? 'No reports in this category yet.' : 'No hay reportes en esta categoría todavía.'}
           </p>
         ) : (
           <div className="space-y-3">
@@ -989,7 +1006,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                       {item.type}
                     </span>
                     <span className="font-bold text-slate-800 dark:text-slate-200">
-                      {item.userName || 'Usuario'}
+                      {item.userName || (isEn ? 'User' : 'Usuario')}
                     </span>
                     {item.email && (
                       <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
@@ -1015,7 +1032,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   }`}
                 >
                   <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{item.status === 'resolved' ? 'Reabrir' : 'Marcar como resuelto'}</span>
+                  <span>
+                    {item.status === 'resolved'
+                      ? isEn
+                        ? 'Reopen'
+                        : 'Reabrir'
+                      : isEn
+                      ? 'Mark as resolved'
+                      : 'Marcar como resuelto'}
+                  </span>
                 </button>
               </div>
             ))}

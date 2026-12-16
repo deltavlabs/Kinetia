@@ -7,8 +7,19 @@ import {
   numericalDerivative,
 } from './labsEngines';
 import { MathFormula } from '../../components/MathFormula';
+import { useLanguage } from '../../context/LanguageContext';
+
+const PRESET_LABELS_EN: Record<string, string> = {
+  quadratic: 'Parabola',
+  sine: 'Sine Wave',
+  cubic: 'Cubic',
+  gaussian: 'Gaussian Bell',
+  rational: 'Lorentz Curve',
+};
 
 export function FunctionGrapherLab() {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const [presetId, setPresetId] = useState(FUNCTION_PRESETS[0].id);
   const [expr, setExpr] = useState(FUNCTION_PRESETS[0].expr);
   const [paramA, setParamA] = useState(FUNCTION_PRESETS[0].defaultA);
@@ -218,12 +229,12 @@ export function FunctionGrapherLab() {
           <div className="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sky-400">
               <LineChart className="w-4 h-4" />
-              Graficadora Interactiva (arrastra para mover)
+              {isEn ? 'Interactive Grapher (drag to pan)' : 'Graficadora Interactiva (arrastra para mover)'}
             </span>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                aria-label="Acercar"
+                aria-label={isEn ? 'Zoom in' : 'Acercar'}
                 onClick={() => setScalePx((s) => Math.min(120, s * 1.25))}
                 className="rounded-lg bg-slate-800 hover:bg-slate-700 text-white p-1.5 cursor-pointer"
               >
@@ -231,7 +242,7 @@ export function FunctionGrapherLab() {
               </button>
               <button
                 type="button"
-                aria-label="Alejar"
+                aria-label={isEn ? 'Zoom out' : 'Alejar'}
                 onClick={() => setScalePx((s) => Math.max(16, s / 1.25))}
                 className="rounded-lg bg-slate-800 hover:bg-slate-700 text-white p-1.5 cursor-pointer"
               >
@@ -239,7 +250,7 @@ export function FunctionGrapherLab() {
               </button>
               <button
                 type="button"
-                aria-label="Centrar vista"
+                aria-label={isEn ? 'Center view' : 'Centrar vista'}
                 onClick={() => {
                   setCenterX(0);
                   setCenterY(0);
@@ -269,27 +280,27 @@ export function FunctionGrapherLab() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="rounded-2xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/60 dark:bg-amber-950/20 p-4 space-y-1.5">
             <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-              Derivada Visual (Recta Tangente)
+              {isEn ? 'Visual Derivative (Tangent Line)' : 'Derivada Visual (Recta Tangente)'}
             </div>
             <MathFormula
-              formula={`f'(${x0.toFixed(1)}) \\approx ${Number.isFinite(slopeAtX0) ? slopeAtX0.toFixed(3) : '\\text{indef.}'}`}
+              formula={`f'(${x0.toFixed(1)}) \\approx ${Number.isFinite(slopeAtX0) ? slopeAtX0.toFixed(3) : isEn ? '\\text{undef.}' : '\\text{indef.}'}`}
               className="text-base text-slate-900 dark:text-white"
             />
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Punto: ({x0.toFixed(1)}, {Number.isFinite(yAtX0) ? yAtX0.toFixed(2) : '—'})
+              {isEn ? 'Point:' : 'Punto:'} ({x0.toFixed(1)}, {Number.isFinite(yAtX0) ? yAtX0.toFixed(2) : '—'})
             </p>
           </div>
 
           <div className="rounded-2xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/60 dark:bg-emerald-950/20 p-4 space-y-1.5">
             <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-              Integral de Riemann ({rectCount} rectángulos)
+              {isEn ? `Riemann Integral (${rectCount} rectangles)` : `Integral de Riemann (${rectCount} rectángulos)`}
             </div>
             <MathFormula
               formula={`\\int_{${intStart.toFixed(1)}}^{${intEnd.toFixed(1)}} f(x)\\,dx \\approx ${riemann ? riemann.area.toFixed(3) : '0'}`}
               className="text-base text-slate-900 dark:text-white"
             />
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Área neta sombreada (verde positivo, rojo negativo)
+              {isEn ? 'Shaded net area (green positive, red negative)' : 'Área neta sombreada (verde positivo, rojo negativo)'}
             </p>
           </div>
         </div>
@@ -301,7 +312,7 @@ export function FunctionGrapherLab() {
           {/* Presets */}
           <div>
             <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Funciones Rápidas
+              {isEn ? 'Quick Functions' : 'Funciones Rápidas'}
             </span>
             <div className="flex flex-wrap gap-1.5 mt-2">
               {FUNCTION_PRESETS.map((p) => (
@@ -315,7 +326,7 @@ export function FunctionGrapherLab() {
                       : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-sky-400'
                   }`}
                 >
-                  {p.label}
+                  {isEn ? (PRESET_LABELS_EN[p.id] ?? p.label) : p.label}
                 </button>
               ))}
             </div>
@@ -324,7 +335,7 @@ export function FunctionGrapherLab() {
           {/* Expression input */}
           <div>
             <label htmlFor="grapher-expr" className="text-xs font-extrabold text-slate-700 dark:text-slate-200 block mb-1">
-              Expresión personalizada f(x):
+              {isEn ? 'Custom expression f(x):' : 'Expresión personalizada f(x):'}
             </label>
             <input
               id="grapher-expr"
@@ -332,12 +343,14 @@ export function FunctionGrapherLab() {
               type="text"
               value={expr}
               onChange={(e) => setExpr(e.target.value)}
-              placeholder="Ej: a*sin(b*x) + c"
+              placeholder={isEn ? 'E.g.: a*sin(b*x) + c' : 'Ej: a*sin(b*x) + c'}
               className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
             />
             {!compiledFn ? (
               <p className="text-xs text-rose-600 mt-1 font-semibold">
-                Sintaxis no válida. Usa x, a, b, c y funciones como sin, cos, exp, sqrt, ln.
+                {isEn
+                  ? 'Invalid syntax. Use x, a, b, c and functions like sin, cos, exp, sqrt, ln.'
+                  : 'Sintaxis no válida. Usa x, a, b, c y funciones como sin, cos, exp, sqrt, ln.'}
               </p>
             ) : (
               activePreset && expr === activePreset.expr && (
@@ -351,9 +364,9 @@ export function FunctionGrapherLab() {
           {/* Parameters a, b, c */}
           <div className="space-y-3">
             {[
-              { label: 'Parámetro a', val: paramA, set: setParamA, min: -4, max: 4 },
-              { label: 'Parámetro b', val: paramB, set: setParamB, min: -4, max: 4 },
-              { label: 'Parámetro c', val: paramC, set: setParamC, min: -4, max: 4 },
+              { label: isEn ? 'Parameter a' : 'Parámetro a', val: paramA, set: setParamA, min: -4, max: 4 },
+              { label: isEn ? 'Parameter b' : 'Parámetro b', val: paramB, set: setParamB, min: -4, max: 4 },
+              { label: isEn ? 'Parameter c' : 'Parámetro c', val: paramC, set: setParamC, min: -4, max: 4 },
             ].map((p) => (
               <div key={p.label}>
                 <div className="flex justify-between text-xs font-bold mb-0.5">
@@ -384,13 +397,13 @@ export function FunctionGrapherLab() {
                 checked={showDerivative}
                 onChange={(e) => setShowDerivative(e.target.checked)}
               />
-              Derivada Visual en x₀ = {x0.toFixed(1)}
+              {isEn ? `Visual Derivative at x₀ = ${x0.toFixed(1)}` : `Derivada Visual en x₀ = ${x0.toFixed(1)}`}
             </label>
           </div>
           {showDerivative && (
             <input
               type="range"
-              aria-label="Punto x0 de la tangente"
+              aria-label={isEn ? 'Tangent point x0' : 'Punto x0 de la tangente'}
               min={-5}
               max={5}
               step={0.1}
@@ -407,16 +420,20 @@ export function FunctionGrapherLab() {
                 checked={showIntegral}
                 onChange={(e) => setShowIntegral(e.target.checked)}
               />
-              Integral de Riemann [{intStart}, {intEnd}] · n = {rectCount}
+              {isEn
+                ? `Riemann Integral [${intStart}, ${intEnd}] · n = ${rectCount}`
+                : `Integral de Riemann [${intStart}, ${intEnd}] · n = ${rectCount}`}
             </label>
             {showIntegral && (
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <span className="text-[11px] text-slate-500">Límite inferior: {intStart}</span>
+                    <span className="text-[11px] text-slate-500">
+                      {isEn ? `Lower bound: ${intStart}` : `Límite inferior: ${intStart}`}
+                    </span>
                     <input
                       type="range"
-                      aria-label="Límite inferior de integración"
+                      aria-label={isEn ? 'Lower integration bound' : 'Límite inferior de integración'}
                       min={-5}
                       max={4}
                       step={0.5}
@@ -426,10 +443,12 @@ export function FunctionGrapherLab() {
                     />
                   </div>
                   <div>
-                    <span className="text-[11px] text-slate-500">Límite superior: {intEnd}</span>
+                    <span className="text-[11px] text-slate-500">
+                      {isEn ? `Upper bound: ${intEnd}` : `Límite superior: ${intEnd}`}
+                    </span>
                     <input
                       type="range"
-                      aria-label="Límite superior de integración"
+                      aria-label={isEn ? 'Upper integration bound' : 'Límite superior de integración'}
                       min={-4}
                       max={5}
                       step={0.5}
@@ -440,10 +459,12 @@ export function FunctionGrapherLab() {
                   </div>
                 </div>
                 <div>
-                  <span className="text-[11px] text-slate-500">Rectángulos (n = {rectCount})</span>
+                  <span className="text-[11px] text-slate-500">
+                    {isEn ? `Rectangles (n = ${rectCount})` : `Rectángulos (n = ${rectCount})`}
+                  </span>
                   <input
                     type="range"
-                    aria-label="Número de rectángulos de Riemann"
+                    aria-label={isEn ? 'Number of Riemann rectangles' : 'Número de rectángulos de Riemann'}
                     min={4}
                     max={60}
                     step={2}

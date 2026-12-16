@@ -31,7 +31,7 @@ export function VerifyCertificateView({
   onGoToProfile,
   onOpenCertificate,
 }: VerifyCertificateViewProps) {
-  const { t, stageText } = useLanguage();
+  const { lang, t, stageText } = useLanguage();
   const [query, setQuery] = useState(initialQueryId ?? '');
   const [submittedCode, setSubmittedCode] = useState<string | null>(initialQueryId ?? null);
   const [verifiedCert, setVerifiedCert] = useState<IssuedCertificate | null>(() =>
@@ -143,7 +143,11 @@ export function VerifyCertificateView({
             className="rounded-2xl border border-sky-200 dark:border-sky-800 bg-sky-50/50 dark:bg-sky-950/30 p-6 flex items-center gap-3 text-sm font-semibold text-sky-800 dark:text-sky-200"
           >
             <div className="w-5 h-5 rounded-full border-2 border-sky-600 dark:border-sky-400 border-t-transparent animate-spin shrink-0" />
-            <span>Verificando credencial {submittedCode.toUpperCase()} en el registro oficial...</span>
+            <span>
+              {lang === 'en'
+                ? `Verifying credential ${submittedCode.toUpperCase()} in the official registry...`
+                : `Verificando credencial ${submittedCode.toUpperCase()} en el registro oficial...`}
+            </span>
           </div>
         ) : verifiedCert ? (
           <div

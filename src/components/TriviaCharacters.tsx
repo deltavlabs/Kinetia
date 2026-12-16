@@ -5,6 +5,7 @@ export interface TriviaCharacterMeta {
   id: SubjectId;
   name: string;
   subjectLabel: string;
+  subjectLabelEn: string;
   color: string;
   bgTint: string;
   tagline: string;
@@ -15,6 +16,7 @@ export const TRIVIA_CHARACTERS: TriviaCharacterMeta[] = [
     id: 'matematicas',
     name: 'Sigma',
     subjectLabel: 'Matemáticas',
+    subjectLabelEn: 'Mathematics',
     color: '#2563EB',
     bgTint: '#DBEAFE',
     tagline: 'Mini robot geométrico con antenas π',
@@ -23,6 +25,7 @@ export const TRIVIA_CHARACTERS: TriviaCharacterMeta[] = [
     id: 'fisica',
     name: 'Newton',
     subjectLabel: 'Física',
+    subjectLabelEn: 'Physics',
     color: '#06B6D4',
     bgTint: '#CFFAFE',
     tagline: 'Manzana atómica con electrones orbitando',
@@ -31,6 +34,7 @@ export const TRIVIA_CHARACTERS: TriviaCharacterMeta[] = [
     id: 'quimica',
     name: 'Alqui',
     subjectLabel: 'Química',
+    subjectLabelEn: 'Chemistry',
     color: '#10B981',
     bgTint: '#D1FAE5',
     tagline: 'Matraz Erlenmeyer sonriente con burbujas',
@@ -39,6 +43,7 @@ export const TRIVIA_CHARACTERS: TriviaCharacterMeta[] = [
     id: 'ingenieria',
     name: 'Torque',
     subjectLabel: 'Ingeniería',
+    subjectLabelEn: 'Engineering',
     color: '#F59E0B',
     bgTint: '#FEF3C7',
     tagline: 'Engranaje amigable con casco de obra',
@@ -47,6 +52,7 @@ export const TRIVIA_CHARACTERS: TriviaCharacterMeta[] = [
     id: 'computer_science',
     name: 'Bit',
     subjectLabel: 'Programación y Lógica',
+    subjectLabelEn: 'Programming & Logic',
     color: '#6366F1',
     bgTint: '#E0E7FF',
     tagline: 'Microchip pixelado con ojos LED y brazos { }',
@@ -55,6 +61,7 @@ export const TRIVIA_CHARACTERS: TriviaCharacterMeta[] = [
     id: 'electronics',
     name: 'Volt',
     subjectLabel: 'Tecnología y Electrónica',
+    subjectLabelEn: 'Technology & Electronics',
     color: '#EAB308',
     bgTint: '#FEF9C3',
     tagline: 'Condensador-rayo con cara de osciloscopio',
@@ -63,6 +70,7 @@ export const TRIVIA_CHARACTERS: TriviaCharacterMeta[] = [
     id: 'aerospace',
     name: 'Delta',
     subjectLabel: 'Astronomía y Aeroespacial',
+    subjectLabelEn: 'Astronomy & Aerospace',
     color: '#F97316',
     bgTint: '#FFEDD5',
     tagline: 'Mini cohete con visor de astronauta',
@@ -71,6 +79,7 @@ export const TRIVIA_CHARACTERS: TriviaCharacterMeta[] = [
     id: 'data_science',
     name: 'Gauss',
     subjectLabel: 'Estadística y Datos',
+    subjectLabelEn: 'Statistics & Data',
     color: '#A855F7',
     bgTint: '#F3E8FF',
     tagline: 'Campana de Gauss sonriente con lupa',
@@ -84,6 +93,11 @@ export const TRIVIA_CHARACTER_MAP: Record<SubjectId, TriviaCharacterMeta> = TRIV
   },
   {} as Record<SubjectId, TriviaCharacterMeta>
 );
+
+export function getTriviaSubjectLabel(id: SubjectId, lang: 'es' | 'en'): string {
+  const meta = TRIVIA_CHARACTER_MAP[id];
+  return lang === 'en' ? meta.subjectLabelEn : meta.subjectLabel;
+}
 
 interface TriviaCharacterAvatarProps {
   subjectId: SubjectId;

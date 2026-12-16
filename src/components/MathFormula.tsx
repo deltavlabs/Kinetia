@@ -27,6 +27,8 @@ export const MathFormula: React.FC<MathFormulaProps> = ({
         throwOnError: false,
         strict: false,
         trust: false,
+        maxExpand: 1000,
+        maxSize: 50,
         output: 'htmlAndMathml',
       });
     } catch {

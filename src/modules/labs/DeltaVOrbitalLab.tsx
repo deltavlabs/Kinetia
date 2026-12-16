@@ -9,8 +9,17 @@ import {
   type PlanetId,
 } from './labsEngines';
 import { MathFormula } from '../../components/MathFormula';
+import { useLanguage } from '../../context/LanguageContext';
+
+const PLANET_NAMES_EN: Record<PlanetId, string> = {
+  earth: 'Earth',
+  moon: 'Moon',
+  mars: 'Mars',
+};
 
 export function DeltaVOrbitalLab() {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const [planetId, setPlanetId] = useState<PlanetId>('earth');
   const [altitudeKm, setAltitudeKm] = useState(PLANETS.earth.defaultAltitudeKm);
   const [speedKms, setSpeedKms] = useState(PLANETS.earth.defaultSpeedKms);
@@ -242,7 +251,7 @@ export function DeltaVOrbitalLab() {
           <div className="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-sky-400">
               <Rocket className="w-4 h-4" />
-              <span>Simulador Orbital DeltaV · {planet.name}</span>
+              <span>{isEn ? 'DeltaV Orbital Simulator' : 'Simulador Orbital DeltaV'} · {isEn ? PLANET_NAMES_EN[planetId] : planet.name}</span>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -251,7 +260,7 @@ export function DeltaVOrbitalLab() {
                 className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 text-xs font-bold cursor-pointer"
               >
                 {running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                {running ? 'Pausar' : 'Reanudar'}
+                {running ? (isEn ? 'Pause' : 'Pausar') : (isEn ? 'Resume' : 'Reanudar')}
               </button>
               <button
                 type="button"
@@ -259,7 +268,7 @@ export function DeltaVOrbitalLab() {
                 className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 text-xs font-bold cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                Relanzar
+                {isEn ? 'Relaunch' : 'Relanzar'}
               </button>
             </div>
           </div>
@@ -285,17 +294,23 @@ export function DeltaVOrbitalLab() {
               {prediction.status === 'impact' || crashed ? (
                 <>
                   <AlertTriangle className="w-4 h-4 text-rose-400" />
-                  Impacto atmosférico / superficie: sube el impulso Δv o reduce el ángulo de entrada.
+                  {isEn
+                    ? 'Atmospheric / surface impact: increase Δv impulse or reduce injection angle.'
+                    : 'Impacto atmosférico / superficie: sube el impulso Δv o reduce el ángulo de entrada.'}
                 </>
               ) : prediction.status === 'escape' ? (
                 <>
                   <Sparkles className="w-4 h-4 text-amber-400" />
-                  ¡Velocidad de escape superada! Trayectoria hiperbólica interplanetaria.
+                  {isEn
+                    ? 'Escape velocity exceeded! Hyperbolic interplanetary trajectory.'
+                    : '¡Velocidad de escape superada! Trayectoria hiperbólica interplanetaria.'}
                 </>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4 text-emerald-400" />
-                  Órbita estable ({prediction.eccentricity < 0.05 ? 'casi circular' : 'elíptica'}, e = {prediction.eccentricity.toFixed(2)})
+                  {isEn
+                    ? `Stable orbit (${prediction.eccentricity < 0.05 ? 'near-circular' : 'elliptical'}, e = ${prediction.eccentricity.toFixed(2)})`
+                    : `Órbita estable (${prediction.eccentricity < 0.05 ? 'casi circular' : 'elíptica'}, e = ${prediction.eccentricity.toFixed(2)})`}
                 </>
               )}
             </span>
@@ -305,25 +320,25 @@ export function DeltaVOrbitalLab() {
         {/* Live Telemetry Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
-            <div className="text-[11px] font-bold uppercase text-slate-500">Velocidad actual</div>
+            <div className="text-[11px] font-bold uppercase text-slate-500">{isEn ? 'Current speed' : 'Velocidad actual'}</div>
             <div className="font-mono text-lg font-black text-sky-600 dark:text-sky-400">
               {liveSpeedKms.toFixed(2)} km/s
             </div>
           </div>
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
-            <div className="text-[11px] font-bold uppercase text-slate-500">Altitud actual</div>
+            <div className="text-[11px] font-bold uppercase text-slate-500">{isEn ? 'Current altitude' : 'Altitud actual'}</div>
             <div className="font-mono text-lg font-black text-slate-900 dark:text-white">
               {Math.round(liveAltitudeKm)} km
             </div>
           </div>
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
-            <div className="text-[11px] font-bold uppercase text-slate-500">Apogeo</div>
+            <div className="text-[11px] font-bold uppercase text-slate-500">{isEn ? 'Apogee' : 'Apogeo'}</div>
             <div className="font-mono text-lg font-black text-emerald-600 dark:text-emerald-400">
               {Number.isFinite(prediction.apogeeKm) ? `${Math.round(prediction.apogeeKm)} km` : '∞ (Escape)'}
             </div>
           </div>
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
-            <div className="text-[11px] font-bold uppercase text-slate-500">Perigeo</div>
+            <div className="text-[11px] font-bold uppercase text-slate-500">{isEn ? 'Perigee' : 'Perigeo'}</div>
             <div className="font-mono text-lg font-black text-amber-600 dark:text-amber-400">
               {Math.round(prediction.perigeeKm)} km
             </div>
@@ -336,7 +351,7 @@ export function DeltaVOrbitalLab() {
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
           <div>
             <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Cuerpo Celeste
+              {isEn ? 'Celestial Body' : 'Cuerpo Celeste'}
             </span>
             <div className="grid grid-cols-3 gap-2 mt-2">
               {(['earth', 'moon', 'mars'] as PlanetId[]).map((pid) => (
@@ -351,7 +366,7 @@ export function DeltaVOrbitalLab() {
                       : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-sky-400'
                   }`}
                 >
-                  {PLANETS[pid].name}
+                  {isEn ? PLANET_NAMES_EN[pid] : PLANETS[pid].name}
                 </button>
               ))}
             </div>
@@ -360,12 +375,12 @@ export function DeltaVOrbitalLab() {
           <div className="space-y-4">
             <div>
               <div className="flex justify-between text-xs font-bold mb-1">
-                <span>Impulso orbital (Δv)</span>
+                <span>{isEn ? 'Orbital impulse (Δv)' : 'Impulso orbital (Δv)'}</span>
                 <span className="font-mono text-sky-600 dark:text-sky-400">{speedKms.toFixed(2)} km/s</span>
               </div>
               <input
                 type="range"
-                aria-label="Impulso orbital delta-v"
+                aria-label={isEn ? 'Orbital impulse delta-v' : 'Impulso orbital delta-v'}
                 min={minSpeedSlider}
                 max={maxSpeedSlider}
                 step={0.05}
@@ -381,12 +396,12 @@ export function DeltaVOrbitalLab() {
 
             <div>
               <div className="flex justify-between text-xs font-bold mb-1">
-                <span>Altitud inicial</span>
+                <span>{isEn ? 'Initial altitude' : 'Altitud inicial'}</span>
                 <span className="font-mono text-emerald-600 dark:text-emerald-400">{altitudeKm} km</span>
               </div>
               <input
                 type="range"
-                aria-label="Altitud inicial"
+                aria-label={isEn ? 'Initial altitude' : 'Altitud inicial'}
                 min={150}
                 max={maxAltSlider}
                 step={50}
@@ -398,12 +413,12 @@ export function DeltaVOrbitalLab() {
 
             <div>
               <div className="flex justify-between text-xs font-bold mb-1">
-                <span>Ángulo de inyección</span>
+                <span>{isEn ? 'Injection angle' : 'Ángulo de inyección'}</span>
                 <span className="font-mono text-amber-600 dark:text-amber-400">{angleDeg}°</span>
               </div>
               <input
                 type="range"
-                aria-label="Ángulo de inyección"
+                aria-label={isEn ? 'Injection angle' : 'Ángulo de inyección'}
                 min={-35}
                 max={35}
                 step={1}
@@ -423,7 +438,7 @@ export function DeltaVOrbitalLab() {
               }}
               className="rounded-lg border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 px-3 py-1.5 text-xs font-bold cursor-pointer"
             >
-              Ajustar a Órbita Circular
+              {isEn ? 'Set Circular Orbit' : 'Ajustar a Órbita Circular'}
             </button>
             <button
               type="button"
@@ -433,7 +448,7 @@ export function DeltaVOrbitalLab() {
               }}
               className="rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 px-3 py-1.5 text-xs font-bold cursor-pointer"
             >
-              Probar Escape Interplanetario
+              {isEn ? 'Test Interplanetary Escape' : 'Probar Escape Interplanetario'}
             </button>
           </div>
         </div>
@@ -441,7 +456,7 @@ export function DeltaVOrbitalLab() {
         {/* KaTeX Astrodynamics Formula Card */}
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70 p-5 space-y-3">
           <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Ecuaciones de Astrodinámica (Vis-Viva)
+            {isEn ? 'Astrodynamics Equations (Vis-Viva)' : 'Ecuaciones de Astrodinámica (Vis-Viva)'}
           </p>
           <MathFormula
             displayMode
@@ -453,7 +468,8 @@ export function DeltaVOrbitalLab() {
           />
           {prediction.periodMin && (
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Período orbital estimado: <strong className="text-slate-900 dark:text-white">{prediction.periodMin.toFixed(1)} min</strong>
+              {isEn ? 'Estimated orbital period:' : 'Período orbital estimado:'}{' '}
+              <strong className="text-slate-900 dark:text-white">{prediction.periodMin.toFixed(1)} min</strong>
             </p>
           )}
         </div>

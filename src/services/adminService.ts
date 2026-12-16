@@ -5,6 +5,7 @@ import { QUIZ_BANK } from '../engine/quiz';
 import { BADGES, MODULES_META } from '../engine/progress';
 import { GLOBAL_PLAYERS_SEED, type PlayerProfile } from './socialService';
 import type { AcademicLevelId, SubjectId, UserProgress } from '../types';
+import { getSafeLocalStorage } from '../utils/safeStorage';
 
 export const ANNOUNCEMENT_STORAGE_KEY = 'kinetia_announcement_v1';
 export const ADMIN_PLAYERS_STORAGE_KEY = 'kinetia_admin_players_v1';
@@ -37,7 +38,7 @@ export function createDefaultAnnouncement(): GlobalAnnouncement {
 }
 
 export function loadGlobalAnnouncement(storage?: Storage): GlobalAnnouncement {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+  const store = getSafeLocalStorage(storage);
   if (!store) return createDefaultAnnouncement();
   try {
     const raw = store.getItem(ANNOUNCEMENT_STORAGE_KEY);
@@ -69,7 +70,7 @@ export function saveGlobalAnnouncement(
     tone: announcement.tone,
     updatedAt: new Date().toISOString(),
   };
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+  const store = getSafeLocalStorage(storage);
   if (store) {
     try {
       store.setItem(ANNOUNCEMENT_STORAGE_KEY, JSON.stringify(clean));
@@ -81,7 +82,7 @@ export function saveGlobalAnnouncement(
 }
 
 export function loadUnlockedShopThemes(storage?: Storage): string[] {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+  const store = getSafeLocalStorage(storage);
   if (!store) return ['theme_classic'];
   try {
     const raw = store.getItem(UNLOCKED_SHOP_STORAGE_KEY);
@@ -96,7 +97,7 @@ export function loadUnlockedShopThemes(storage?: Storage): string[] {
 }
 
 export function saveUnlockedShopThemes(ids: string[], storage?: Storage): void {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+  const store = getSafeLocalStorage(storage);
   if (!store) return;
   try {
     store.setItem(UNLOCKED_SHOP_STORAGE_KEY, JSON.stringify(Array.from(new Set(ids))));
@@ -162,7 +163,7 @@ export function buildGodModeUnlockedProgress(current: UserProgress): UserProgres
 
 /** Managed global ranking players (seeded + persisted overrides so Admin can edit/delete/reset) */
 export function loadManagedRankingPlayers(storage?: Storage): PlayerProfile[] {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+  const store = getSafeLocalStorage(storage);
   if (!store) return [...GLOBAL_PLAYERS_SEED];
   try {
     const raw = store.getItem(ADMIN_PLAYERS_STORAGE_KEY);
@@ -183,7 +184,7 @@ export function loadManagedRankingPlayers(storage?: Storage): PlayerProfile[] {
 }
 
 export function saveManagedRankingPlayers(players: PlayerProfile[], storage?: Storage): void {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+  const store = getSafeLocalStorage(storage);
   if (!store) return;
   try {
     store.setItem(ADMIN_PLAYERS_STORAGE_KEY, JSON.stringify(players));

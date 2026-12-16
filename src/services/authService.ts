@@ -14,6 +14,7 @@ import {
   FREE_AUTH_PROVIDERS,
   getFirebaseAuth,
 } from './firebaseConfig';
+import { getSafeLocalStorage } from '../utils/safeStorage';
 
 const ACCOUNTS_KEY = 'kinetia_accounts_v1';
 const SESSION_KEY = 'kinetia_session_v1';
@@ -97,7 +98,7 @@ export function isLegacyMockAccount(record: {
 }
 
 function readCachedAccounts(storage?: Storage): UserAccount[] {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+  const store = getSafeLocalStorage(storage);
   if (!store) return [];
   try {
     const raw = store.getItem(ACCOUNTS_KEY);
@@ -123,7 +124,7 @@ function readCachedAccounts(storage?: Storage): UserAccount[] {
 }
 
 function writeCachedAccounts(accounts: UserAccount[], storage?: Storage): void {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+  const store = getSafeLocalStorage(storage);
   if (!store) return;
   try {
     store.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
@@ -152,7 +153,7 @@ export function removeLocalRegisteredAccount(accountId: string, storage?: Storag
 }
 
 export function getCurrentSession(storage?: Storage): UserAccount {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+  const store = getSafeLocalStorage(storage);
   if (!store) return createGuestAccount();
   try {
     const raw = store.getItem(SESSION_KEY);
@@ -216,7 +217,7 @@ export function getCurrentSession(storage?: Storage): UserAccount {
 }
 
 export function saveSession(account: UserAccount, storage?: Storage): void {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+  const store = getSafeLocalStorage(storage);
   if (!store) return;
   try {
     store.setItem(SESSION_KEY, JSON.stringify(account));

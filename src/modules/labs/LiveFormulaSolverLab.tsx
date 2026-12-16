@@ -2,8 +2,53 @@ import { useMemo, useState } from 'react';
 import { Calculator, Sparkles } from 'lucide-react';
 import { LIVE_FORMULAS, solveLiveFormula } from './labsEngines';
 import { MathFormula } from '../../components/MathFormula';
+import { useLanguage } from '../../context/LanguageContext';
+
+const FORMULA_EN: Record<
+  string,
+  { title: string; subject: string; description: string; vars: Record<string, string> }
+> = {
+  newton_f_ma: {
+    title: "Newton's Second Law",
+    subject: 'Physics',
+    description: 'Relationship between net force, inertial mass, and acceleration.',
+    vars: { F: 'Net force', m: 'Mass', a: 'Acceleration' },
+  },
+  ideal_gas: {
+    title: 'Ideal Gas Law',
+    subject: 'Chemistry',
+    description: 'Equation of state with R = 8.314 J/(mol·K).',
+    vars: { P: 'Pressure', V: 'Volume', n: 'Moles', T: 'Temperature' },
+  },
+  ohm_law: {
+    title: "Ohm's Law",
+    subject: 'Electronics',
+    description: 'Relationship between electrical voltage, current, and resistance.',
+    vars: { V: 'Voltage', I: 'Current', R: 'Resistance' },
+  },
+  tsiolkovsky: {
+    title: 'Tsiolkovsky Rocket Equation',
+    subject: 'Aerospace',
+    description: 'Delta-v impulse budget calculation with g₀ = 9.80665 m/s².',
+    vars: { dv: 'Delta-v', isp: 'Specific impulse', m0: 'Initial mass', mf: 'Final dry mass' },
+  },
+  kinetic_energy: {
+    title: 'Translational Kinetic Energy',
+    subject: 'Physics',
+    description: 'Energy due to the motion of a classical body.',
+    vars: { Ec: 'Kinetic energy', m: 'Mass', v: 'Velocity' },
+  },
+  wave_speed: {
+    title: 'Wave Propagation Speed',
+    subject: 'Physics',
+    description: 'Fundamental relation between wave speed, wavelength, and frequency.',
+    vars: { v: 'Speed', lam: 'Wavelength', f: 'Frequency' },
+  },
+};
 
 export function LiveFormulaSolverLab() {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const [formulaId, setFormulaId] = useState(LIVE_FORMULAS[0].id);
   const currentDef = useMemo(
     () => LIVE_FORMULAS.find((f) => f.id === formulaId) ?? LIVE_FORMULAS[0],
@@ -42,17 +87,30 @@ export function LiveFormulaSolverLab() {
   );
 
   const targetVar = currentDef.variables.find((v) => v.id === targetVarId) ?? currentDef.variables[0];
+  const getFormulaMeta = (f: typeof currentDef) => {
+    const en = FORMULA_EN[f.id];
+    return {
+      title: isEn && en ? en.title : f.title,
+      subject: isEn && en ? en.subject : f.subject,
+      description: isEn && en ? en.description : f.description,
+    };
+  };
+  const getVarName = (fId: string, vId: string, fallback: string) =>
+    isEn ? (FORMULA_EN[fId]?.vars[vId] ?? fallback) : fallback;
+  const activeMeta = getFormulaMeta(currentDef);
+  const targetVarName = getVarName(currentDef.id, targetVar.id, targetVar.name);
 
   return (
     <div data-testid="lab-formula-solver" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* Left: Formula selector catalog */}
       <div className="lg:col-span-4 space-y-2.5">
         <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Selecciona una Ley Fundamental
+          {isEn ? 'Select a Fundamental Law' : 'Selecciona una Ley Fundamental'}
         </span>
         <div className="space-y-2">
           {LIVE_FORMULAS.map((f) => {
             const active = f.id === currentDef.id;
+            const meta = getFormulaMeta(f);
             return (
               <button
                 key={f.id}
@@ -66,9 +124,9 @@ export function LiveFormulaSolverLab() {
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-xs font-black text-slate-900 dark:text-white">{f.title}</span>
+                  <span className="text-xs font-black text-slate-900 dark:text-white">{meta.title}</span>
                   <span className="text-[10px] font-bold uppercase text-sky-700 dark:text-sky-400">
-                    {f.subject}
+                    {meta.subject}
                   </span>
                 </div>
                 <div className="text-slate-700 dark:text-slate-300">
@@ -86,22 +144,23 @@ export function LiveFormulaSolverLab() {
           <div>
             <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
               <Calculator className="w-4 h-4" />
-              <span>Despeje Simbólico Automático</span>
+              <span>{isEn ? 'Automatic Symbolic Rearranger' : 'Despeje Simbólico Automático'}</span>
             </div>
             <h2 className="text-xl font-black text-slate-900 dark:text-white mt-1">
-              {currentDef.title}
+              {activeMeta.title}
             </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">{currentDef.description}</p>
+            <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">{activeMeta.description}</p>
           </div>
 
           {/* Clickable variable pills to choose which variable to isolate */}
           <div className="space-y-2">
             <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
-              Pulsa la incógnita que deseas despejar:
+              {isEn ? 'Click the unknown variable to solve for:' : 'Pulsa la incógnita que deseas despejar:'}
             </span>
             <div className="flex flex-wrap gap-2">
               {currentDef.variables.map((v) => {
                 const selected = v.id === targetVarId;
+                const vName = getVarName(currentDef.id, v.id, v.name);
                 return (
                   <button
                     key={v.id}
@@ -115,7 +174,7 @@ export function LiveFormulaSolverLab() {
                     }`}
                   >
                     <MathFormula formula={v.symbolLatex} className={selected ? 'text-white' : ''} />
-                    <span>({v.name})</span>
+                    <span>({vName})</span>
                   </button>
                 );
               })}
@@ -128,7 +187,7 @@ export function LiveFormulaSolverLab() {
             className="rounded-2xl border-2 border-sky-200 dark:border-sky-900 bg-sky-50/50 dark:bg-sky-950/30 p-5 text-center space-y-2"
           >
             <div className="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300">
-              Ecuación despejada para {targetVar.name}
+              {isEn ? `Rearranged equation for ${targetVarName}` : `Ecuación despejada para ${targetVarName}`}
             </div>
             <div className="text-slate-950 dark:text-white text-xl sm:text-2xl">
               <MathFormula displayMode formula={solution.rearrangedLatex} />
@@ -140,6 +199,7 @@ export function LiveFormulaSolverLab() {
             {currentDef.variables.map((v) => {
               const isTarget = v.id === targetVarId;
               const uIdx = formulaUnits[v.id] ?? 0;
+              const vName = getVarName(currentDef.id, v.id, v.name);
               return (
                 <div
                   key={v.id}
@@ -152,10 +212,10 @@ export function LiveFormulaSolverLab() {
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-800 dark:text-slate-100">
                       <MathFormula formula={v.symbolLatex} />
-                      <span className="text-slate-500 dark:text-slate-400 font-semibold">{v.name}</span>
+                      <span className="text-slate-500 dark:text-slate-400 font-semibold">{vName}</span>
                     </span>
                     <select
-                      aria-label={`Unidad de ${v.name}`}
+                      aria-label={isEn ? `Unit for ${vName}` : `Unidad de ${vName}`}
                       value={uIdx}
                       onChange={(e) =>
                         setUnitIdxMap((prev) => ({
@@ -180,13 +240,15 @@ export function LiveFormulaSolverLab() {
                     >
                       {Number.isFinite(solution.resultInSelectedUnit)
                         ? `${Number(solution.resultInSelectedUnit.toPrecision(5))} ${solution.resultUnitLabel}`
+                        : isEn
+                        ? 'Undefined (check divisors ≠ 0)'
                         : 'Indefinido (revisa divisores ≠ 0)'}
                     </div>
                   ) : (
                     <input
                       type="number"
                       step="any"
-                      aria-label={`Valor de ${v.name}`}
+                      aria-label={isEn ? `Value for ${vName}` : `Valor de ${vName}`}
                       value={formulaValues[v.id]}
                       onChange={(e) =>
                         setValues((prev) => ({
@@ -206,7 +268,7 @@ export function LiveFormulaSolverLab() {
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 space-y-2.5">
             <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               <Sparkles className="w-3.5 h-3.5 text-sky-500" />
-              Cálculo Paso a Paso (Sistema Internacional)
+              {isEn ? 'Step-by-Step Calculation (SI Units)' : 'Cálculo Paso a Paso (Sistema Internacional)'}
             </div>
             <div className="space-y-2">
               {solution.stepsLatex.map((st, idx) => (

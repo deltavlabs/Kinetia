@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { Cookie, SlidersHorizontal } from 'lucide-react';
 import type { CookiePreferences } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { getSafeLocalStorage } from '../utils/safeStorage';
 
 export const COOKIE_STORAGE_KEY = 'kinetia_cookies_v1';
 
 export function loadCookiePreferences(storage?: Storage): CookiePreferences | null {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+  const store = getSafeLocalStorage(storage);
   if (!store) return null;
   try {
     const raw = store.getItem(COOKIE_STORAGE_KEY);
@@ -34,9 +35,10 @@ export function loadCookiePreferences(storage?: Storage): CookiePreferences | nu
 }
 
 export function saveCookiePreferences(prefs: CookiePreferences): void {
-  if (typeof window === 'undefined') return;
+  const store = getSafeLocalStorage();
+  if (!store) return;
   try {
-    window.localStorage.setItem(COOKIE_STORAGE_KEY, JSON.stringify(prefs));
+    store.setItem(COOKIE_STORAGE_KEY, JSON.stringify(prefs));
   } catch {
     // Ignore
   }

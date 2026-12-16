@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Download, Share2, X } from 'lucide-react';
 import type { SubjectId } from '../types';
 import { TRIVIA_CHARACTER_MAP } from './TriviaCharacters';
+import { useLanguage } from '../context/LanguageContext';
 
 interface ProfileShareCardModalProps {
   open: boolean;
@@ -26,6 +27,8 @@ export function ProfileShareCardModal({
   completedLessonsCount,
   collectedCharacters,
 }: ProfileShareCardModalProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [dataUrl, setDataUrl] = useState<string>('');
 
@@ -87,12 +90,18 @@ export function ProfileShareCardModal({
     ctx.fillText('KINETIA', 136, 86);
     ctx.fillStyle = '#38BDF8';
     ctx.font = '700 16px Inter, system-ui, sans-serif';
-    ctx.fillText('by DeltaV Labs · Plataforma Interactiva STEM', 136, 111);
+    ctx.fillText(
+      isEn
+        ? 'by DeltaV Labs · Interactive STEM Platform'
+        : 'by DeltaV Labs · Plataforma Interactiva STEM',
+      136,
+      111
+    );
 
     // Student Name & Level
     ctx.fillStyle = '#94A3B8';
     ctx.font = '700 18px Inter, system-ui, sans-serif';
-    ctx.fillText('PERFIL OFICIAL DE ESTUDIANTE', 64, 196);
+    ctx.fillText(isEn ? 'OFFICIAL STUDENT PROFILE' : 'PERFIL OFICIAL DE ESTUDIANTE', 64, 196);
 
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '900 56px Inter, system-ui, sans-serif';
@@ -101,14 +110,34 @@ export function ProfileShareCardModal({
     // League & Level subtitle
     ctx.fillStyle = '#38BDF8';
     ctx.font = '800 24px Inter, system-ui, sans-serif';
-    ctx.fillText(`Nivel ${levelNumber}  ·  Liga ${leagueName}`, 64, 302);
+    ctx.fillText(
+      isEn ? `Level ${levelNumber}  ·  ${leagueName}` : `Nivel ${levelNumber}  ·  ${leagueName}`,
+      64,
+      302
+    );
 
     // 4 Stat boxes
     const stats = [
-      { label: 'XP TOTAL', value: `${totalXp.toLocaleString('es-ES')}`, color: '#38BDF8' },
-      { label: 'RACHA ACTIVA', value: `${streakDays} días`, color: '#F59E0B' },
-      { label: 'LECCIONES', value: `${completedLessonsCount}`, color: '#10B981' },
-      { label: 'TRIVIA STEM', value: `${collectedCharacters.length} / 8`, color: '#A78BFA' },
+      {
+        label: isEn ? 'TOTAL XP' : 'XP TOTAL',
+        value: `${totalXp.toLocaleString(isEn ? 'en-US' : 'es-ES')}`,
+        color: '#38BDF8',
+      },
+      {
+        label: isEn ? 'ACTIVE STREAK' : 'RACHA ACTIVA',
+        value: isEn ? `${streakDays} days` : `${streakDays} días`,
+        color: '#F59E0B',
+      },
+      {
+        label: isEn ? 'LESSONS' : 'LECCIONES',
+        value: `${completedLessonsCount}`,
+        color: '#10B981',
+      },
+      {
+        label: 'KINETIA TRIVIA',
+        value: `${collectedCharacters.length} / 8`,
+        color: '#A78BFA',
+      },
     ];
     stats.forEach((st, idx) => {
       const bx = 64 + idx * 272;
@@ -138,7 +167,9 @@ export function ProfileShareCardModal({
       .filter(Boolean);
     ctx.fillText(
       charNames.length > 0
-        ? `Personajes coleccionados: ${charNames.join(' · ')}`
+        ? `${isEn ? 'Collected characters' : 'Personajes coleccionados'}: ${charNames.join(' · ')}`
+        : isEn
+        ? '8 STEM subjects · 5 real-time laboratories · Kinetia Trivia'
         : '8 asignaturas STEM · 5 laboratorios en tiempo real · Kinetia Trivia',
       64,
       512
@@ -152,12 +183,13 @@ export function ProfileShareCardModal({
     ctx.fillStyle = '#38BDF8';
     ctx.font = '800 18px Inter, system-ui, sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText('DeltaV Labs · STEM para todos', w - 64, 574);
+    ctx.fillText(isEn ? 'DeltaV Labs · STEM for everyone' : 'DeltaV Labs · STEM para todos', w - 64, 574);
     ctx.textAlign = 'left';
 
     setDataUrl(canvas.toDataURL('image/png'));
   }, [
     open,
+    isEn,
     displayName,
     levelNumber,
     leagueName,
@@ -173,7 +205,7 @@ export function ProfileShareCardModal({
     if (!dataUrl) return;
     const link = document.createElement('a');
     link.href = dataUrl;
-    link.download = `kinetia-perfil-${displayName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+    link.download = `kinetia-profile-${displayName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
     link.click();
   };
 
@@ -191,13 +223,15 @@ export function ProfileShareCardModal({
           <div className="flex items-center gap-2">
             <Share2 className="w-5 h-5 text-sky-600 dark:text-sky-400" />
             <h2 className="text-lg font-black text-slate-900 dark:text-white">
-              Tarjeta de Perfil Compartible (1200×630 PNG)
+              {isEn
+                ? 'Shareable Profile Card (1200×630 PNG)'
+                : 'Tarjeta de Perfil Compartible (1200×630 PNG)'}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar"
+            aria-label={isEn ? 'Close' : 'Cerrar'}
             className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -205,7 +239,9 @@ export function ProfileShareCardModal({
         </div>
 
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-          Lista para publicar en LinkedIn, Instagram o WhatsApp con tu progreso en Kinetia y DeltaV Labs.
+          {isEn
+            ? 'Ready to share on LinkedIn, Instagram, or WhatsApp with your Kinetia and DeltaV Labs progress.'
+            : 'Lista para publicar en LinkedIn, Instagram o WhatsApp con tu progreso en Kinetia y DeltaV Labs.'}
         </p>
 
         <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950">
@@ -218,7 +254,7 @@ export function ProfileShareCardModal({
             onClick={onClose}
             className="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
           >
-            Cerrar
+            {isEn ? 'Close' : 'Cerrar'}
           </button>
           <button
             type="button"
@@ -227,7 +263,7 @@ export function ProfileShareCardModal({
             className="inline-flex items-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-5 py-2.5 text-xs sm:text-sm font-extrabold cursor-pointer"
           >
             <Download className="w-4 h-4" />
-            Descargar imagen PNG
+            {isEn ? 'Download PNG image' : 'Descargar imagen PNG'}
           </button>
         </div>
       </div>

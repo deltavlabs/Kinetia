@@ -1,10 +1,10 @@
 # Kinetia — Interactive STEM Learning Platform
 
-**Live Demo:** [https://kinetia-edu.vercel.app](https://kinetia-edu.vercel.app)
+**Live Demo:** [https://kinetia-edu.vercel.app/](https://kinetia-edu.vercel.app/)
 
-**Kinetia** is a free, open, interactive educational platform designed to help students master **Mathematics, Physics, Chemistry, and Engineering** from Primary School to University by touching live simulations, solving real official exams, and tracking progress through gamified leagues and verifiable certificates.
+**Kinetia** is a free, open, interactive educational platform designed to help students master **Mathematics, Physics, Chemistry, Engineering, Computer Science, Electronics, Aerospace, and Data Science** from Primary School to University by touching live simulations, solving real official exams, and tracking progress through gamified leagues and verifiable certificates.
 
-Built by **[DeltaV Labs](mailto:deltavlabs.dev@gmail.com)**.
+Built by **[DeltaV Labs](https://delta-v-labs.vercel.app/)**.
 
 ---
 
@@ -32,8 +32,8 @@ Built by **[DeltaV Labs](mailto:deltavlabs.dev@gmail.com)**.
 - **Gamification, Leagues & Official Certificates**
   - XP ranks, daily missions, streaks, Bronze-to-Diamond leagues, friend codes, and private friend leaderboards.
   - Auto-issued **Subject Certificates** and **Stage Honors Diplomas** with unique verification IDs (`CERT-...`) and public verification page.
-- **5-Language Internationalization & Accessibility**
-  - Instant switching across **Spanish (ES), English (EN), French (FR), German (DE), and Portuguese (PT)**.
+- **Strict Bilingual Internationalization & Accessibility**
+  - Instant switching between **Spanish (ES) and English (EN)** across all 8 subjects, laboratories, exams, arcade modes, and UI.
   - Light/Dark themes, OpenDyslexic-friendly reading mode, high-contrast mode, and full JSON progress backup/restore.
 - **Cloud Sync & Real Authentication**
   - Powered by **Firebase Authentication** (Google with account selector, GitHub, Email/Password) + **Cloud Firestore** sync, alongside an explicit offline **Guest Mode** backed by `localStorage`.
@@ -69,5 +69,8 @@ npm run build
 
 ## Author & Contact
 
-Developed by **DeltaV Labs**  
+Developed by **[DeltaV Labs](https://delta-v-labs.vercel.app/)**  
+Website: [https://delta-v-labs.vercel.app/](https://delta-v-labs.vercel.app/)  
+GitHub: [https://github.com/deltavlabs](https://github.com/deltavlabs)  
+LinkedIn: [https://www.linkedin.com/company/deltav-labs](https://www.linkedin.com/company/deltav-labs)  
 Contact: [deltavlabs.dev@gmail.com](mailto:deltavlabs.dev@gmail.com)

@@ -154,7 +154,8 @@ export function ArcadeView({
   onRecordFailedQuestion,
   onPlaySfx,
 }: ArcadeViewProps) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const isEn = lang === 'en';
   const [activeGame, setActiveGame] = useState<ModuleId | null>(
     initialDuelToken ? 'duel' : initialTriviaCode ? 'trivia' : initialGame
   );
@@ -361,17 +362,19 @@ export function ArcadeView({
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
                 <Crown className="w-4 h-4" />
-                Multijugador Online · 8 Personajes
+                {isEn ? 'Online Multiplayer · 8 Characters' : 'Multijugador Online · 8 Personajes'}
               </span>
               <span className="font-mono text-xs font-bold text-slate-600 dark:text-slate-300">
-                {(progress.triviaCharacters ?? []).length}/8 coleccionados
+                {(progress.triviaCharacters ?? []).length}/8 {isEn ? 'collected' : 'coleccionados'}
               </span>
             </div>
             <h2 className="text-2xl font-black text-slate-900 dark:text-white">
               Kinetia Trivia
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Gira la ruleta de 8 asignaturas STEM, juega online por turnos contra amigos o contra Kinetia Bot y colecciona a Sigma, Newton, Alqui, Torque, Bit, Volt, Delta y Gauss.
+              {isEn
+                ? 'Spin the 8-subject STEM wheel, play turn-based matches online with friends or against Kinetia Bot, and collect Sigma, Newton, Alqui, Torque, Bit, Volt, Delta, and Gauss.'
+                : 'Gira la ruleta de 8 asignaturas STEM, juega online por turnos contra amigos o contra Kinetia Bot y colecciona a Sigma, Newton, Alqui, Torque, Bit, Volt, Delta y Gauss.'}
             </p>
             <div className="flex items-center gap-1.5 pt-1 overflow-x-auto">
               {TRIVIA_CHARACTERS.map((ch) => (
@@ -380,7 +383,7 @@ export function ArcadeView({
             </div>
           </div>
           <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-black text-amber-700 dark:text-amber-400">
-            <span>Entrar a Kinetia Trivia</span>
+            <span>{isEn ? 'Enter Kinetia Trivia' : 'Entrar a Kinetia Trivia'}</span>
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
           </div>
         </button>
@@ -400,11 +403,13 @@ export function ArcadeView({
               Kinetia Daily
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              5 preguntas únicas al día para todo el mundo estilo Wordle. Mantén tu racha y comparte tus cuadros 🟩🟥.
+              {isEn
+                ? '5 daily questions identical for everyone, Wordle-style. Keep your streak alive and share your 🟩🟥 grid.'
+                : '5 preguntas únicas al día para todo el mundo estilo Wordle. Mantén tu racha y comparte tus cuadros 🟩🟥.'}
             </p>
           </div>
           <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-700 dark:text-emerald-400">
-            <span>Jugar reto de hoy</span>
+            <span>{isEn ? "Play today's challenge" : 'Jugar reto de hoy'}</span>
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
           </div>
         </button>
@@ -421,14 +426,16 @@ export function ArcadeView({
               <Swords className="w-6 h-6" />
             </div>
             <h2 className="text-xl font-black text-slate-900 dark:text-white">
-              Crear Duelo 1v1
+              {isEn ? 'Create 1v1 Duel' : 'Crear Duelo 1v1'}
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Ronda cronometrada de 5 preguntas con enlace directo para retar por WhatsApp o LinkedIn.
+              {isEn
+                ? 'Timed 5-question round with a shareable link to challenge friends via WhatsApp or LinkedIn.'
+                : 'Ronda cronometrada de 5 preguntas con enlace directo para retar por WhatsApp o LinkedIn.'}
             </p>
           </div>
           <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-extrabold text-rose-700 dark:text-rose-400">
-            <span>Retar a un amigo</span>
+            <span>{isEn ? 'Challenge a friend' : 'Retar a un amigo'}</span>
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
           </div>
         </button>

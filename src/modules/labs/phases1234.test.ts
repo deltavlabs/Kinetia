@@ -245,7 +245,7 @@ test('Phase 3 Interactive Labs engines: Orbital, Circuits, Logic Gates, Grapher,
   const tt = buildTruthTable('AND', true, 'XOR');
   assert.equal(tt.length, 8);
 
-  // 4. Function Grapher + Calculus
+  // 4. Function Grapher + Calculus (pure AST parser — zero dynamic code execution)
   const compiled = compileSafeMathExpression('x^2');
   assert.ok(compiled !== null, 'Expected x^2 to compile');
   if (compiled) {
@@ -253,6 +253,26 @@ test('Phase 3 Interactive Labs engines: Orbital, Circuits, Logic Gates, Grapher,
     assert.ok(Math.abs(numericalDerivative(fn, 3) - 6) < 1e-4);
     const integral = computeRiemannIntegral(fn, 0, 3, 100);
     assert.ok(Math.abs(integral.area - 9) < 0.05);
+  }
+  const wave = compileSafeMathExpression('a*sin(b*x) + c');
+  assert.ok(wave !== null, 'Expected parametric expression to compile');
+  if (wave) {
+    assert.ok(Math.abs(wave(Math.PI / 2, 2, 1, 0.5) - 2.5) < 1e-6);
+  }
+  const implicit = compileSafeMathExpression('2x + 3(x - 1)');
+  assert.ok(implicit !== null, 'Expected implicit multiplication to compile');
+  if (implicit) {
+    assert.equal(implicit(4, 1, 1, 0), 17);
+  }
+  // Security: reject JS injection payloads and excessive nesting
+  for (const malicious of [
+    'alert(1)',
+    'constructor.constructor("return process")()',
+    'window.location',
+    'x; console.log(1)',
+    '((('.repeat(20) + 'x' + ')))'.repeat(20),
+  ]) {
+    assert.equal(compileSafeMathExpression(malicious), null, `Expected payload rejected: ${malicious}`);
   }
 
   // 5. Live Formula Solver (all formulas solve & produce valid KaTeX)

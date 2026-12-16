@@ -14,6 +14,7 @@ import { CircuitsOscilloscopeLab } from '../modules/labs/CircuitsOscilloscopeLab
 import { LogicGatesLab } from '../modules/labs/LogicGatesLab';
 import { FunctionGrapherLab } from '../modules/labs/FunctionGrapherLab';
 import { LiveFormulaSolverLab } from '../modules/labs/LiveFormulaSolverLab';
+import { useLanguage } from '../context/LanguageContext';
 
 interface LabsViewProps {
   initialLab?: LabId | null;
@@ -23,56 +24,86 @@ interface LabsViewProps {
 
 const LAB_CATALOG: Array<{
   id: LabId;
-  title: string;
-  shortTitle: string;
-  subtitle: string;
+  title: { es: string; en: string };
+  shortTitle: { es: string; en: string };
+  subtitle: { es: string; en: string };
   subjectId: SubjectId;
-  subjectLabel: string;
+  subjectLabel: { es: string; en: string };
   icon: typeof Rocket;
 }> = [
   {
     id: 'orbital',
-    title: 'Simulador Orbital "DeltaV"',
-    shortTitle: 'Orbital DeltaV',
-    subtitle: 'Lanza satélites alrededor de la Tierra, Luna o Marte ajustando Δv, altitud y ángulo.',
+    title: {
+      es: 'Simulador Orbital "DeltaV"',
+      en: '"DeltaV" Orbital Simulator',
+    },
+    shortTitle: { es: 'Orbital DeltaV', en: 'DeltaV Orbital' },
+    subtitle: {
+      es: 'Lanza satélites alrededor de la Tierra, Luna o Marte ajustando Δv, altitud y ángulo.',
+      en: 'Launch satellites around Earth, Moon, or Mars by adjusting Δv, altitude, and injection angle.',
+    },
     subjectId: 'aerospace',
-    subjectLabel: 'Astronomía y Aeroespacial',
+    subjectLabel: { es: 'Astronomía y Aeroespacial', en: 'Astronomy & Aerospace' },
     icon: Rocket,
   },
   {
     id: 'circuits',
-    title: 'Circuitos y Osciloscopio en Vivo',
-    shortTitle: 'Circuitos & Scope',
-    subtitle: 'Alterna entre Serie, Paralelo y RC con electrones animados y osciloscopio digital.',
+    title: {
+      es: 'Circuitos y Osciloscopio en Vivo',
+      en: 'Live Circuits & Oscilloscope',
+    },
+    shortTitle: { es: 'Circuitos & Scope', en: 'Circuits & Scope' },
+    subtitle: {
+      es: 'Alterna entre Serie, Paralelo y RC con electrones animados y osciloscopio digital.',
+      en: 'Switch between Series, Parallel, and RC circuits with animated electron flow and live oscilloscope.',
+    },
     subjectId: 'electronics',
-    subjectLabel: 'Tecnología y Electrónica',
+    subjectLabel: { es: 'Tecnología y Electrónica', en: 'Technology & Electronics' },
     icon: Activity,
   },
   {
     id: 'logic',
-    title: 'Puertas Lógicas y Álgebra Booleana',
-    shortTitle: 'Puertas Lógicas',
-    subtitle: 'Combina puertas AND, OR, NOT, NAND, NOR y XOR con tabla de verdad interactiva.',
+    title: {
+      es: 'Puertas Lógicas y Álgebra Booleana',
+      en: 'Logic Gates & Boolean Algebra',
+    },
+    shortTitle: { es: 'Puertas Lógicas', en: 'Logic Gates' },
+    subtitle: {
+      es: 'Combina puertas AND, OR, NOT, NAND, NOR y XOR con tabla de verdad interactiva.',
+      en: 'Combine AND, OR, NOT, NAND, NOR, and XOR gates with an interactive truth table.',
+    },
     subjectId: 'computer_science',
-    subjectLabel: 'Programación y Lógica',
+    subjectLabel: { es: 'Programación y Lógica', en: 'Programming & Logic' },
     icon: Cpu,
   },
   {
     id: 'grapher',
-    title: 'Graficadora Interactiva de Funciones',
-    shortTitle: 'Graficadora',
-    subtitle: 'Explora funciones con zoom/pan, derivada visual tangente e integrales de Riemann.',
+    title: {
+      es: 'Graficadora Interactiva de Funciones',
+      en: 'Interactive Function Grapher',
+    },
+    shortTitle: { es: 'Graficadora', en: 'Grapher' },
+    subtitle: {
+      es: 'Explora funciones con zoom/pan, derivada visual tangente e integrales de Riemann.',
+      en: 'Explore functions with zoom/pan, live tangent derivative, and Riemann integrals.',
+    },
     subjectId: 'matematicas',
-    subjectLabel: 'Matemáticas',
+    subjectLabel: { es: 'Matemáticas', en: 'Mathematics' },
     icon: LineChart,
   },
   {
     id: 'formulas',
-    title: 'Formulario Vivo con Despeje Automático',
-    shortTitle: 'Formulario Vivo',
-    subtitle: 'Pulsa cualquier variable para despejar simbólicamente con KaTeX y conversión de unidades.',
+    title: {
+      es: 'Formulario Vivo con Despeje Automático',
+      en: 'Live Formula Solver & Rearranger',
+    },
+    shortTitle: { es: 'Formulario Vivo', en: 'Live Formulas' },
+    subtitle: {
+      es: 'Pulsa cualquier variable para despejar simbólicamente con KaTeX y conversión de unidades.',
+      en: 'Click any variable to solve symbolically with KaTeX rendering and automatic unit conversion.',
+    },
     subjectId: 'fisica',
-    subjectLabel: 'Física · Química · Ingeniería',
+    subjectLabel: { es: 'Física · Química · Ingeniería', en: 'Physics · Chemistry · Engineering' },
     icon: Calculator,
   },
 ];
@@ -82,6 +113,8 @@ export function LabsView({
   onClearInitialLab,
   onOpenCoursesSubject,
 }: LabsViewProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const [activeLab, setActiveLab] = useState<LabId>(initialLab ?? 'orbital');
 
   useEffect(() => {
@@ -100,13 +133,15 @@ export function LabsView({
         <div>
           <p className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-sky-600 dark:text-sky-400">
             <FlaskConical className="w-4 h-4" />
-            Suite de Laboratorios Interactivos STEM · 100% Tiempo Real
+            {isEn
+              ? 'Interactive STEM Lab Suite · 100% Real-Time'
+              : 'Suite de Laboratorios Interactivos STEM · 100% Tiempo Real'}
           </p>
           <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight mt-1">
-            {currentMeta.title}
+            {currentMeta.title[lang]}
           </h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1.5 max-w-2xl">
-            {currentMeta.subtitle}
+            {currentMeta.subtitle[lang]}
           </p>
         </div>
 
@@ -117,7 +152,7 @@ export function LabsView({
             className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-sky-500 px-4 py-2.5 text-xs font-extrabold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer shrink-0"
           >
             <BookOpen className="w-4 h-4 text-sky-600 dark:text-sky-400" />
-            Ir al curso: {currentMeta.subjectLabel}
+            {isEn ? 'Go to course:' : 'Ir al curso:'} {currentMeta.subjectLabel[lang]}
           </button>
         )}
       </div>
@@ -125,7 +160,7 @@ export function LabsView({
       {/* 5-Lab Switcher */}
       <div
         role="tablist"
-        aria-label="Laboratorios interactivos"
+        aria-label={isEn ? 'Interactive laboratories' : 'Laboratorios interactivos'}
         className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"
       >
         {LAB_CATALOG.map((lab) => {
@@ -155,9 +190,9 @@ export function LabsView({
                 <Icon className="w-4.5 h-4.5" />
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-black truncate">{lab.shortTitle}</div>
+                <div className="text-xs font-black truncate">{lab.shortTitle[lang]}</div>
                 <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">
-                  {lab.subjectLabel}
+                  {lab.subjectLabel[lang]}
                 </div>
               </div>
             </button>

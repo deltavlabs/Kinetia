@@ -1,4 +1,5 @@
 import { getTodayIso } from '../engine/progress';
+import { getSafeLocalStorage } from '../utils/safeStorage';
 
 const MISSIONS_KEY = 'kinetia_missions_v1';
 
@@ -59,7 +60,7 @@ export function createDailyMissions(dateIso: string = getTodayIso()): DailyMissi
 }
 
 export function loadDailyMissions(dateIso: string = getTodayIso(), storage?: Storage): DailyMissionsState {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+  const store = getSafeLocalStorage(storage);
   if (!store) return createDailyMissions(dateIso);
   try {
     const raw = store.getItem(MISSIONS_KEY);
@@ -100,7 +101,7 @@ export function loadDailyMissions(dateIso: string = getTodayIso(), storage?: Sto
 }
 
 export function saveDailyMissions(state: DailyMissionsState, storage?: Storage): void {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+  const store = getSafeLocalStorage(storage);
   if (!store) return;
   try {
     store.setItem(MISSIONS_KEY, JSON.stringify(state));

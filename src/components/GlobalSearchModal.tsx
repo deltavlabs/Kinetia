@@ -22,7 +22,8 @@ interface GlobalSearchModalProps {
   onSelectResult: (item: SearchResultItem) => void;
 }
 
-const QUICK_TERMS = ['Trivia', 'Orbital', 'Daily', 'Duelo', 'Puertas', 'PAU', 'Maxwell'];
+const QUICK_TERMS_ES = ['Trivia', 'Orbital', 'Daily', 'Duelo', 'Puertas', 'PAU', 'Maxwell'];
+const QUICK_TERMS_EN = ['Trivia', 'Orbital', 'Daily', 'Duel', 'Logic', 'PAU', 'Maxwell'];
 
 export function GlobalSearchModal({
   open,
@@ -111,7 +112,11 @@ export function GlobalSearchModal({
             data-testid="global-search-input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Ir a curso, lección, laboratorio, Trivia, Daily, /verify o idioma..."
+            placeholder={
+              lang === 'en'
+                ? 'Jump to course, lesson, lab, Trivia, Daily, /verify, or language...'
+                : 'Ir a curso, lección, laboratorio, Trivia, Daily, /verify o idioma...'
+            }
             className="w-full bg-transparent text-sm sm:text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
           />
           <button
@@ -127,7 +132,7 @@ export function GlobalSearchModal({
         {/* Quick filter pills when empty */}
         {!query.trim() && (
           <div className="px-4 pt-3 pb-1 flex flex-wrap items-center gap-1.5">
-            {QUICK_TERMS.map((term) => (
+            {(lang === 'en' ? QUICK_TERMS_EN : QUICK_TERMS_ES).map((term) => (
               <button
                 key={term}
                 type="button"
@@ -150,7 +155,7 @@ export function GlobalSearchModal({
             <div data-testid="global-search-results" className="space-y-1">
               {!query.trim() && (
                 <p className="px-2 pb-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                  Accesos rápidos y comandos
+                  {lang === 'en' ? 'Quick links & commands' : 'Accesos rápidos y comandos'}
                 </p>
               )}
               {results.map((item, idx) => {

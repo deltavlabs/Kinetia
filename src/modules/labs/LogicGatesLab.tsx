@@ -8,6 +8,7 @@ import {
   type LogicGateType,
 } from './labsEngines';
 import { MathFormula } from '../../components/MathFormula';
+import { useLanguage } from '../../context/LanguageContext';
 
 function GateShape({ x, y, gate }: { x: number; y: number; gate: LogicGateType }) {
   const isInverted = gate === 'NOT' || gate === 'NAND' || gate === 'NOR';
@@ -42,6 +43,8 @@ function GateShape({ x, y, gate }: { x: number; y: number; gate: LogicGateType }
 }
 
 export function LogicGatesLab() {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const [gate1, setGate1] = useState<LogicGateType>('XOR');
   const [chained, setChained] = useState(false);
   const [gate2, setGate2] = useState<LogicGateType>('AND');
@@ -73,7 +76,7 @@ export function LogicGatesLab() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
               <Cpu className="w-4 h-4" />
-              Banco Digital Interactivo
+              {isEn ? 'Interactive Digital Workbench' : 'Banco Digital Interactivo'}
             </span>
             <button
               type="button"
@@ -85,7 +88,9 @@ export function LogicGatesLab() {
                   : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
               }`}
             >
-              {chained ? 'Modo 2 Etapas (Encadenado)' : 'Activar 2ª Puerta Encadenada'}
+              {chained
+                ? (isEn ? '2-Stage Mode (Chained)' : 'Modo 2 Etapas (Encadenado)')
+                : (isEn ? 'Enable 2nd Chained Gate' : 'Activar 2ª Puerta Encadenada')}
             </button>
           </div>
 
@@ -182,7 +187,7 @@ export function LogicGatesLab() {
                   inputA === 1 ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
                 }`}
               >
-                Interruptor A: {inputA}
+                {isEn ? 'Switch A' : 'Interruptor A'}: {inputA}
               </button>
               {gate1 !== 'NOT' && (
                 <button
@@ -193,7 +198,7 @@ export function LogicGatesLab() {
                     inputB === 1 ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
                   }`}
                 >
-                  Interruptor B: {inputB}
+                  {isEn ? 'Switch B' : 'Interruptor B'}: {inputB}
                 </button>
               )}
               {chained && gate2 !== 'NOT' && (
@@ -205,7 +210,7 @@ export function LogicGatesLab() {
                     inputC === 1 ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
                   }`}
                 >
-                  Interruptor C: {inputC}
+                  {isEn ? 'Switch C' : 'Interruptor C'}: {inputC}
                 </button>
               )}
             </div>
@@ -218,7 +223,7 @@ export function LogicGatesLab() {
               }`}
             >
               <Lightbulb className="w-4 h-4" />
-              Salida LED Q = {finalOut} ({finalOut === 1 ? 'HIGH' : 'LOW'})
+              {isEn ? 'LED Output' : 'Salida LED'} Q = {finalOut} ({finalOut === 1 ? 'HIGH' : 'LOW'})
             </div>
           </div>
 
@@ -234,7 +239,7 @@ export function LogicGatesLab() {
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
           <div>
             <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Puerta Etapa 1
+              {isEn ? 'Stage 1 Gate' : 'Puerta Etapa 1'}
             </span>
             <div className="grid grid-cols-3 gap-2 mt-2">
               {LOGIC_GATE_TYPES.map((g) => (
@@ -258,7 +263,7 @@ export function LogicGatesLab() {
           {chained && (
             <div>
               <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Puerta Etapa 2 (Encadenada)
+                {isEn ? 'Stage 2 Gate (Chained)' : 'Puerta Etapa 2 (Encadenada)'}
               </span>
               <div className="grid grid-cols-3 gap-2 mt-2">
                 {LOGIC_GATE_TYPES.map((g) => (
@@ -283,7 +288,7 @@ export function LogicGatesLab() {
         {/* Live Truth Table */}
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
-            Tabla de Verdad en Vivo
+            {isEn ? 'Live Truth Table' : 'Tabla de Verdad en Vivo'}
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full text-center text-xs font-mono">
@@ -293,7 +298,7 @@ export function LogicGatesLab() {
                   {gate1 !== 'NOT' && <th className="py-2">B</th>}
                   {chained && <th className="py-2">M</th>}
                   {chained && gate2 !== 'NOT' && <th className="py-2">C</th>}
-                  <th className="py-2 text-indigo-600 dark:text-indigo-400">Salida Q</th>
+                  <th className="py-2 text-indigo-600 dark:text-indigo-400">{isEn ? 'Output Q' : 'Salida Q'}</th>
                 </tr>
               </thead>
               <tbody>

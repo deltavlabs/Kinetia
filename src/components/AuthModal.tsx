@@ -70,7 +70,7 @@ export function AuthModal({
   onProviderLogin,
   onContinueGuest,
 }: AuthModalProps) {
-  const { t, stageText } = useLanguage();
+  const { lang, t, stageText } = useLanguage();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -100,7 +100,13 @@ export function AuthModal({
       onClose();
     } catch (err) {
       console.error('[Kinetia AuthModal] Email auth unexpected error:', err);
-      setError(err instanceof Error ? err.message : 'Error inesperado al iniciar sesión.');
+      setError(
+        err instanceof Error
+          ? err.message
+          : lang === 'en'
+          ? 'Unexpected error while signing in.'
+          : 'Error inesperado al iniciar sesión.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -119,7 +125,13 @@ export function AuthModal({
       onClose();
     } catch (err) {
       console.error(`[Kinetia AuthModal] OAuth (${provider}) unexpected error:`, err);
-      setError(err instanceof Error ? err.message : 'Error inesperado al abrir la ventana de inicio de sesión.');
+      setError(
+        err instanceof Error
+          ? err.message
+          : lang === 'en'
+          ? 'Unexpected error while opening the sign-in popup.'
+          : 'Error inesperado al abrir la ventana de inicio de sesión.'
+      );
     } finally {
       setSubmitting(false);
     }

@@ -1,5 +1,6 @@
 import type { AcademicLevelId, SubjectId } from '../types';
 import { getCurriculumForLevel, isBranchCompleted, type CourseBranch } from '../data/curriculum';
+import { getSafeLocalStorage } from '../utils/safeStorage';
 
 export type FavoriteKind = 'lesson' | 'exam';
 
@@ -65,7 +66,7 @@ function isPlainRec(v: unknown): v is Record<string, unknown> {
 }
 
 export function loadStudyToolsState(storage?: Storage): StudyToolsState {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+  const store = getSafeLocalStorage(storage);
   if (!store) return createDefaultStudyToolsState();
   try {
     const raw = store.getItem(STUDY_TOOLS_KEY);
@@ -148,7 +149,7 @@ export function loadStudyToolsState(storage?: Storage): StudyToolsState {
 }
 
 export function saveStudyToolsState(state: StudyToolsState, storage?: Storage): void {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+  const store = getSafeLocalStorage(storage);
   if (!store) return;
   try {
     store.setItem(STUDY_TOOLS_KEY, JSON.stringify(state));

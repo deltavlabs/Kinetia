@@ -32,6 +32,7 @@ export function KinetiaDailyGame({
   onPlaySfx,
 }: KinetiaDailyGameProps) {
   const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const todayIso = useMemo(() => getTodayDateIso(), []);
   const puzzleNumber = useMemo(() => getDailyPuzzleNumber(todayIso), [todayIso]);
   const questions = useMemo(() => getDailyQuestions(todayIso, lang), [todayIso, lang]);
@@ -65,8 +66,8 @@ export function KinetiaDailyGame({
   const currentQ = questions[stepIndex];
 
   const shareText = useMemo(
-    () => buildDailyShareText(puzzleNumber, displayResults, Math.max(1, storage.streak)),
-    [puzzleNumber, displayResults, storage.streak]
+    () => buildDailyShareText(puzzleNumber, displayResults, Math.max(1, storage.streak), lang),
+    [puzzleNumber, displayResults, storage.streak, lang]
   );
 
   const handleSelectOption = (optIdx: number) => {
@@ -129,27 +130,33 @@ export function KinetiaDailyGame({
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white mb-2 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            Volver al Arcade
+            {isEn ? 'Back to Arcade' : 'Volver al Arcade'}
           </button>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white flex items-center gap-2.5">
             <CalendarDays className="w-7 h-7 text-emerald-500" />
             Kinetia Daily #{puzzleNumber}
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Mismo reto de 5 preguntas para todos hoy ({todayIso}).
+            {isEn
+              ? `Same 5-question challenge for everyone today (${todayIso}).`
+              : `Mismo reto de 5 preguntas para todos hoy (${todayIso}).`}
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-4 py-2 text-center">
-            <div className="text-[10px] font-extrabold uppercase text-amber-700 dark:text-amber-300">Racha</div>
+            <div className="text-[10px] font-extrabold uppercase text-amber-700 dark:text-amber-300">
+              {isEn ? 'Streak' : 'Racha'}
+            </div>
             <div className="font-mono text-lg font-black text-amber-600 dark:text-amber-400 flex items-center justify-center gap-1">
               <Flame className="w-4 h-4" />
               {storage.streak}
             </div>
           </div>
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2 text-center">
-            <div className="text-[10px] font-extrabold uppercase text-slate-500">Mejor</div>
+            <div className="text-[10px] font-extrabold uppercase text-slate-500">
+              {isEn ? 'Best' : 'Mejor'}
+            </div>
             <div className="font-mono text-lg font-black text-slate-900 dark:text-white">
               {storage.bestStreak}
             </div>
@@ -185,7 +192,9 @@ export function KinetiaDailyGame({
       {!isFinished && currentQ ? (
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5 shadow-xs">
           <div className="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-            <span>Pregunta {stepIndex + 1} de 5 · {currentQ.topic}</span>
+            <span>
+              {isEn ? `Question ${stepIndex + 1} of 5` : `Pregunta ${stepIndex + 1} de 5`} · {currentQ.topic}
+            </span>
           </div>
 
           <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white leading-snug">
@@ -224,7 +233,9 @@ export function KinetiaDailyGame({
           {selectedOption !== null && (
             <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                <strong className="text-slate-900 dark:text-white">Explicación:</strong>{' '}
+                <strong className="text-slate-900 dark:text-white">
+                  {isEn ? 'Explanation:' : 'Explicación:'}
+                </strong>{' '}
                 <MathText text={currentQ.explanation} />
               </p>
               <button
@@ -233,7 +244,9 @@ export function KinetiaDailyGame({
                 onClick={handleNext}
                 className="shrink-0 rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-5 py-2.5 text-xs font-extrabold cursor-pointer"
               >
-                {stepIndex + 1 < questions.length ? 'Siguiente' : 'Ver resultado'}
+                {stepIndex + 1 < questions.length
+                  ? (isEn ? 'Next' : 'Siguiente')
+                  : (isEn ? 'See result' : 'Ver resultado')}
               </button>
             </div>
           )}
@@ -248,22 +261,23 @@ export function KinetiaDailyGame({
           </div>
           <div>
             <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-              Reto Diario Completado
+              {isEn ? 'Daily Challenge Completed' : 'Reto Diario Completado'}
             </p>
             <h2 className="text-3xl font-black text-slate-900 dark:text-white mt-1">
-              {displayResults.filter(Boolean).length} / {displayResults.length} aciertos
+              {displayResults.filter(Boolean).length} / {displayResults.length}{' '}
+              {isEn ? 'correct' : 'aciertos'}
             </h2>
             {reward && (
               <p className="text-xs font-bold text-amber-600 dark:text-amber-400 mt-1 inline-flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5" />
-                +{reward.xpAwarded} XP · +{reward.coinsAwarded} monedas
+                +{reward.xpAwarded} XP · +{reward.coinsAwarded} {isEn ? 'coins' : 'monedas'}
               </p>
             )}
           </div>
 
           <div
             data-testid="daily-share-preview"
-            className="rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 font-mono text-xs sm:text-sm text-slate-800 dark:text-slate-200 select-all"
+            className="rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 font-mono text-xs sm:text-sm text-slate-800 dark:text-slate-200 select-all break-words"
           >
             {shareText}
           </div>
@@ -275,7 +289,11 @@ export function KinetiaDailyGame({
             className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 text-sm font-extrabold transition-colors cursor-pointer"
           >
             {copied ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
-            <span>{copied ? '¡Copiado al portapapeles!' : 'Compartir resultado'}</span>
+            <span>
+              {copied
+                ? (isEn ? 'Copied to clipboard!' : '¡Copiado al portapapeles!')
+                : (isEn ? 'Share result' : 'Compartir resultado')}
+            </span>
             {!copied && <Copy className="w-3.5 h-3.5 opacity-75" />}
           </button>
         </div>

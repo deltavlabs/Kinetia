@@ -28,79 +28,211 @@ import { MathFormula } from './MathFormula';
 import { PdfWorksheetGenerator } from './PdfWorksheetGenerator';
 
 interface FormulaEntry {
-  name: string;
+  name: { es: string; en: string };
   expr: string;
-  note: string;
+  note: { es: string; en: string };
   sampleCalc: string;
 }
 
-const FORMULA_GROUPS: Record<SubjectId, { label: string; items: FormulaEntry[] }> = {
+const FORMULA_GROUPS: Record<SubjectId, { items: FormulaEntry[] }> = {
   fisica: {
-    label: 'Física',
     items: [
-      { name: 'Posición horizontal', expr: 'x(t) = v_0 \\cos(\\theta)\\,t', note: 'Velocidad vₓ constante', sampleCalc: '24*cos(45)' },
-      { name: 'Altura proyectil', expr: 'y(t) = y_0 + v_0\\sin(\\theta)\\,t - \\frac{1}{2}gt^2', note: 'g Tierra = 9.81 m/s²', sampleCalc: '(20*sin(45))^2/(2*9.81)' },
-      { name: 'Alcance máximo (45°)', expr: 'R = \\frac{v_0^2}{g}', note: 'En terreno llano', sampleCalc: '24.5^2/9.81' },
-      { name: 'Onda sinusoidal', expr: 'y(x) = A \\sin(2\\pi f x + \\varphi)', note: 'Interferencia destructiva a 180°', sampleCalc: 'sin(180)' },
+      {
+        name: { es: 'Posición horizontal', en: 'Horizontal position' },
+        expr: 'x(t) = v_0 \\cos(\\theta)\\,t',
+        note: { es: 'Velocidad vₓ constante', en: 'Constant horizontal velocity vₓ' },
+        sampleCalc: '24*cos(45)',
+      },
+      {
+        name: { es: 'Altura proyectil', en: 'Projectile height' },
+        expr: 'y(t) = y_0 + v_0\\sin(\\theta)\\,t - \\frac{1}{2}gt^2',
+        note: { es: 'g Tierra = 9.81 m/s²', en: 'Earth g = 9.81 m/s²' },
+        sampleCalc: '(20*sin(45))^2/(2*9.81)',
+      },
+      {
+        name: { es: 'Alcance máximo (45°)', en: 'Maximum range (45°)' },
+        expr: 'R = \\frac{v_0^2}{g}',
+        note: { es: 'En terreno llano', en: 'On level ground' },
+        sampleCalc: '24.5^2/9.81',
+      },
+      {
+        name: { es: 'Onda sinusoidal', en: 'Sinusoidal wave' },
+        expr: 'y(x) = A \\sin(2\\pi f x + \\varphi)',
+        note: { es: 'Interferencia destructiva a 180°', en: 'Destructive interference at 180°' },
+        sampleCalc: 'sin(180)',
+      },
     ],
   },
   ingenieria: {
-    label: 'Ingeniería',
     items: [
-      { name: 'Ley de Ohm', expr: 'V = I \\cdot R \\implies I = \\frac{V}{R}', note: 'I en amperios (1 A = 1000 mA)', sampleCalc: '(9-2)/350*1000' },
-      { name: 'Resistencia de LED', expr: 'R = \\frac{V_{\\text{fuente}} - V_{\\text{LED}}}{I}', note: 'LED rojo ≈ 2 V, azul ≈ 3 V', sampleCalc: '(12-2.2)/0.02' },
-      { name: 'Resistencias en serie', expr: 'R_{\\text{total}} = R_1 + R_2 + \\dots + R_n', note: 'Se suman directamente', sampleCalc: '220+270' },
-      { name: 'Equilibrio de vigas', expr: '\\sum M = 0 \\implies m_1 d_1 = m_2 d_2', note: 'Momento en kg·m o N·m', sampleCalc: '(5*5+3*2)-4*3' },
+      {
+        name: { es: 'Ley de Ohm', en: "Ohm's law" },
+        expr: 'V = I \\cdot R \\implies I = \\frac{V}{R}',
+        note: { es: 'I en amperios (1 A = 1000 mA)', en: 'I in amperes (1 A = 1000 mA)' },
+        sampleCalc: '(9-2)/350*1000',
+      },
+      {
+        name: { es: 'Resistencia de LED', en: 'LED current-limiting resistor' },
+        expr: 'R = \\frac{V_{\\text{fuente}} - V_{\\text{LED}}}{I}',
+        note: { es: 'LED rojo ≈ 2 V, azul ≈ 3 V', en: 'Red LED ≈ 2 V, blue ≈ 3 V' },
+        sampleCalc: '(12-2.2)/0.02',
+      },
+      {
+        name: { es: 'Resistencias en serie', en: 'Resistors in series' },
+        expr: 'R_{\\text{total}} = R_1 + R_2 + \\dots + R_n',
+        note: { es: 'Se suman directamente', en: 'Added directly' },
+        sampleCalc: '220+270',
+      },
+      {
+        name: { es: 'Equilibrio de vigas', en: 'Beam equilibrium' },
+        expr: '\\sum M = 0 \\implies m_1 d_1 = m_2 d_2',
+        note: { es: 'Momento en kg·m o N·m', en: 'Torque in kg·m or N·m' },
+        sampleCalc: '(5*5+3*2)-4*3',
+      },
     ],
   },
   matematicas: {
-    label: 'Matemáticas',
     items: [
-      { name: 'Módulo de vector 2D', expr: '|\\vec{R}| = \\sqrt{R_x^2 + R_y^2}', note: 'Teorema de Pitágoras', sampleCalc: 'sqrt(3^2+4^2)' },
-      { name: 'Identidad pitagórica', expr: '\\sin^2(\\theta) + \\cos^2(\\theta) = 1', note: 'Círculo unitario', sampleCalc: 'sin(30)^2+cos(30)^2' },
-      { name: 'Derivada de potencia', expr: '\\frac{d}{dx}\\left(x^n\\right) = n\\,x^{n-1}', note: 'Pendiente instantánea', sampleCalc: '-2*1.5+4' },
-      { name: 'Período y frecuencia', expr: 'T = \\frac{1}{f}', note: 'f en Hz, T en segundos', sampleCalc: '1/2.5' },
+      {
+        name: { es: 'Módulo de vector 2D', en: '2D vector magnitude' },
+        expr: '|\\vec{R}| = \\sqrt{R_x^2 + R_y^2}',
+        note: { es: 'Teorema de Pitágoras', en: 'Pythagorean theorem' },
+        sampleCalc: 'sqrt(3^2+4^2)',
+      },
+      {
+        name: { es: 'Identidad pitagórica', en: 'Pythagorean identity' },
+        expr: '\\sin^2(\\theta) + \\cos^2(\\theta) = 1',
+        note: { es: 'Círculo unitario', en: 'Unit circle' },
+        sampleCalc: 'sin(30)^2+cos(30)^2',
+      },
+      {
+        name: { es: 'Derivada de potencia', en: 'Power rule derivative' },
+        expr: '\\frac{d}{dx}\\left(x^n\\right) = n\\,x^{n-1}',
+        note: { es: 'Pendiente instantánea', en: 'Instantaneous slope' },
+        sampleCalc: '-2*1.5+4',
+      },
+      {
+        name: { es: 'Período y frecuencia', en: 'Period and frequency' },
+        expr: 'T = \\frac{1}{f}',
+        note: { es: 'f en Hz, T en segundos', en: 'f in Hz, T in seconds' },
+        sampleCalc: '1/2.5',
+      },
     ],
   },
   quimica: {
-    label: 'Química',
     items: [
-      { name: 'Gases ideales', expr: 'P \\cdot V = n \\cdot R \\cdot T', note: 'R = 0.0821 L·atm/(mol·K)', sampleCalc: '1*0.0821*300/8.2' },
-      { name: 'Moles y masa molar', expr: 'n = \\frac{m}{M}', note: 'm en gramos, M en g/mol', sampleCalc: '36/18.015' },
-      { name: 'Escala de pH', expr: '\\text{pH} = -\\log_{10}[\\text{H}_3\\text{O}^+]', note: 'pH < 7 ácido · pH > 7 básico', sampleCalc: '-log(0.001)' },
-      { name: 'Energía libre de Gibbs', expr: '\\Delta G = \\Delta H - T \\cdot \\Delta S', note: 'ΔG < 0 reacción espontánea', sampleCalc: '-92-298*(-0.198)' },
+      {
+        name: { es: 'Gases ideales', en: 'Ideal gas law' },
+        expr: 'P \\cdot V = n \\cdot R \\cdot T',
+        note: { es: 'R = 0.0821 L·atm/(mol·K)', en: 'R = 0.0821 L·atm/(mol·K)' },
+        sampleCalc: '1*0.0821*300/8.2',
+      },
+      {
+        name: { es: 'Moles y masa molar', en: 'Moles and molar mass' },
+        expr: 'n = \\frac{m}{M}',
+        note: { es: 'm en gramos, M en g/mol', en: 'm in grams, M in g/mol' },
+        sampleCalc: '36/18.015',
+      },
+      {
+        name: { es: 'Escala de pH', en: 'pH scale' },
+        expr: '\\text{pH} = -\\log_{10}[\\text{H}_3\\text{O}^+]',
+        note: { es: 'pH < 7 ácido · pH > 7 básico', en: 'pH < 7 acidic · pH > 7 basic' },
+        sampleCalc: '-log(0.001)',
+      },
+      {
+        name: { es: 'Energía libre de Gibbs', en: 'Gibbs free energy' },
+        expr: '\\Delta G = \\Delta H - T \\cdot \\Delta S',
+        note: { es: 'ΔG < 0 reacción espontánea', en: 'ΔG < 0 spontaneous reaction' },
+        sampleCalc: '-92-298*(-0.198)',
+      },
     ],
   },
   computer_science: {
-    label: 'Programación y Lógica',
     items: [
-      { name: 'Búsqueda binaria', expr: 'T(n) = \\mathcal{O}(\\log_2 n)', note: 'Máximo 10 pasos para n = 1024', sampleCalc: 'log(1024)/log(2)' },
-      { name: 'Ley de De Morgan', expr: '\\overline{A \\cdot B} = \\overline{A} + \\overline{B}', note: 'Equivalencia lógica booleana', sampleCalc: '2^8' },
-      { name: 'Entropía de Shannon', expr: 'H(X) = -\\sum_i p_i \\log_2(p_i)', note: 'Bits de información promedio', sampleCalc: '-(0.5*log(0.5)/log(2)*2)' },
+      {
+        name: { es: 'Búsqueda binaria', en: 'Binary search' },
+        expr: 'T(n) = \\mathcal{O}(\\log_2 n)',
+        note: { es: 'Máximo 10 pasos para n = 1024', en: 'At most 10 steps for n = 1024' },
+        sampleCalc: 'log(1024)/log(2)',
+      },
+      {
+        name: { es: 'Ley de De Morgan', en: "De Morgan's law" },
+        expr: '\\overline{A \\cdot B} = \\overline{A} + \\overline{B}',
+        note: { es: 'Equivalencia lógica booleana', en: 'Boolean logic equivalence' },
+        sampleCalc: '2^8',
+      },
+      {
+        name: { es: 'Entropía de Shannon', en: 'Shannon entropy' },
+        expr: 'H(X) = -\\sum_i p_i \\log_2(p_i)',
+        note: { es: 'Bits de información promedio', en: 'Average bits of information' },
+        sampleCalc: '-(0.5*log(0.5)/log(2)*2)',
+      },
     ],
   },
   electronics: {
-    label: 'Tecnología y Electrónica',
     items: [
-      { name: 'Constante de tiempo RC', expr: '\\tau = R \\cdot C', note: 'Carga al 63.2% en t = τ', sampleCalc: '1000*0.00047' },
-      { name: 'Divisor de tensión', expr: 'V_{\\text{out}} = V_{\\text{in}} \\cdot \\frac{R_2}{R_1 + R_2}', note: 'Atenuación resistiva en serie', sampleCalc: '12*(200/(100+200))' },
-      { name: 'Potencia eléctrica', expr: 'P = V \\cdot I = I^2 R = \\frac{V^2}{R}', note: 'Vatios (W)', sampleCalc: '12^2/100' },
+      {
+        name: { es: 'Constante de tiempo RC', en: 'RC time constant' },
+        expr: '\\tau = R \\cdot C',
+        note: { es: 'Carga al 63.2% en t = τ', en: 'Reaches 63.2% charge at t = τ' },
+        sampleCalc: '1000*0.00047',
+      },
+      {
+        name: { es: 'Divisor de tensión', en: 'Voltage divider' },
+        expr: 'V_{\\text{out}} = V_{\\text{in}} \\cdot \\frac{R_2}{R_1 + R_2}',
+        note: { es: 'Atenuación resistiva en serie', en: 'Series resistive attenuation' },
+        sampleCalc: '12*(200/(100+200))',
+      },
+      {
+        name: { es: 'Potencia eléctrica', en: 'Electrical power' },
+        expr: 'P = V \\cdot I = I^2 R = \\frac{V^2}{R}',
+        note: { es: 'Vatios (W)', en: 'Watts (W)' },
+        sampleCalc: '12^2/100',
+      },
     ],
   },
   aerospace: {
-    label: 'Astronomía y Aeroespacial',
     items: [
-      { name: 'Velocidad orbital circular', expr: 'v_c = \\sqrt{\\frac{GM}{r}}', note: 'LEO terrestre ≈ 7.7 km/s', sampleCalc: 'sqrt(3.986e14/6771000)' },
-      { name: 'Velocidad de escape', expr: 'v_e = \\sqrt{\\frac{2GM}{r}}', note: 'Tierra superficie ≈ 11.2 km/s', sampleCalc: 'sqrt(2*3.986e14/6371000)' },
-      { name: 'Ecuación de Tsiolkovsky', expr: '\\Delta v = I_{\\text{sp}}\\,g_0 \\ln\\!\\left(\\frac{m_0}{m_f}\\right)', note: 'Impulso total de cohete', sampleCalc: '320*9.81*ln(4)' },
+      {
+        name: { es: 'Velocidad orbital circular', en: 'Circular orbital velocity' },
+        expr: 'v_c = \\sqrt{\\frac{GM}{r}}',
+        note: { es: 'LEO terrestre ≈ 7.7 km/s', en: 'Earth LEO ≈ 7.7 km/s' },
+        sampleCalc: 'sqrt(3.986e14/6771000)',
+      },
+      {
+        name: { es: 'Velocidad de escape', en: 'Escape velocity' },
+        expr: 'v_e = \\sqrt{\\frac{2GM}{r}}',
+        note: { es: 'Tierra superficie ≈ 11.2 km/s', en: 'Earth surface ≈ 11.2 km/s' },
+        sampleCalc: 'sqrt(2*3.986e14/6371000)',
+      },
+      {
+        name: { es: 'Ecuación de Tsiolkovsky', en: 'Tsiolkovsky rocket equation' },
+        expr: '\\Delta v = I_{\\text{sp}}\\,g_0 \\ln\\!\\left(\\frac{m_0}{m_f}\\right)',
+        note: { es: 'Impulso total de cohete', en: 'Total rocket delta-v impulse' },
+        sampleCalc: '320*9.81*ln(4)',
+      },
     ],
   },
   data_science: {
-    label: 'Estadística y Datos',
     items: [
-      { name: 'Teorema de Bayes', expr: 'P(A\\mid B) = \\frac{P(B\\mid A)\\,P(A)}{P(B)}', note: 'Probabilidad condicional inversa', sampleCalc: '(0.95*0.01)/(0.95*0.01+0.05*0.99)' },
-      { name: 'Puntuación Z', expr: 'z = \\frac{x - \\mu}{\\sigma}', note: 'Desviaciones respecto a la media', sampleCalc: '(85-70)/10' },
-      { name: 'Error cuadrático medio', expr: '\\text{MSE} = \\frac{1}{n}\\sum_{i=1}^{n}(y_i - \\hat{y}_i)^2', note: 'Pérdida en regresión lineal', sampleCalc: '(1^2+2^2+1^2)/3' },
+      {
+        name: { es: 'Teorema de Bayes', en: "Bayes' theorem" },
+        expr: 'P(A\\mid B) = \\frac{P(B\\mid A)\\,P(A)}{P(B)}',
+        note: { es: 'Probabilidad condicional inversa', en: 'Inverse conditional probability' },
+        sampleCalc: '(0.95*0.01)/(0.95*0.01+0.05*0.99)',
+      },
+      {
+        name: { es: 'Puntuación Z', en: 'Z-score' },
+        expr: 'z = \\frac{x - \\mu}{\\sigma}',
+        note: { es: 'Desviaciones respecto a la media', en: 'Standard deviations from the mean' },
+        sampleCalc: '(85-70)/10',
+      },
+      {
+        name: { es: 'Error cuadrático medio', en: 'Mean squared error (MSE)' },
+        expr: '\\text{MSE} = \\frac{1}{n}\\sum_{i=1}^{n}(y_i - \\hat{y}_i)^2',
+        note: { es: 'Pérdida en regresión lineal', en: 'Linear regression loss' },
+        sampleCalc: '(1^2+2^2+1^2)/3',
+      },
     ],
   },
 };
@@ -561,7 +693,7 @@ export function FloatingToolbox({
   theme = 'light',
   academicLevel = 'bachillerato',
 }: FloatingToolboxProps) {
-  const { t, subjectName } = useLanguage();
+  const { lang, t, subjectName } = useLanguage();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<ToolboxTab>('formulas');
   const [formulaCat, setFormulaCat] = useState<SubjectId>(
@@ -610,7 +742,7 @@ export function FloatingToolbox({
     { id: 'graph', label: t('toolbox.graph'), Icon: LineChart },
     { id: 'units', label: t('toolbox.units'), Icon: ArrowLeftRight },
     { id: 'periodic', label: t('toolbox.periodic'), Icon: Atom },
-    { id: 'worksheet', label: 'Hojas PDF', Icon: FileText },
+    { id: 'worksheet', label: lang === 'en' ? 'PDF Sheets' : 'Hojas PDF', Icon: FileText },
   ];
 
   return (
@@ -691,11 +823,11 @@ export function FloatingToolbox({
               <div className="space-y-2.5">
                 {activeGroup.items.map((item) => (
                   <div
-                    key={item.name}
+                    key={item.name.es}
                     className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3 space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-bold text-slate-900 dark:text-white">{item.name}</p>
+                      <p className="text-xs font-bold text-slate-900 dark:text-white">{item.name[lang]}</p>
                       <button
                         type="button"
                         onClick={() => tryFormulaInCalc(item.sampleCalc)}
@@ -707,7 +839,7 @@ export function FloatingToolbox({
                     <div className="text-sky-900 dark:text-sky-200 py-0.5">
                       <MathFormula formula={item.expr} className="text-sm" />
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">{item.note}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">{item.note[lang]}</p>
                   </div>
                 ))}
               </div>
@@ -732,7 +864,7 @@ export function FloatingToolbox({
                 </div>
                 <input
                   type="text"
-                  aria-label="Expresión matemática"
+                  aria-label={lang === 'en' ? 'Math expression' : 'Expresión matemática'}
                   value={expr}
                   onChange={(e) => setExpr(e.target.value)}
                   onKeyDown={(e) => {
@@ -812,7 +944,7 @@ export function FloatingToolbox({
                     }`}
                   >
                     {k.action === 'back' ? (
-                      <Delete className="w-3.5 h-3.5 mx-auto" aria-label="Borrar" />
+                      <Delete className="w-3.5 h-3.5 mx-auto" aria-label={lang === 'en' ? 'Backspace' : 'Borrar'} />
                     ) : (
                       k.label
                     )}

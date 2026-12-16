@@ -1,6 +1,7 @@
 import type { AcademicLevelId, SubjectId } from '../types';
 import { es, type TranslationDictionary, type TranslationKey } from './es';
 import { en } from './en';
+import { getSafeLocalStorage } from '../utils/safeStorage';
 
 export type { TranslationDictionary, TranslationKey };
 
@@ -48,7 +49,7 @@ export function detectInitialLanguage(
   storage?: Storage,
   navigatorLangs?: readonly string[]
 ): LanguageCode {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+  const store = getSafeLocalStorage(storage);
   if (store) {
     try {
       const saved = store.getItem(LANGUAGE_STORAGE_KEY);
@@ -78,7 +79,7 @@ export function detectInitialLanguage(
 }
 
 export function saveLanguagePreference(lang: LanguageCode, storage?: Storage): void {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+  const store = getSafeLocalStorage(storage);
   if (!store) return;
   try {
     store.setItem(LANGUAGE_STORAGE_KEY, lang);

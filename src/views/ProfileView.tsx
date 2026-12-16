@@ -210,7 +210,7 @@ export function ProfileView({
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-colors cursor-pointer"
             >
               <Share2 className="w-4 h-4" aria-hidden="true" />
-              <span>Compartir Tarjeta PNG</span>
+              <span>{lang === 'en' ? 'Share PNG Card' : 'Compartir Tarjeta PNG'}</span>
             </button>
             {account.isGuest ? (
               <button
@@ -1052,10 +1052,14 @@ export function ProfileView({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-              Colección Kinetia Trivia ({collectedChars.length}/{TRIVIA_CHARACTERS.length})
+              {lang === 'en'
+                ? `Kinetia Trivia Collection (${collectedChars.length}/${TRIVIA_CHARACTERS.length})`
+                : `Colección Kinetia Trivia (${collectedChars.length}/${TRIVIA_CHARACTERS.length})`}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Desbloquea los 8 personajes STEM ganando coronas en Kinetia Trivia dentro del Arcade.
+              {lang === 'en'
+                ? 'Unlock all 8 STEM characters by winning crowns in Kinetia Trivia inside Arcade.'
+                : 'Desbloquea los 8 personajes STEM ganando coronas en Kinetia Trivia dentro del Arcade.'}
             </p>
           </div>
         </div>
